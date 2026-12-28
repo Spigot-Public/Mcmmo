@@ -52,7 +52,7 @@ final class LanguageFile {
         out.append("# mcMMO | lang.yml\n").append(ORIGIN).append(locale).append('\n')
             .append("# Edit the text on the right. Keep the keys and their capitalization.\n")
             .append("# Use & color codes. Keep {0}, {1}, etc. where you want the values to appear.\n")
-            .append("# Each line under Description is one chat line for /mcmmo. Commas are ordinary text.\n")
+            .append("# mcMMO.Description is retained for compatibility. /mcmmo is silent.\n")
             .append("# The version line is under MOTD.Version. Permission denials use mcMMO.NoPermission.\n")
             .append("# Head rewards and chat prefixes are imported on first start. Edit them here.\n")
             .append("# Restart the server after editing. Missing keys use the original text.\n");

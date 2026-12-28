@@ -59,7 +59,7 @@ public final class Permissions {
     public static boolean inspectOffline(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.inspect.offline")); }
 
 
-    // The self toggle and the overview stay public, including for callers of the legacy API.
+    // The self toggle and bare /mcmmo stay public, including for callers of the legacy API.
     public static boolean mcability(Permissible permissible) { return true; }
     public static boolean mcabilityOthers(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.mcability.others")); }
 

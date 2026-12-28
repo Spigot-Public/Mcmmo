@@ -49,9 +49,9 @@ prefixes from `config.yml`. Your configuration stays intact. Edit messages in `l
   including aliases and locked skills. Party level, membership, cooldown and
   usage messages remain separate. Server filters and other plugins can block
   commands before they reach mcMMO.
-- Use `mcMMO.Description` for the lines shown by `/mcmmo`. A comma inside a
-  line stays in that line.
-- `MOTD.Version` also controls the version shown by `/mcmmo`. Keep `{0}` for the version.
+- `/mcmmo` is silent and reserved for the future redeem menu. The plugin
+  keeps `mcMMO.Description` for compatibility with existing language files.
+- `MOTD.Version` controls the version in the login message. Keep `{0}` for the version.
 - Use `Commands.Help` for help rows and `Commands.Usage` for usage messages.
   Permission checks still determine which help rows appear.
 - Keep the original placeholder numbers. Use `&` color codes or legacy color names

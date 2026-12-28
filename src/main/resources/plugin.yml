@@ -22,7 +22,7 @@ commands:
         aliases: [mcxprate]
         description: Modify the xp rate or start an event
     mcmmo:
-        description: Shows a brief mod description
+        description: Reserved for the future redeem menu. Currently sends no message.
     mctop:
         permission: mcmmo.commands.player
         description: Show mcMMO leader boards
@@ -856,7 +856,7 @@ permissions:
             mcmmo.commands.mcmmo.description: true
             mcmmo.commands.mcmmo.help: true
     mcmmo.commands.mcmmo.description:
-        description: Public /mcmmo overview. Retained for compatibility, no grant required.
+        description: Legacy permission. The silent /mcmmo command requires no grant.
     mcmmo.commands.mcmmo.help:
         description: Allows access to the mcmmo help command. Requires mcmmo.commands.player.
     mcmmo.commands.mcnotify:
@@ -2018,7 +2018,7 @@ permissions:
             mcmmo.commands.woodcutting: true
     mcmmo.showversion:
         default: true
-        description: Show mcMMO version number in /mcmmo and motd
+        description: Show the mcMMO version in the login message.
     mcmmo.tools.*:
         default: false
         description: Implies all mcmmo.tools permissions.

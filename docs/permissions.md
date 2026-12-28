@@ -63,8 +63,8 @@ Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#sha
 | `mcmmo.commands.mcgod.others` | OP | Allows access to the mcgod command for other players. |
 | `mcmmo.commands.mcimport` | OP | Allows access to the mcimport command. |
 | `mcmmo.commands.mcmmo.*` | Off | Implies access to all `mcmmo.commands.mcmmo` permissions. |
-| `mcmmo.commands.mcmmo.all` | OP | Includes both legacy overview and help nodes. Help requires `mcmmo.commands.player`. |
-| `mcmmo.commands.mcmmo.description` | Everyone | View the overview with /mcmmo. |
+| `mcmmo.commands.mcmmo.all` | OP | Includes the legacy description and help nodes. Help requires `mcmmo.commands.player`. |
+| `mcmmo.commands.mcmmo.description` | Everyone | Legacy permission. The silent /mcmmo command requires no grant. |
 | `mcmmo.commands.mcmmo.help` | OP | Legacy help node. Access to /mcmmo help, /mcmmo ? and /mcmmo commands requires `mcmmo.commands.player`. |
 | `mcmmo.commands.mcnotify` | Everyone | Public /mcnotify command. Retained for compatibility, no grant required. |
 | `mcmmo.commands.mcpurge` | OP | Allows access to the mcpurge command. |
@@ -545,7 +545,7 @@ Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#sha
 | `mcmmo.party.*` | Off | Implies access to all mcmmo party permissions. |
 | `mcmmo.party.all` | Off | Implies access to all mcmmo party permissions. |
 | `mcmmo.party.friendlyfire` | Off | Allows in-party friendly fire if both attacker and victim have this permission. |
-| `mcmmo.showversion` | Everyone | Display the version in /mcmmo and the login message. |
+| `mcmmo.showversion` | Everyone | Display the version in the login message. |
 | `mcmmo.skillreset` | Off | Grants the skill reset group and explicitly denies the group for resetting other players. |
 | `mcmmo.tools.*` | Off | Implies all `mcmmo.tools` permissions. |
 | `mcmmo.tools.all` | OP | Implies all `mcmmo.tools` permissions. |

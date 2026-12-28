@@ -152,7 +152,6 @@ public final class HolidayManager {
         }
     }
 
-    // This gets called from /mcmmo command
     public void anniversaryCheck(final CommandSender sender) {
         GregorianCalendar anniversaryStart = new GregorianCalendar(currentYear, Calendar.FEBRUARY, 3);
         GregorianCalendar anniversaryEnd = new GregorianCalendar(currentYear, Calendar.FEBRUARY, 6);

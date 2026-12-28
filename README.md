@@ -23,7 +23,7 @@ Players can use these commands without a permission grant.
 
 | Command | Alias | Description |
 | --- | --- | --- |
-| `/mcmmo` | — | Show the server's mcMMO overview. |
+| `/mcmmo` | — | Reserved for the future redeem menu. Currently sends no message. |
 | `/mcstats` | `/stats` | Show your skill levels, XP and power level. |
 | `/mcnotify` | `/notify` | Toggle ability notifications. |
 | `/mcability` | — | Toggle whether right-clicking prepares your abilities. |
@@ -121,7 +121,7 @@ The server stores its active files under `plugins/mcMMO/`. Restart after making 
 | File | What to edit |
 | --- | --- |
 | [config.yml](src/main/resources/config.yml) | Skill caps, parties, storage, unlocks, sounds and optional head rewards. |
-| `lang.yml` | Generated on first start. Edit `mcMMO.Description` for the overview, `mcMMO.NoPermission` for denials and `Commands.Help` for help text. |
+| `lang.yml` | Generated on first start. Edit `mcMMO.NoPermission` for denials and `Commands.Help` for help text. |
 | [advanced.yml](src/main/resources/advanced.yml) | Ability mechanics and skill-specific settings. |
 | [experience.yml](src/main/resources/experience.yml) | XP values and progression. |
 | [potions.yml](src/main/resources/potions.yml) | Alchemy recipes, potion strength and duration. |

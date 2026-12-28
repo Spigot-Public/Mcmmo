@@ -41,6 +41,19 @@ public class CommandDenialTest {
         assertEquals(Collections.singletonList("§4Insufficient permissions."), messages);
     }
 
+    @Test public void bareMcmmoIsSilentAndSuppressesBukkitUsage() {
+        McmmoCommand command = new McmmoCommand();
+        assertTrue(command.onCommand(sender, null, "mcmmo", new String[0]));
+        assertTrue(messages.isEmpty());
+
+        permissions.add(Permissions.PLAYER_COMMANDS);
+        permissions.add("mcmmo.commands.mcmmo.description");
+        permissions.add("mcmmo.showversion");
+        assertTrue(command.onCommand(sender, null, "mcmmo", new String[0]));
+        assertTrue(command.onCommand(sender, null, "mcmmo:mcmmo", new String[0]));
+        assertTrue(messages.isEmpty());
+    }
+
     @Test public void partialGrantsUseOneDenialWithoutShowingHelpOrLoadingTargets() {
         permissions.add("mcmmo.commands.mcmmo.description");
         permissions.add("mcmmo.commands.mcmmo.help");

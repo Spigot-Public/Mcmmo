@@ -10,6 +10,8 @@ Key:
 mcMMO 1.0.0 for Minecraft 1.8.8
 
 Commands and permissions
+ ! Reserved /mcmmo for the future redeem menu. It now sends no message
+   when run without arguments. /mcmmo help and its aliases still work.
  ! Replaced mcmmo.commands.party with mcmmo.commands.player for /mctop, /mcrank,
    /inspect, /mccooldown, /mobhealth, /mcscoreboard, /party, /partychat, /ptp
    and /mcmmo help, including their aliases. Operators retain access by default.

@@ -4,9 +4,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
-import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.commands.party.PartySubcommandType;
-import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.commands.CommandUtils;
@@ -14,40 +12,27 @@ import com.gmail.nossr50.util.commands.CommandUtils;
 public class McmmoCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        boolean help = args.length > 0 && (args[0].equalsIgnoreCase("?") || args[0].equalsIgnoreCase("help")
-                || args[0].equalsIgnoreCase("commands"));
+        if (args.length == 0) {
+            // Reserve /mcmmo for the redeem menu without triggering Bukkit's usage message.
+            return true;
+        }
+
+        boolean help = args[0].equalsIgnoreCase("?") || args[0].equalsIgnoreCase("help")
+                || args[0].equalsIgnoreCase("commands");
         if (help && !Permissions.mcmmoHelp(sender)) {
             CommandUtils.noPermission(sender);
             return true;
         }
-        switch (args.length) {
-            case 0:
-                sender.sendMessage(LocaleLoader.getLines("mcMMO.Description"));
-
-                if (Config.getInstance().getDonateMessageEnabled()) {
-                    sender.sendMessage(LocaleLoader.getString("MOTD.Donate"));
-                    sender.sendMessage(LocaleLoader.getString("MOTD.DonateContact"));
-                }
-
-                if (Permissions.showversion(sender)) {
-                    sender.sendMessage(LocaleLoader.getString("MOTD.Version", mcMMO.p.getDescription().getVersion()));
-                }
-
-                mcMMO.getHolidayManager().anniversaryCheck(sender);
-                return true;
-
-            case 1:
-                if (help) {
-                    sender.sendMessage(LocaleLoader.getString("Commands.mcc.Header"));
-                    displayGeneralCommands(sender);
-                    displayOtherCommands(sender);
-                    displayPartyCommands(sender);
-                }
-                return true;
-
-            default:
-                return false;
+        if (args.length != 1) {
+            return false;
         }
+        if (help) {
+            sender.sendMessage(LocaleLoader.getString("Commands.mcc.Header"));
+            displayGeneralCommands(sender);
+            displayOtherCommands(sender);
+            displayPartyCommands(sender);
+        }
+        return true;
     }
 
     private void displayGeneralCommands(CommandSender sender) {
