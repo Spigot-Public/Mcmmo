@@ -4,7 +4,7 @@
 
 Players earn XP by mining, fishing, brewing potions and using other skills. They can form parties, share XP and compare their rankings. Server owners can offer skill purchases through GuiRedeemMCMMO or let everyone train skills from the start.
 
-[Installation](#installation) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [All 503 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
+[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [All 503 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
 
 ## Installation
 
@@ -30,7 +30,9 @@ Players can use these commands without a permission grant.
 
 ### Shared permission
 
-Grant **`mcmmo.commands.party`** once to unlock all ten commands below. Operators have it by default. Existing ranks with this permission also gain access to the full list. The former individual command nodes alone no longer grant access.
+Grant **`mcmmo.commands.player`** to unlock all ten commands below. Operators have it by default.
+
+**Upgrading an existing server?** Replace direct grants and denials of `mcmmo.commands.party` with `mcmmo.commands.player` in your permissions plugin. Keep individual action nodes such as `mcmmo.commands.party.create` and `mcmmo.commands.ptp.accept` unchanged. The existing `mcmmo.commands.party.all` and `mcmmo.commands.party.*` groups still include the shared permission.
 
 | Command | Aliases | Description |
 | --- | --- | --- |
@@ -46,6 +48,24 @@ Grant **`mcmmo.commands.party`** once to unlock all ten commands below. Operator
 | `/mcmmo help` | `/mcmmo ?`, `/mcmmo commands` | Show the command guide. |
 
 Party membership, feature levels, cooldowns and specific action denials still apply. Checking someone else's rank requires `mcmmo.commands.mcrank.others`. Inspecting distant, offline or hidden players requires the matching `mcmmo.commands.inspect` subpermission.
+
+### Party teleports and Factions
+
+The Factions build that provides `tpaccept` also controls who can bring outsiders into their own claims using `/ptp` and `/party teleport`. A receiving member needs the existing `tpaccept` grant from `/f perm` or `/f pperm`. Individual overrides take precedence over rank grants. The host's faction leader and operators are exempt. This restriction does not apply to members of the same faction or to hosts outside their own claims.
+
+mcMMO checks manual and automatic acceptance and rechecks before teleporting. Denied hosts receive the existing Factions message. No extra permission or configuration is required. Servers without this Factions feature keep the normal mcMMO party rules.
+
+Moving more than one block from the starting point cancels a warmup, even if the traveler returns. A death, respawn or world change by either participant cancels a pending warmup. Reconnecting to the same running server preserves the remaining party teleport, Chimaera Wing and recent injury cooldowns. Pending requests and warmups do not resume on reconnect.
+
+### MineageCombat and friendly fire
+
+mcMMO detects MineageCombat automatically. When it is enabled, both party members must be out of combat when a teleport is requested, accepted and completed. This also applies to automatic acceptance and `/party teleport`. A cancelled teleport leaves the cooldown untouched and sends no success message.
+
+Chimaera Wings are disabled by default. If you enable `Items.Chimaera_Wing.Enabled`, mcMMO checks the user's combat tag before the warmup and again before teleporting. A cancelled teleport costs no wings and starts no cooldown. The separate underground misfire penalty still applies when `Prevent_Use_Underground` is enabled.
+
+Without MineageCombat, mcMMO uses its own teleport rules. If MineageCombat is enabled but its API is unavailable, mcMMO temporarily blocks these teleports and logs a warning. Combat denials use the existing `Teleport.Cancelled` message in `lang.yml`.
+
+Fishing rods and harmful splash effects respect mcMMO party and allied-party protection. Both players must have `mcmmo.party.friendlyfire` to allow friendly hits. Beneficial splash effects still apply to protected teammates.
 
 ### Staff commands
 

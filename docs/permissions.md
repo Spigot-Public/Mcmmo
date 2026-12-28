@@ -4,7 +4,7 @@
 
 This reference lists all 503 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides, skill unlocks and party requirements still apply.
 
-Grant **`mcmmo.commands.party`** for the ten [shared commands](../README.md#shared-permission). Legacy command nodes remain listed for compatibility. Individual action nodes can restrict specific subcommands.
+Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#shared-permission). Legacy command nodes remain listed for compatibility. Individual action nodes can restrict specific subcommands.
 
 [Skill Unlocks](#skill-unlocks) · [Commands](#commands) · [Chat](#chat) · [Skills](#skills) · [Abilities](#abilities) · [Perks](#perks) · [Bypasses](#bypasses) · [Other Permissions](#other-permissions)
 
@@ -46,7 +46,7 @@ Grant **`mcmmo.commands.party`** for the ten [shared commands](../README.md#shar
 | `mcmmo.commands.hardcore.modify` | OP | Allows access to the hardcore command to modify the hardcore rate. |
 | `mcmmo.commands.hardcore.toggle` | OP | Allows access to the hardcore command to toggle hardcore on/off. |
 | `mcmmo.commands.herbalism` | Everyone | Allows access to the herbalism command. |
-| `mcmmo.commands.inspect` | OP | Legacy node. Use `mcmmo.commands.party` for /inspect. |
+| `mcmmo.commands.inspect` | OP | Legacy node. Use `mcmmo.commands.player` for /inspect. |
 | `mcmmo.commands.inspect.*` | Off | Implies access to all `mcmmo.commands.inspect` permissions. |
 | `mcmmo.commands.inspect.all` | Off | Implies access to all `mcmmo.commands.inspect` permissions. |
 | `mcmmo.commands.inspect.far` | OP | Allows access to the inspect command for far players. |
@@ -58,17 +58,17 @@ Grant **`mcmmo.commands.party`** for the ten [shared commands](../README.md#shar
 | `mcmmo.commands.mcconvert.all` | OP | Allows both database and experience conversion. |
 | `mcmmo.commands.mcconvert.database` | OP | Allows access to the mcconvert command for databases. |
 | `mcmmo.commands.mcconvert.experience` | OP | Allows access to the mcconvert command for experience. |
-| `mcmmo.commands.mccooldown` | OP | Legacy node. Use `mcmmo.commands.party` for /mccooldown. |
+| `mcmmo.commands.mccooldown` | OP | Legacy node. Use `mcmmo.commands.player` for /mccooldown. |
 | `mcmmo.commands.mcgod` | OP | Allows access to the mcgod command. |
 | `mcmmo.commands.mcgod.others` | OP | Allows access to the mcgod command for other players. |
 | `mcmmo.commands.mcimport` | OP | Allows access to the mcimport command. |
 | `mcmmo.commands.mcmmo.*` | Off | Implies access to all `mcmmo.commands.mcmmo` permissions. |
-| `mcmmo.commands.mcmmo.all` | OP | Includes both legacy overview and help nodes. Help requires `mcmmo.commands.party`. |
+| `mcmmo.commands.mcmmo.all` | OP | Includes both legacy overview and help nodes. Help requires `mcmmo.commands.player`. |
 | `mcmmo.commands.mcmmo.description` | Everyone | View the overview with /mcmmo. |
-| `mcmmo.commands.mcmmo.help` | OP | Legacy help node. Access to /mcmmo help, /mcmmo ? and /mcmmo commands requires `mcmmo.commands.party`. |
+| `mcmmo.commands.mcmmo.help` | OP | Legacy help node. Access to /mcmmo help, /mcmmo ? and /mcmmo commands requires `mcmmo.commands.player`. |
 | `mcmmo.commands.mcnotify` | Everyone | Public /mcnotify command. Retained for compatibility, no grant required. |
 | `mcmmo.commands.mcpurge` | OP | Allows access to the mcpurge command. |
-| `mcmmo.commands.mcrank` | OP | Legacy node. Use `mcmmo.commands.party` for /mcrank. |
+| `mcmmo.commands.mcrank` | OP | Legacy node. Use `mcmmo.commands.player` for /mcrank. |
 | `mcmmo.commands.mcrank.others` | OP | Allows access to the mcrank command for other players. |
 | `mcmmo.commands.mcrank.others.*` | Off | Implies access to all `mcmmo.commands.mcrank.others` permissions. |
 | `mcmmo.commands.mcrank.others.all` | OP | Implies access to all `mcmmo.commands.mcrank.others` permissions. |
@@ -77,9 +77,9 @@ Grant **`mcmmo.commands.party`** for the ten [shared commands](../README.md#shar
 | `mcmmo.commands.mcrefresh` | OP | Allows access to the mcrefresh command. |
 | `mcmmo.commands.mcrefresh.others` | OP | Allows access to the mcrefresh command for other players. |
 | `mcmmo.commands.mcremove` | OP | Allows access to the mcremove command. |
-| `mcmmo.commands.mcscoreboard` | OP | Legacy node. Use `mcmmo.commands.party` for /mcscoreboard. |
+| `mcmmo.commands.mcscoreboard` | OP | Legacy node. Use `mcmmo.commands.player` for /mcscoreboard. |
 | `mcmmo.commands.mcstats` | Everyone | View your own skills and XP with /mcstats or /stats. |
-| `mcmmo.commands.mctop` | OP | Legacy node. Use `mcmmo.commands.party` for /mctop. |
+| `mcmmo.commands.mctop` | OP | Legacy node. Use `mcmmo.commands.player` for /mctop. |
 | `mcmmo.commands.mctop.*` | Off | Implies access to all `mcmmo.commands.mctop` permissions. |
 | `mcmmo.commands.mctop.acrobatics` | OP | Allows access to the mctop command for acrobatics. |
 | `mcmmo.commands.mctop.alchemy` | OP | Allows access to the mctop command for alchemy. |
@@ -101,11 +101,10 @@ Grant **`mcmmo.commands.party`** for the ten [shared commands](../README.md#shar
 | `mcmmo.commands.mmoedit` | OP | Allows access to the mmoedit command. |
 | `mcmmo.commands.mmoedit.others` | OP | Allows access to the mmoedit command for other players. |
 | `mcmmo.commands.mmoshowdb` | OP | Allows access to the mmoshowdb command. |
-| `mcmmo.commands.mobhealth` | OP | Legacy node. Use `mcmmo.commands.party` for /mobhealth. |
-| `mcmmo.commands.party` | OP | Grants /mctop, /mcrank, /inspect, /mccooldown, /mobhealth, /mcscoreboard, /party, /partychat, /ptp and /mcmmo help. |
+| `mcmmo.commands.mobhealth` | OP | Legacy node. Use `mcmmo.commands.player` for /mobhealth. |
 | `mcmmo.commands.party.*` | Off | Includes `mcmmo.commands.party.all` and all ten commands it controls. |
 | `mcmmo.commands.party.accept` | OP | Allows access to the party accept command. |
-| `mcmmo.commands.party.all` | OP | Grants the shared command permission and its action permissions. |
+| `mcmmo.commands.party.all` | OP | Includes `mcmmo.commands.player` and the party action permissions. |
 | `mcmmo.commands.party.alliance` | OP | Allows access to the party alliance command. |
 | `mcmmo.commands.party.chat` | OP | Controls the /party chat subcommand. |
 | `mcmmo.commands.party.create` | OP | Allows access to the party create command. |
@@ -124,7 +123,8 @@ Grant **`mcmmo.commands.party`** for the ten [shared commands](../README.md#shar
 | `mcmmo.commands.party.teleport` | OP | Controls the /party teleport subcommand. |
 | `mcmmo.commands.party.unlock` | OP | Allows access to the party unlock command. |
 | `mcmmo.commands.party.xpshare` | OP | Allows access to the party xpshare command. |
-| `mcmmo.commands.ptp` | OP | Legacy node. Use `mcmmo.commands.party` for /ptp. |
+| `mcmmo.commands.player` | OP | Grants /mctop, /mcrank, /inspect, /mccooldown, /mobhealth, /mcscoreboard, /party, /partychat, /ptp and /mcmmo help. |
+| `mcmmo.commands.ptp` | OP | Legacy node. Use `mcmmo.commands.player` for /ptp. |
 | `mcmmo.commands.ptp.*` | Off | Implies access to all `mcmmo.commands.ptp` permissions. |
 | `mcmmo.commands.ptp.accept` | OP | Allows access to the ptp accept command. |
 | `mcmmo.commands.ptp.acceptall` | OP | Allows access to the ptp acceptall command. |
@@ -193,8 +193,8 @@ Grant **`mcmmo.commands.party`** for the ten [shared commands](../README.md#shar
 | --- | --- | --- |
 | `mcmmo.chat.*` | Off | Implies all `mcmmo.chat` permissions. (Warning, contains adminchat) |
 | `mcmmo.chat.adminchat` | OP | Allows participation in admin chat. |
-| `mcmmo.chat.all` | OP | Grants admin chat and the legacy party chat node. Party chat requires `mcmmo.commands.party`. |
-| `mcmmo.chat.partychat` | OP | Legacy node. Use `mcmmo.commands.party` for /partychat. |
+| `mcmmo.chat.all` | OP | Grants admin chat and the legacy party chat node. Party chat requires `mcmmo.commands.player`. |
+| `mcmmo.chat.partychat` | OP | Legacy node. Use `mcmmo.commands.player` for /partychat. |
 
 ## Skills
 
