@@ -12,15 +12,15 @@ Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#sha
 
 | Permission | Default | Description |
 | --- | --- | --- |
-| `mineage.unlock.acrobatics` | Off | Bypass the purchase requirement for Acrobatics. |
-| `mineage.unlock.alchemy` | Off | Bypass the purchase requirement for Alchemy. |
-| `mineage.unlock.excavation` | Off | Bypass the purchase requirement for Excavation. |
-| `mineage.unlock.fishing` | Off | Bypass the purchase requirement for Fishing. |
-| `mineage.unlock.herbalism` | Off | Bypass the purchase requirement for Herbalism. |
-| `mineage.unlock.mining` | Off | Bypass the purchase requirement for Mining. |
-| `mineage.unlock.repair` | Off | Bypass the purchase requirement for Repair. |
-| `mineage.unlock.taming` | Off | Bypass the purchase requirement for Taming. |
-| `mineage.unlock.woodcutting` | Off | Bypass the purchase requirement for Woodcutting. |
+| `mcmmo.unlock.acrobatics` | Off | Bypass the purchase requirement for Acrobatics. |
+| `mcmmo.unlock.alchemy` | Off | Bypass the purchase requirement for Alchemy. |
+| `mcmmo.unlock.excavation` | Off | Bypass the purchase requirement for Excavation. |
+| `mcmmo.unlock.fishing` | Off | Bypass the purchase requirement for Fishing. |
+| `mcmmo.unlock.herbalism` | Off | Bypass the purchase requirement for Herbalism. |
+| `mcmmo.unlock.mining` | Off | Bypass the purchase requirement for Mining. |
+| `mcmmo.unlock.repair` | Off | Bypass the purchase requirement for Repair. |
+| `mcmmo.unlock.taming` | Off | Bypass the purchase requirement for Taming. |
+| `mcmmo.unlock.woodcutting` | Off | Bypass the purchase requirement for Woodcutting. |
 
 ## Commands
 

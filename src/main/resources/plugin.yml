@@ -124,31 +124,31 @@ commands:
         aliases: [mcsb]
         description: Manage your mcMMO Scoreboard
 permissions:
-    mineage.unlock.acrobatics:
+    mcmmo.unlock.acrobatics:
         description: Allow Acrobatics without purchasing it in /redeem.
         default: false
-    mineage.unlock.alchemy:
+    mcmmo.unlock.alchemy:
         description: Allow Alchemy without purchasing it in /redeem.
         default: false
-    mineage.unlock.excavation:
+    mcmmo.unlock.excavation:
         description: Allow Excavation without purchasing it in /redeem.
         default: false
-    mineage.unlock.fishing:
+    mcmmo.unlock.fishing:
         description: Allow Fishing without purchasing it in /redeem.
         default: false
-    mineage.unlock.herbalism:
+    mcmmo.unlock.herbalism:
         description: Allow Herbalism without purchasing it in /redeem.
         default: false
-    mineage.unlock.mining:
+    mcmmo.unlock.mining:
         description: Allow Mining without purchasing it in /redeem.
         default: false
-    mineage.unlock.repair:
+    mcmmo.unlock.repair:
         description: Allow Repair without purchasing it in /redeem.
         default: false
-    mineage.unlock.taming:
+    mcmmo.unlock.taming:
         description: Allow Taming without purchasing it in /redeem.
         default: false
-    mineage.unlock.woodcutting:
+    mcmmo.unlock.woodcutting:
         description: Allow Woodcutting without purchasing it in /redeem.
         default: false
     mcmmo.*:

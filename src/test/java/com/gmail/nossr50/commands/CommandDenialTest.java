@@ -12,11 +12,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.junit.Test;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 import static org.junit.Assert.*;
 
@@ -78,6 +81,32 @@ public class CommandDenialTest {
                 assertNull(name, description.getCommands().get(name).get("permission"));
             }
         }
+    }
+
+    @Test public void onlyPurchasableSkillsHaveUnlockNodesAndNoneAreGrantedByDefault() throws Exception {
+        Set<String> expected = new HashSet<>();
+        for (String skill : new String[] {"acrobatics", "alchemy", "excavation", "fishing",
+                "herbalism", "mining", "repair", "taming", "woodcutting"}) {
+            expected.add("mcmmo.unlock." + skill);
+        }
+        Set<String> declared = new HashSet<>();
+        try (InputStream input = getClass().getResourceAsStream("/plugin.yml")) {
+            Map<?, ?> descriptor = (Map<?, ?>) new Yaml(new SafeConstructor()).load(input);
+            Map<?, ?> nodes = (Map<?, ?>) descriptor.get("permissions");
+            for (Map.Entry<?, ?> entry : nodes.entrySet()) {
+                String name = (String) entry.getKey();
+                Map<?, ?> node = (Map<?, ?>) entry.getValue();
+                if (name.contains(".unlock.")) {
+                    assertEquals(name, Boolean.FALSE, node.get("default"));
+                    declared.add(name);
+                }
+                if (node.containsKey("children")) {
+                    Map<?, ?> children = (Map<?, ?>) node.get("children");
+                    assertTrue(name, Collections.disjoint(expected, children.keySet()));
+                }
+            }
+        }
+        assertEquals(expected, declared);
     }
 
     @Test public void formerSharedGrantAloneDoesNotAuthorizePlayerCommands() {

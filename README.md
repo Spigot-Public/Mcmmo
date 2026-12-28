@@ -94,21 +94,25 @@ For commands with an optional player target, grant the matching `.others` permis
 
 ## Skill unlocks
 
-With `Skill_Unlocks.Enabled` set to `true`, players can buy access through `/redeem` or receive individual unlocks from a rank. The purchase menu comes from **GuiRedeemMCMMO 1.0.0**, which requires Vault and an economy provider. The unlock nodes below bypass the purchase requirement. Operators bypass purchases automatically.
+With `Skill_Unlocks.Enabled` set to `true`, players can buy access through `/redeem` or receive an unlock from a rank. The purchase menu comes from **GuiRedeemMCMMO 1.0.0**, which requires Vault and an economy provider. Operators bypass purchases automatically.
 
-Each skill command shows the player's progress and abilities. The standard `mcmmo.skills.<skill>` and `mcmmo.commands.<skill>` permissions still apply.
+### Upgrading skill permissions
+
+1. If you use the shop, update both JARs together. Keep `plugins/GuiRedeemMCMMO/purchases.ledger` so players regain their purchases at login.
+2. Update manual grants and denials for players and ranks to the nine `mcmmo.unlock.<skill>` permissions below. Review `mcmmo.*` grants, since some permissions plugins expand them to include every unlock.
+3. Keep existing skill and command permissions. For example, `mcmmo.unlock.mining` bypasses the purchase, `mcmmo.skills.mining` grants access to the skill, and `mcmmo.commands.mining` controls the `/mining` command.
 
 | Skill command | Unlock permission |
 | --- | --- |
-| `/acrobatics` | `mineage.unlock.acrobatics` |
-| `/alchemy` | `mineage.unlock.alchemy` |
-| `/excavation` | `mineage.unlock.excavation` |
-| `/fishing` | `mineage.unlock.fishing` |
-| `/herbalism` | `mineage.unlock.herbalism` |
-| `/mining` | `mineage.unlock.mining` |
-| `/repair` | `mineage.unlock.repair` |
-| `/taming` | `mineage.unlock.taming` |
-| `/woodcutting` | `mineage.unlock.woodcutting` |
+| `/acrobatics` | `mcmmo.unlock.acrobatics` |
+| `/alchemy` | `mcmmo.unlock.alchemy` |
+| `/excavation` | `mcmmo.unlock.excavation` |
+| `/fishing` | `mcmmo.unlock.fishing` |
+| `/herbalism` | `mcmmo.unlock.herbalism` |
+| `/mining` | `mcmmo.unlock.mining` |
+| `/repair` | `mcmmo.unlock.repair` |
+| `/taming` | `mcmmo.unlock.taming` |
+| `/woodcutting` | `mcmmo.unlock.woodcutting` |
 
 By default, **`/salvage`** requires Fishing and Repair, and **`/smelting`** requires Mining and Repair. See [child.yml](src/main/resources/child.yml) for the parent skills.
 

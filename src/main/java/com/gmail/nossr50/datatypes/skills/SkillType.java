@@ -56,7 +56,7 @@ public enum SkillType {
     UNARMED(UnarmedManager.class, Color.BLACK, AbilityType.BERSERK, ToolType.FISTS, ImmutableList.of(SecondaryAbility.BLOCK_CRACKER, SecondaryAbility.DEFLECT, SecondaryAbility.DISARM, SecondaryAbility.IRON_ARM, SecondaryAbility.IRON_GRIP)),
     WOODCUTTING(WoodcuttingManager.class, Color.OLIVE, AbilityType.TREE_FELLER, ToolType.AXE, ImmutableList.of(SecondaryAbility.LEAF_BLOWER, SecondaryAbility.WOODCUTTING_DOUBLE_DROPS));
 
-    private final String unlockPermission = "mineage.unlock." + name().toLowerCase(Locale.ROOT);
+    private final String unlockPermission = "mcmmo.unlock." + name().toLowerCase(Locale.ROOT);
     private Class<? extends SkillManager> managerClass;
     private Color runescapeColor;
     private AbilityType ability;
