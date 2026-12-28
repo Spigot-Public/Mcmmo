@@ -25,6 +25,7 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -44,6 +45,7 @@ import com.gmail.nossr50.datatypes.skills.AbilityType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.party.ShareHandler;
+import com.gmail.nossr50.runnables.items.TeleportWarmup;
 import com.gmail.nossr50.runnables.player.PlayerProfileLoadingTask;
 import com.gmail.nossr50.skills.fishing.FishingManager;
 import com.gmail.nossr50.skills.herbalism.HerbalismManager;
@@ -85,6 +87,7 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerTeleport(PlayerTeleportEvent event) {
+        TeleportWarmup.moved(event.getPlayer(), event.getTo());
         Player player = event.getPlayer();
 
         if (!UserManager.hasPlayerDataKey(player) || Config.getInstance().getXPAfterTeleportCooldown() <= 0 || event.getFrom().equals(event.getTo())) {
@@ -92,6 +95,11 @@ public class PlayerListener implements Listener {
         }
 
         UserManager.getPlayer(player).actualizeTeleportATS();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onWarmupMove(PlayerMoveEvent event) {
+        TeleportWarmup.moved(event.getPlayer(), event.getTo());
     }
 
     /**
@@ -105,6 +113,7 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onPlayerDeathLowest(PlayerDeathEvent event) {
+        TeleportWarmup.invalidate(event.getEntity());
         String deathMessage = event.getDeathMessage();
 
         if (deathMessage == null) {
@@ -168,6 +177,7 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerWorldChange(PlayerChangedWorldEvent event) {
+        TeleportWarmup.invalidate(event.getPlayer());
         Player player = event.getPlayer();
 
         if (!UserManager.hasPlayerDataKey(player)) {
@@ -349,6 +359,7 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerQuit(PlayerQuitEvent event) {
+        TeleportWarmup.invalidate(event.getPlayer());
         Player player = event.getPlayer();
 
         if (!UserManager.hasPlayerDataKey(player)) {
@@ -403,6 +414,7 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerRespawn(PlayerRespawnEvent event) {
+        TeleportWarmup.invalidate(event.getPlayer());
         Player player = event.getPlayer();
 
         if (!UserManager.hasPlayerDataKey(player)) {
@@ -586,7 +598,7 @@ public class PlayerListener implements Listener {
                         mcMMOPlayer.processAbilityActivation(SkillType.WOODCUTTING);
                     }
 
-                    ChimaeraWing.activationCheck(player);
+                    if (event.useItemInHand() != Result.DENY) ChimaeraWing.activationCheck(player);
                 }
 
                 break;
@@ -605,7 +617,7 @@ public class PlayerListener implements Listener {
                 }
 
                 /* ITEM CHECKS */
-                ChimaeraWing.activationCheck(player);
+                if (event.useItemInHand() != Result.DENY) ChimaeraWing.activationCheck(player);
 
                 /* BLAST MINING CHECK */
                 MiningManager miningManager = mcMMOPlayer.getMiningManager();

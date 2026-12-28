@@ -59,12 +59,23 @@ public class CommandDenialTest {
             PluginDescriptionFile description = new PluginDescriptionFile(input);
             for (String name : new String[] {"mctop", "mcrank", "inspect", "mccooldown", "mobhealth",
                     "mcscoreboard", "party", "partychat", "ptp"}) {
-                assertEquals(name, Permissions.PARTY_COMMANDS, description.getCommands().get(name).get("permission"));
+                assertEquals(name, Permissions.PLAYER_COMMANDS, description.getCommands().get(name).get("permission"));
             }
             for (String name : new String[] {"mcmmo", "mcstats", "mcnotify", "mcability"}) {
                 assertNull(name, description.getCommands().get(name).get("permission"));
             }
         }
+    }
+
+    @Test public void formerSharedGrantAloneDoesNotAuthorizePlayerCommands() {
+        permissions.add("mcmmo.commands.party");
+        assertFalse(Permissions.party(sender));
+        assertFalse(Permissions.partySubcommand(sender, PartySubcommandType.CREATE));
+        assertFalse(Permissions.partyChat(sender));
+        assertFalse(Permissions.partyTeleportSend(sender));
+        assertFalse(Permissions.mcrank(sender));
+        assertFalse(Permissions.inspect(sender));
+        denied(new McmmoCommand(), "help");
     }
 
     @Test public void oneGrantWorksWithoutExpandingChildrenAndKeepsStaffChecks() {
@@ -75,7 +86,7 @@ public class CommandDenialTest {
         assertFalse(Permissions.partyChat(sender));
         assertFalse(Permissions.partyTeleportSend(sender));
         permissions.clear();
-        permissions.add("mcmmo.commands.party");
+        permissions.add("mcmmo.commands.player");
         assertTrue(Permissions.mcmmoHelp(sender));
         assertTrue(Permissions.mcrank(sender));
         assertTrue(Permissions.inspect(sender));

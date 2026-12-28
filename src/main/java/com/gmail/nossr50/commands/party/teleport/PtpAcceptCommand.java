@@ -28,19 +28,12 @@ public class PtpAcceptCommand implements CommandExecutor {
             return true;
         }
 
-        Player target = ptpRecord.getRequestor();
+        Player requester = ptpRecord.getRequestor();
         ptpRecord.removeRequest();
 
-        if (!PtpCommand.canTeleport(sender, player, target.getName())) {
-            return true;
+        if (PtpCommand.checkParticipants(player, requester, player)) {
+            PtpCommand.handleTeleportWarmup(requester, player, false);
         }
-
-        // Either player may have changed worlds since the request was sent.
-        if (!PtpCommand.checkWorldPermissions(target, player)) {
-            return true;
-        }
-
-        PtpCommand.handleTeleportWarmup(target, player);
         return true;
     }
 }

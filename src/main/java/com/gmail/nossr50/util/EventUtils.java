@@ -2,6 +2,7 @@ package com.gmail.nossr50.util;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
@@ -107,16 +108,21 @@ public class EventUtils {
     }
 
     public static void handlePartyTeleportEvent(Player teleportingPlayer, Player targetPlayer) {
+        handlePartyTeleportEvent(teleportingPlayer, targetPlayer, () -> !CombatAccess.blocked(teleportingPlayer, targetPlayer));
+    }
+
+    public static void handlePartyTeleportEvent(Player teleportingPlayer, Player targetPlayer, BooleanSupplier recheck) {
         McMMOPlayer mcMMOPlayer = UserManager.getPlayer(teleportingPlayer);
 
         McMMOPartyTeleportEvent event = new McMMOPartyTeleportEvent(teleportingPlayer, targetPlayer, mcMMOPlayer.getParty().getName());
         mcMMO.p.getServer().getPluginManager().callEvent(event);
 
-        if (event.isCancelled()) {
+        // A listener may have started combat during the party teleport event.
+        // Bukkit can still veto the subsequent teleport independently.
+        if (event.isCancelled() || !recheck.getAsBoolean()
+                || !teleportingPlayer.teleport(targetPlayer)) {
             return;
         }
-
-        teleportingPlayer.teleport(targetPlayer);
 
         teleportingPlayer.sendMessage(LocaleLoader.getString("Party.Teleport.Player", targetPlayer.getName()));
         targetPlayer.sendMessage(LocaleLoader.getString("Party.Teleport.Target", teleportingPlayer.getName()));

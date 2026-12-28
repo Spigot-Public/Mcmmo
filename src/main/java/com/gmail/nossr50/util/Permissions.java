@@ -199,9 +199,10 @@ public final class Permissions {
      * PARTY
      */
 
-    public static final String PARTY_COMMANDS = "mcmmo.commands.party";
+    public static final String PLAYER_COMMANDS = "mcmmo.commands.player";
+    private static final String PARTY_ACTION_PREFIX = "mcmmo.commands.party.";
 
-    public static boolean party(Permissible permissible) { return permissible.hasPermission(PARTY_COMMANDS); }
+    public static boolean party(Permissible permissible) { return permissible.hasPermission(PLAYER_COMMANDS); }
 
     // Some permission managers do not expand Bukkit children. A single grant
     // still covers normal actions, while an explicit action denial wins.
@@ -209,7 +210,7 @@ public final class Permissions {
         return party(permissible) && (!permissible.isPermissionSet(node) || permissible.hasPermission(node));
     }
 
-    public static boolean partySubcommand(Permissible permissible, PartySubcommandType subcommand) { return partyAction(permissible, PARTY_COMMANDS + "." + subcommand.name().toLowerCase(Locale.ROOT)); }
+    public static boolean partySubcommand(Permissible permissible, PartySubcommandType subcommand) { return partyAction(permissible, PARTY_ACTION_PREFIX + subcommand.name().toLowerCase(Locale.ROOT)); }
     public static boolean friendlyFire(Permissible permissible) { return permissible.hasPermission("mcmmo.party.friendlyfire"); }
 
     /* TELEPORT */

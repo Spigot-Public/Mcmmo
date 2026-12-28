@@ -12,7 +12,6 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
 
-import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.party.Party;
 import com.gmail.nossr50.datatypes.party.PartyFeature;
@@ -21,7 +20,7 @@ import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.party.PartyManager;
 import com.gmail.nossr50.runnables.items.TeleportationWarmup;
-import com.gmail.nossr50.util.EventUtils;
+import com.gmail.nossr50.util.CombatAccess;
 import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.commands.CommandUtils;
@@ -121,18 +120,6 @@ public class PtpCommand implements TabExecutor {
                     return ptpAcceptCommand.onCommand(sender, command, label, args);
                 }
 
-                int ptpCooldown = Config.getInstance().getPTPCommandCooldown();
-                long ptpLastUse = mcMMOPlayer.getPartyTeleportRecord().getLastUse();
-
-                if (ptpCooldown > 0) {
-                    int timeRemaining = SkillUtils.calculateTimeLeft(ptpLastUse * Misc.TIME_CONVERSION_FACTOR, ptpCooldown, player);
-
-                    if (timeRemaining > 0) {
-                        player.sendMessage(LocaleLoader.getString("Item.Generic.Wait", timeRemaining));
-                        return true;
-                    }
-                }
-
                 sendTeleportRequest(sender, player, CommandUtils.getMatchedPlayerName(args[0]));
                 return true;
 
@@ -143,26 +130,20 @@ public class PtpCommand implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        switch (args.length) {
-            case 1:
-                List<String> matches = StringUtil.copyPartialMatches(args[0], TELEPORT_SUBCOMMANDS, new ArrayList<String>(TELEPORT_SUBCOMMANDS.size()));
+        return args.length == 1 ? completeArgument(sender, args[0]) : ImmutableList.of();
+    }
 
-                if (matches.size() == 0) {
-                    Player player = (Player) sender;
-                    McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-
-                    if (!mcMMOPlayer.inParty()) {
-                        return ImmutableList.of();
-                    }
-
-                    List<String> playerNames = mcMMOPlayer.getParty().getOnlinePlayerNames(player);
-                    return StringUtil.copyPartialMatches(args[0], playerNames, new ArrayList<String>(playerNames.size()));
-                }
-
-                return matches;
-            default:
-                return ImmutableList.of();
+    public static List<String> completeArgument(CommandSender sender, String argument) {
+        if (!(sender instanceof Player) || !Permissions.partyTeleport(sender)) return ImmutableList.of();
+        Player player = (Player) sender;
+        if (!UserManager.hasPlayerDataKey(player)) return ImmutableList.of();
+        Party party = UserManager.getPlayer(player).getParty();
+        if (party == null) return ImmutableList.of();
+        List<String> matches = StringUtil.copyPartialMatches(argument, TELEPORT_SUBCOMMANDS, new ArrayList<String>());
+        if (matches.isEmpty() && Permissions.partyTeleportSend(sender)) {
+            StringUtil.copyPartialMatches(argument, party.getOnlinePlayerNames(player), matches);
         }
+        return matches;
     }
 
     public static boolean hasPermission(CommandSender sender, String argument) {
@@ -177,14 +158,10 @@ public class PtpCommand implements TabExecutor {
         McMMOPlayer mcMMOTarget = UserManager.getPlayer(targetName);
         Player target = mcMMOTarget.getPlayer();
 
-        if (!checkWorldPermissions(player, target)) {
-            return;
-        }
-
         PartyTeleportRecord ptpRecord = mcMMOTarget.getPartyTeleportRecord();
 
         if (!ptpRecord.isConfirmRequired()) {
-            handleTeleportWarmup(player, target);
+            handleTeleportWarmup(player, target, true);
             return;
         }
 
@@ -214,51 +191,85 @@ public class PtpCommand implements TabExecutor {
     }
 
     protected static boolean canTeleport(CommandSender sender, Player player, String targetName) {
-        McMMOPlayer mcMMOTarget = UserManager.getPlayer(targetName);
+        Player target = player.getServer().getPlayerExact(targetName);
+        McMMOPlayer mcMMOTarget = UserManager.hasPlayerDataKey(target) ? UserManager.getPlayer(target) : null;
 
         if (!CommandUtils.checkPlayerExistence(sender, targetName, mcMMOTarget)) {
             return false;
         }
+        return checkParticipants(player, player, target);
+    }
 
-        Player target = mcMMOTarget.getPlayer();
+    /** The player accepting a request is the destination, not the traveler. */
+    public static boolean checkParticipants(Player actor, Player player, Player target) {
+        if (!player.isOnline() || !target.isOnline() || !UserManager.hasPlayerDataKey(player)
+                || !UserManager.hasPlayerDataKey(target) || !player.canSee(target) || !target.canSee(player)) {
+            actor.sendMessage(LocaleLoader.getString("Commands.Offline"));
+            return false;
+        }
 
         if (player.equals(target)) {
-            player.sendMessage(LocaleLoader.getString("Party.Teleport.Self"));
+            actor.sendMessage(LocaleLoader.getString("Party.Teleport.Self"));
             return false;
         }
 
         if (!PartyManager.inSameParty(player, target)) {
-            player.sendMessage(LocaleLoader.getString("Party.NotInYourParty", targetName));
+            actor.sendMessage(LocaleLoader.getString("Party.NotInYourParty", actor == player ? target.getName() : player.getName()));
             return false;
         }
 
-        if (!mcMMOTarget.getPartyTeleportRecord().isEnabled()) {
-            player.sendMessage(LocaleLoader.getString("Party.Teleport.Disabled", targetName));
+        if (!UserManager.getPlayer(target).getPartyTeleportRecord().isEnabled()) {
+            actor.sendMessage(LocaleLoader.getString("Party.Teleport.Disabled", target.getName()));
             return false;
         }
 
-        if (!target.isValid()) {
-            player.sendMessage(LocaleLoader.getString("Party.Teleport.Dead"));
+        if (!player.isValid() || !target.isValid() || player.isDead() || target.isDead()) {
+            actor.sendMessage(LocaleLoader.getString("Party.Teleport.Dead"));
             return false;
         }
 
-        return true;
+        if (!Permissions.partyTeleportSend(player)) {
+            CommandUtils.noPermission(actor);
+            return false;
+        }
+        if (CombatAccess.blocked(actor, actor == player ? target : player)) {
+            return false;
+        }
+
+        int cooldown = Config.getInstance().getPTPCommandCooldown();
+        if (cooldown > 0) {
+            long lastUse = UserManager.getPlayer(player).getPartyTeleportRecord().getLastUse();
+            int remaining = SkillUtils.calculateTimeLeft(lastUse * Misc.TIME_CONVERSION_FACTOR, cooldown, player);
+            if (remaining > 0) {
+                actor.sendMessage(LocaleLoader.getString("Item.Generic.Wait", remaining));
+                return false;
+            }
+        }
+        return checkWorldPermissions(player, target);
     }
 
-    protected static void handleTeleportWarmup(Player teleportingPlayer, Player targetPlayer) {
+    public static boolean canReceive(Player traveler, Player host, boolean automatic) {
+        PartyTeleportRecord record = UserManager.getPlayer(host).getPartyTeleportRecord();
+        if (!Permissions.partyTeleportAccept(host)
+                || (automatic && (!Permissions.partyTeleportAcceptAll(host) || record.isConfirmRequired()))) {
+            traveler.sendMessage(LocaleLoader.getString("Party.Teleport.Disabled", host.getName()));
+            return false;
+        }
+        return FactionTeleport.allows(host, traveler);
+    }
+
+    protected static void handleTeleportWarmup(Player teleportingPlayer, Player targetPlayer, boolean automatic) {
+        if (!canReceive(teleportingPlayer, targetPlayer, automatic)) return;
         McMMOPlayer mcMMOPlayer = UserManager.getPlayer(teleportingPlayer);
         McMMOPlayer mcMMOTarget = UserManager.getPlayer(targetPlayer);
 
+        if (mcMMOPlayer.getTeleportCommenceLocation() != null) {
+            teleportingPlayer.sendMessage(LocaleLoader.getString("Teleport.Cancelled"));
+            return;
+        }
+
         long warmup = Config.getInstance().getPTPCommandWarmup();
-
         mcMMOPlayer.actualizeTeleportCommenceLocation(teleportingPlayer);
-
-        if (warmup > 0) {
-            teleportingPlayer.sendMessage(LocaleLoader.getString("Teleport.Commencing", warmup));
-            new TeleportationWarmup(mcMMOPlayer, mcMMOTarget).runTaskLater(mcMMO.p, 20 * warmup);
-        }
-        else {
-            EventUtils.handlePartyTeleportEvent(teleportingPlayer, targetPlayer);
-        }
+        new TeleportationWarmup(mcMMOPlayer, mcMMOTarget, automatic).begin(warmup);
     }
 }

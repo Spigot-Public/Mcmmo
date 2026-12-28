@@ -9,11 +9,11 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.util.Vector;
 
-import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.locale.LocaleLoader;
@@ -23,9 +23,6 @@ import com.gmail.nossr50.util.skills.CombatUtils;
 import com.gmail.nossr50.util.skills.SkillUtils;
 
 public final class ChimaeraWing {
-    private static McMMOPlayer mcMMOPlayer;
-    private static Location location;
-
     private ChimaeraWing() {}
 
     /**
@@ -49,7 +46,11 @@ public final class ChimaeraWing {
             return;
         }
 
-        mcMMOPlayer = UserManager.getPlayer(player);
+        if (CombatAccess.blocked(player, null)) {
+            return;
+        }
+
+        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
 
         if (mcMMOPlayer.getTeleportCommenceLocation() != null) {
             return;
@@ -86,59 +87,77 @@ public final class ChimaeraWing {
             }
         }
 
-        location = player.getLocation();
+        Location location = player.getLocation();
 
         if (Config.getInstance().getChimaeraPreventUseUnderground()) {
             if (location.getY() < player.getWorld().getHighestBlockYAt(location)) {
-                player.setItemInHand(new ItemStack(getChimaeraWing(amount - Config.getInstance().getChimaeraUseCost())));
+                // The configured underground misfire is an intentional penalty.
+                consume(player, player.getInventory().getHeldItemSlot(), inHand, Config.getInstance().getChimaeraUseCost());
                 player.sendMessage(LocaleLoader.getString("Item.ChimaeraWing.Fail"));
-                player.updateInventory();
                 player.setVelocity(new Vector(0, 0.5D, 0));
-                CombatUtils.dealDamage(player, Misc.getRandom().nextInt((int) (player.getHealth() - 10)));
+                int maxDamage = (int) (player.getHealth() - 10);
+                if (maxDamage > 0) {
+                    CombatUtils.dealDamage(player, Misc.getRandom().nextInt(maxDamage));
+                }
                 mcMMOPlayer.actualizeChimeraWingLastUse();
                 return;
             }
         }
 
-        mcMMOPlayer.actualizeTeleportCommenceLocation(player);
-
-        long warmup = Config.getInstance().getChimaeraWarmup();
-
-        if (warmup > 0) {
-            player.sendMessage(LocaleLoader.getString("Teleport.Commencing", warmup));
-            new ChimaeraWingWarmup(mcMMOPlayer).runTaskLater(mcMMO.p, 20 * warmup);
-        }
-        else {
-            chimaeraExecuteTeleport();
-        }
+        mcMMOPlayer.setTeleportCommenceLocation(location);
+        new ChimaeraWingWarmup(mcMMOPlayer).begin(Config.getInstance().getChimaeraWarmup());
     }
 
-    public static void chimaeraExecuteTeleport() {
+    public static void chimaeraExecuteTeleport(McMMOPlayer mcMMOPlayer, Location origin, int slot) {
         Player player = mcMMOPlayer.getPlayer();
-
-        if (Config.getInstance().getChimaeraUseBedSpawn() && player.getBedSpawnLocation() != null) {
-            player.teleport(player.getBedSpawnLocation());
-        }
-        else {
-            Location spawnLocation = player.getWorld().getSpawnLocation();
-            if (spawnLocation.getBlock().getType() == Material.AIR) {
-                player.teleport(spawnLocation);
-            }
-            else {
-                player.teleport(player.getWorld().getHighestBlockAt(spawnLocation).getLocation());
+        Location destination = Config.getInstance().getChimaeraUseBedSpawn() ? player.getBedSpawnLocation() : null;
+        if (destination == null) {
+            destination = player.getWorld().getSpawnLocation();
+            if (destination.getBlock().getType() != Material.AIR) {
+                destination = player.getWorld().getHighestBlockAt(destination).getLocation();
             }
         }
 
-        player.setItemInHand(new ItemStack(getChimaeraWing(player.getItemInHand().getAmount() - Config.getInstance().getChimaeraUseCost())));
-        player.updateInventory();
+        if (!teleportAndConsume(player, destination, slot, Config.getInstance().getChimaeraUseCost())) {
+            return;
+        }
         mcMMOPlayer.actualizeChimeraWingLastUse();
-        mcMMOPlayer.setTeleportCommenceLocation(null);
 
         if (Config.getInstance().getChimaeraSoundEnabled()) {
-            Misc.playSound(player, location, Sound.BAT_TAKEOFF, Misc.BAT_VOLUME, Misc.BAT_PITCH);
+            Misc.playSound(player, origin, Sound.BAT_TAKEOFF, Misc.BAT_VOLUME, Misc.BAT_PITCH);
         }
 
         player.sendMessage(LocaleLoader.getString("Item.ChimaeraWing.Pass"));
+    }
+
+    static boolean teleportAndConsume(Player player, Location destination, int slot, int cost) {
+        PlayerInventory inventory = player.getInventory();
+        ItemStack wing = inventory.getItem(slot);
+        if (inventory.getHeldItemSlot() != slot || !ItemUtils.isChimaeraWing(wing) || wing.getAmount() < cost) {
+            player.sendMessage(LocaleLoader.getString("Skills.NeedMore", LocaleLoader.getString("Item.ChimaeraWing.Name")));
+            return false;
+        }
+
+        // Teleport listeners can cancel the move, change the held slot or replace the stack.
+        ItemStack before = wing.clone();
+        if (!player.teleport(destination)) {
+            return false;
+        }
+        ItemStack current = inventory.getItem(slot);
+        if (before.isSimilar(current) && current.getAmount() >= cost) {
+            consume(player, slot, current, cost);
+        }
+        return true;
+    }
+
+    private static void consume(Player player, int slot, ItemStack wing, int cost) {
+        ItemStack remaining = null;
+        if (wing.getAmount() > cost) {
+            remaining = wing.clone();
+            remaining.setAmount(wing.getAmount() - cost);
+        }
+        player.getInventory().setItem(slot, remaining);
+        player.updateInventory();
     }
 
     public static ItemStack getChimaeraWing(int amount) {

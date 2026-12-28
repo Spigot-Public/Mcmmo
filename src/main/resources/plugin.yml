@@ -14,7 +14,7 @@ author: nossr50
 authors: [DebuffPvP, GJ, NuclearW, bm01, Glitchfinder, TfT_02, t00thpick1, Riking]
 website: www.spigotmc.org/resources/mcmmo.2445/
 main: com.gmail.nossr50.mcMMO
-softdepend: [CombatTag, HealthBar, Factions, WorldGuard]
+softdepend: [MineageCombat, HealthBar, Factions, WorldGuard]
 load: STARTUP
 
 commands:
@@ -24,10 +24,10 @@ commands:
     mcmmo:
         description: Shows a brief mod description
     mctop:
-        permission: mcmmo.commands.party
+        permission: mcmmo.commands.player
         description: Show mcMMO leader boards
     mcrank:
-        permission: mcmmo.commands.party
+        permission: mcmmo.commands.player
         description: Show mcMMO ranking for a player
     addxp:
         description: Add mcMMO XP to a user
@@ -38,7 +38,7 @@ commands:
     mcrefresh:
         description: Refresh all cooldowns for mcMMO
     mccooldown:
-        permission: mcmmo.commands.party
+        permission: mcmmo.commands.player
         description: Show the cooldowns on all your mcMMO abilities
         aliases: [mccooldowns]
     mcgod:
@@ -53,20 +53,20 @@ commands:
     mmoedit:
         description: Edit the mcMMO skill values for a user
     ptp:
-        permission: mcmmo.commands.party
+        permission: mcmmo.commands.player
         description: Teleport to a party member
     party:
-        permission: mcmmo.commands.party
+        permission: mcmmo.commands.player
         description: Create/join a party
     inspect:
-        permission: mcmmo.commands.party
+        permission: mcmmo.commands.player
         description: View detailed mcMMO info on another player
     mmoshowdb:
         description: Show the name of the current database type (for later use with /mmoupdate)
     mcconvert:
         description: Convert between different database and formula types
     partychat:
-        permission: mcmmo.commands.party
+        permission: mcmmo.commands.player
         aliases: [pc, p]
         description: Toggle Party chat or send party chat messages
     skillreset:
@@ -116,11 +116,11 @@ commands:
         aliases: [notify]
         description: Toggle mcMMO abilities chat display notifications on/off
     mobhealth:
-        permission: mcmmo.commands.party
+        permission: mcmmo.commands.player
         aliases: [mcmobhealth]
         description: Change the style of the mob healthbar
     mcscoreboard:
-        permission: mcmmo.commands.party
+        permission: mcmmo.commands.player
         aliases: [mcsb]
         description: Manage your mcMMO Scoreboard
 permissions:
@@ -695,7 +695,7 @@ permissions:
     mcmmo.chat.adminchat:
         description: Allows participation in admin chat
     mcmmo.chat.partychat:
-        description: Allows participation in party chat. Requires mcmmo.commands.party.
+        description: Allows participation in party chat. Requires mcmmo.commands.player.
     mcmmo.motd:
         description: Allows access to the motd
     mcmmo.commands.*:
@@ -814,7 +814,7 @@ permissions:
             mcmmo.commands.inspect.hidden: true
             mcmmo.commands.inspect.offline: true
     mcmmo.commands.inspect:
-        description: Allows access to the inspect command. Requires mcmmo.commands.party.
+        description: Allows access to the inspect command. Requires mcmmo.commands.player.
     mcmmo.commands.inspect.far:
         description: Allows access to the inspect command for far players
     mcmmo.commands.inspect.hidden:
@@ -840,7 +840,7 @@ permissions:
     mcmmo.commands.mcconvert.experience:
         description: Allows access to the mcconvert command for experience
     mcmmo.commands.mccooldown:
-        description: Allows access to the mccooldowns command. Requires mcmmo.commands.party.
+        description: Allows access to the mccooldowns command. Requires mcmmo.commands.player.
     mcmmo.commands.mcgod:
         description: Allows access to the mcgod command
     mcmmo.commands.mcgod.others:
@@ -858,7 +858,7 @@ permissions:
     mcmmo.commands.mcmmo.description:
         description: Public /mcmmo overview. Retained for compatibility, no grant required.
     mcmmo.commands.mcmmo.help:
-        description: Allows access to the mcmmo help command. Requires mcmmo.commands.party.
+        description: Allows access to the mcmmo help command. Requires mcmmo.commands.player.
     mcmmo.commands.mcnotify:
         description: Public /mcnotify command. Retained for compatibility, no grant required.
     mcmmo.commands.mcpurge:
@@ -866,7 +866,7 @@ permissions:
     mcmmo.commands.mcimport:
         description: Allows access to the mcimport command
     mcmmo.commands.mcrank:
-        description: Allows access to the mcrank command. Requires mcmmo.commands.party.
+        description: Allows access to the mcrank command. Requires mcmmo.commands.player.
     mcmmo.commands.mcrank.others.*:
         default: false
         description: Implies access to all mcmmo.commands.mcrank.others permissions
@@ -891,7 +891,7 @@ permissions:
     mcmmo.commands.mcremove:
         description: Allows access to the mcremove command
     mcmmo.commands.mcscoreboard:
-        description: Allows access to the mcscoreboard command. Requires mcmmo.commands.party.
+        description: Allows access to the mcscoreboard command. Requires mcmmo.commands.player.
     mcmmo.commands.mcstats:
         description: Public /mcstats command. Retained for compatibility, no grant required.
     mcmmo.commands.mctop.*:
@@ -919,7 +919,7 @@ permissions:
             mcmmo.commands.mctop.unarmed: true
             mcmmo.commands.mctop.woodcutting: true
     mcmmo.commands.mctop:
-        description: Allows access to the mctop command. Requires mcmmo.commands.party.
+        description: Allows access to the mctop command. Requires mcmmo.commands.player.
     mcmmo.commands.mctop.acrobatics:
         description: Allows access to the mctop command for acrobatics
     mcmmo.commands.mctop.alchemy:
@@ -959,17 +959,17 @@ permissions:
     mcmmo.commands.mmoshowdb:
         description: Allows access to the mmoshowdb command
     mcmmo.commands.mobhealth:
-         description: Allows access to the mobhealth command. Requires mcmmo.commands.party.
+         description: Allows access to the mobhealth command. Requires mcmmo.commands.player.
     mcmmo.commands.party.*:
         default: false
-        description: Implies access to all mcmmo.commands.party permissions.
+        description: Grants the shared player commands and party actions.
         children:
             mcmmo.commands.party.all: true
     mcmmo.commands.party.all:
-        description: Implies access to all mcmmo.commands.party permissions.
+        description: Grants the shared player commands and party actions.
         children:
-            mcmmo.commands.party: true
-    mcmmo.commands.party:
+            mcmmo.commands.player: true
+    mcmmo.commands.player:
         default: op
         description: Grants /mctop, /mcrank, /inspect, /mccooldown, /mobhealth, /mcscoreboard, /party, /partychat, /ptp and /mcmmo help.
         children:
@@ -1061,7 +1061,7 @@ permissions:
             mcmmo.commands.ptp.toggle: true
             mcmmo.commands.ptp.world.all: true
     mcmmo.commands.ptp:
-        description: Allows access to the ptp command. Requires mcmmo.commands.party.
+        description: Allows access to the ptp command. Requires mcmmo.commands.player.
     mcmmo.commands.ptp.send:
         description: Allows access to the ptp <player> command
     mcmmo.commands.ptp.accept:

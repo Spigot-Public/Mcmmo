@@ -90,6 +90,7 @@ public class McMMOPlayer {
     private long databaseATS;
     private int chimeraWingLastUse;
     private Location teleportCommence;
+    private int teleportGeneration;
 
     private boolean isUsingUnarmed;
     private final FixedMetadataValue playerMetadata;
@@ -326,6 +327,14 @@ public class McMMOPlayer {
         teleportCommence = player.getLocation();
     }
 
+    public int getTeleportGeneration() {
+        return teleportGeneration;
+    }
+
+    public void invalidateTeleports() {
+        teleportGeneration++;
+    }
+
     /*
      * Exploit Prevention
      */
@@ -531,7 +540,13 @@ public class McMMOPlayer {
 
     public void setupPartyData() {
         party = PartyManager.getPlayerParty(player.getName(), player.getUniqueId());
-        ptpRecord = new PartyTeleportRecord();
+        // Restore only on the main thread, after the asynchronous profile load succeeds.
+        if (ptpRecord == null) {
+            ReconnectCooldowns.Times times = ReconnectCooldowns.current().restore(player.getUniqueId());
+            ptpRecord = new PartyTeleportRecord(times.party);
+            chimeraWingLastUse = times.wing;
+            recentlyHurt = times.hurt;
+        }
 
         if (inParty()) {
             loginParty();
@@ -712,7 +727,7 @@ public class McMMOPlayer {
     public void checkParty() {
         // Losing default command access must not detach existing parties on
         // world changes. Preserve the original explicit per-world denial.
-        if (inParty() && player.isPermissionSet(Permissions.PARTY_COMMANDS) && !Permissions.party(player)) {
+        if (inParty() && player.isPermissionSet(Permissions.PLAYER_COMMANDS) && !Permissions.party(player)) {
             removeParty();
             player.sendMessage(LocaleLoader.getString("Party.Forbidden"));
         }
@@ -902,6 +917,11 @@ public class McMMOPlayer {
         Player thisPlayer = getPlayer();
         resetAbilityMode();
         BleedTimerTask.bleedOut(thisPlayer);
+
+        if (ptpRecord != null) {
+            ReconnectCooldowns.current().save(thisPlayer.getUniqueId(), ptpRecord.getLastUse(),
+                    chimeraWingLastUse, recentlyHurt);
+        }
 
         if (syncSave) {
             getProfile().save();

@@ -65,7 +65,7 @@ prefixes from `config.yml`. Your configuration stays intact. Edit messages in `l
 
 ## Command permissions
 
-- Grant `mcmmo.commands.party` to enable `/mctop`, `/mcrank`, `/inspect`,
+- Grant `mcmmo.commands.player` to enable `/mctop`, `/mcrank`, `/inspect`,
   `/mccooldown`, `/mobhealth`, `/mcscoreboard`, `/party`, `/partychat`,
   `/ptp` and `/mcmmo help`. Operators receive it by default. This also
   applies to aliases, including `/pc`, `/p`, `/mcmmo ?` and `/mcmmo commands`.
@@ -74,8 +74,11 @@ prefixes from `config.yml`. Your configuration stays intact. Edit messages in `l
   are public. Toggling another player's abilities still requires
   `mcmmo.commands.mcability.others`.
 - The shared node preserves party level requirements, specific subcommand
-  denials, world restrictions and staff-only actions. Existing grants of
-  `mcmmo.commands.party` and groups that include it now cover all ten commands.
+  denials, world restrictions and staff-only actions. Replace direct grants
+  and denials of `mcmmo.commands.party` with `mcmmo.commands.player`.
+  Leave action nodes such as `mcmmo.commands.party.create` unchanged.
+  The existing `mcmmo.commands.party.all` and `mcmmo.commands.party.*`
+  groups include the new shared permission through Bukkit inheritance.
 - Inspecting distant, offline or hidden players requires the applicable
   additional permissions. Party chat and party teleport check the same
   action permissions when entered through `/party` as through the shortcuts.

@@ -8,6 +8,7 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.FallingBlock;
+import org.bukkit.entity.FishHook;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -68,6 +69,7 @@ import com.gmail.nossr50.util.skills.SkillUtils;
 
 public class EntityListener implements Listener {
     private final mcMMO plugin;
+    private final PartyProjectiles partyProjectiles = new PartyProjectiles();
 
     public EntityListener(final mcMMO plugin) {
         this.plugin = plugin;
@@ -158,6 +160,14 @@ public class EntityListener implements Listener {
         double damage = event.getFinalDamage();
         Entity defender = event.getEntity();
         Entity attacker = event.getDamager();
+
+        // Rod hits can register combat even with zero damage. Check before
+        // damage and invulnerability filters, before combat monitors run.
+        if (attacker instanceof FishHook && defender instanceof Player
+                && PartyProjectiles.protectedTarget(((FishHook) attacker).getShooter(), (Player) defender)) {
+            event.setCancelled(true);
+            return;
+        }
 
         // Run before absorption and immunity checks so even the vanilla hit
         // cannot consume absorption in a safe area. Leave wild wolves alone.
@@ -706,15 +716,19 @@ public class EntityListener implements Listener {
         }
     }
 
-    /**
-     * Handle PotionSplash events in order to fix broken Splash Potion of
-     * Saturation.
-     *
-     * @param event
-     *            The event to process
-     */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void protectPartyFromSplash(PotionSplashEvent event) {
+        partyProjectiles.filter(event);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onPotionSplash(PotionSplashEvent event) {
+        partyProjectiles.finish(event);
+        if (event.isCancelled()) {
+            return;
+        }
+
+        // Handle the 1.8 splash potion of saturation workaround.
         for (PotionEffect effect : ((PotionMeta) event.getPotion().getItem().getItemMeta()).getCustomEffects()) {
             if (!effect.getType().equals(PotionEffectType.SATURATION)) {
                 return;

@@ -11,11 +11,15 @@ public class PartyTeleportRecord {
     private int     timeout, lastUse;
 
     public PartyTeleportRecord() {
+        this(0);
+    }
+
+    public PartyTeleportRecord(int lastUse) {
         requestor = null;
         enabled = true;
         confirmRequired = Config.getInstance().getPTPCommandConfirmRequired();
         timeout = 0;
-        lastUse = 0;
+        this.lastUse = lastUse;
     }
 
     public boolean isEnabled() {
