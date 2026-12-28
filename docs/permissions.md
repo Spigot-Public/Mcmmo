@@ -2,9 +2,9 @@
 
 [Command guide](../README.md#commands) · [Skill unlocks](../README.md#skill-unlocks) · [Permission definitions](../src/main/resources/plugin.yml)
 
-This reference lists all 507 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides, skill unlocks and party requirements still apply.
+This reference lists all 473 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides and skill unlocks still apply.
 
-Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#shared-permission). Legacy command nodes remain listed for compatibility. Individual action nodes can restrict specific subcommands.
+Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#shared-permission). Legacy command nodes remain listed for compatibility. Individual action nodes can restrict specific subcommands.
 
 [Skill Unlocks](#skill-unlocks) · [Commands](#commands) · [Chat](#chat) · [Skills](#skills) · [Abilities](#abilities) · [Perks](#perks) · [Bypasses](#bypasses) · [Other Permissions](#other-permissions)
 
@@ -41,7 +41,7 @@ Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#sha
 | `mcmmo.commands.archery` | Everyone | Allows access to the archery command. |
 | `mcmmo.commands.axes` | Everyone | Allows access to the axes command. |
 | `mcmmo.commands.defaults` | Everyone | Default command group for players. |
-| `mcmmo.commands.defaultsop` | OP | Command group for operators. Includes the default player commands. |
+| `mcmmo.commands.defaultsop` | OP | Command group for operators. Includes the default commands and `mcmmo.commands.player`. |
 | `mcmmo.commands.excavation` | Everyone | Allows access to the excavation command. |
 | `mcmmo.commands.fishing` | Everyone | Allows access to the fishing command. |
 | `mcmmo.commands.hardcore` | OP | Allows access to the hardcore command. |
@@ -106,37 +106,7 @@ Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#sha
 | `mcmmo.commands.mmoedit.others` | OP | Allows access to the mmoedit command for other players. |
 | `mcmmo.commands.mmoshowdb` | OP | Allows access to the mmoshowdb command. |
 | `mcmmo.commands.mobhealth` | OP | Legacy node. Use `mcmmo.commands.player` for /mobhealth. |
-| `mcmmo.commands.party.*` | Off | Includes `mcmmo.commands.party.all` and all ten commands it controls. |
-| `mcmmo.commands.party.accept` | OP | Allows access to the party accept command. |
-| `mcmmo.commands.party.all` | OP | Includes `mcmmo.commands.player` and the party action permissions. |
-| `mcmmo.commands.party.alliance` | OP | Allows access to the party alliance command. |
-| `mcmmo.commands.party.chat` | OP | Controls the /party chat subcommand. |
-| `mcmmo.commands.party.create` | OP | Allows access to the party create command. |
-| `mcmmo.commands.party.disband` | OP | Allows access to the party disband command. |
-| `mcmmo.commands.party.help` | OP | Allows access to the party help command. |
-| `mcmmo.commands.party.info` | OP | Allows access to the party info command. |
-| `mcmmo.commands.party.invite` | OP | Allows access to the party invite command. |
-| `mcmmo.commands.party.itemshare` | OP | Allows access to the party itemshare command. |
-| `mcmmo.commands.party.join` | OP | Allows access to the party join command. |
-| `mcmmo.commands.party.kick` | OP | Allows access to the party kick command. |
-| `mcmmo.commands.party.lock` | OP | Allows access to the party lock command. |
-| `mcmmo.commands.party.owner` | OP | Allows access to the party owner command. |
-| `mcmmo.commands.party.password` | OP | Allows access to the party password command. |
-| `mcmmo.commands.party.quit` | OP | Allows access to the party quit command. |
-| `mcmmo.commands.party.rename` | OP | Allows access to the party rename command. |
-| `mcmmo.commands.party.teleport` | OP | Controls the /party teleport subcommand. |
-| `mcmmo.commands.party.unlock` | OP | Allows access to the party unlock command. |
-| `mcmmo.commands.party.xpshare` | OP | Allows access to the party xpshare command. |
-| `mcmmo.commands.player` | OP | Grants /mctop, /mcrank, /inspect, /mccooldown, /mobhealth, /mcscoreboard, /party, /partychat, /ptp and /mcmmo help. |
-| `mcmmo.commands.ptp` | OP | Legacy node. Use `mcmmo.commands.player` for /ptp. |
-| `mcmmo.commands.ptp.*` | Off | Implies access to all `mcmmo.commands.ptp` permissions. |
-| `mcmmo.commands.ptp.accept` | OP | Allows access to the ptp accept command. |
-| `mcmmo.commands.ptp.acceptall` | OP | Allows access to the ptp acceptall command. |
-| `mcmmo.commands.ptp.all` | Off | Grants party teleport actions in all worlds. The shared command permission is still required. |
-| `mcmmo.commands.ptp.send` | OP | Allows access to the ptp &lt;player&gt; command. |
-| `mcmmo.commands.ptp.toggle` | OP | Allows access to the ptp toggle command. |
-| `mcmmo.commands.ptp.world.*` | Off | Implies access to all `mcmmo.commands.ptp.world` permissions. |
-| `mcmmo.commands.ptp.world.all` | OP | Permit party teleportation in every world when per-world checks are enabled. |
+| `mcmmo.commands.player` | OP | Grants /mctop, /mcrank, /inspect, /mccooldown, /mobhealth, /mcscoreboard and /mcmmo help. |
 | `mcmmo.commands.repair` | Everyone | Allows access to the repair command. |
 | `mcmmo.commands.salvage` | Everyone | Allows access to the salvage command. |
 | `mcmmo.commands.skillreset` | OP | Allows access to the skillreset command. |
@@ -197,8 +167,7 @@ Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#sha
 | --- | --- | --- |
 | `mcmmo.chat.*` | Off | Implies all `mcmmo.chat` permissions. (Warning, contains adminchat) |
 | `mcmmo.chat.adminchat` | OP | Allows participation in admin chat. |
-| `mcmmo.chat.all` | OP | Grants admin chat and the legacy party chat node. Party chat requires `mcmmo.commands.player`. |
-| `mcmmo.chat.partychat` | OP | Legacy node. Use `mcmmo.commands.player` for /partychat. |
+| `mcmmo.chat.all` | OP | Grants access to admin chat. |
 
 ## Skills
 
@@ -539,16 +508,13 @@ Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#sha
 | `mcmmo.*` | Off | Grants `mcmmo.all` through the bundled permission tree. Permission managers may expand wildcards separately. |
 | `mcmmo.admin` | Off | Grants the mcconvert.all and xprate.all command groups only. |
 | `mcmmo.all` | Off | Broad mcMMO access, including admin commands, perks, skills and bypasses. Skill unlocks are separate. |
-| `mcmmo.defaults` | Everyone | Base player group for commands, chat, skills, mob health and the login message. |
+| `mcmmo.defaults` | Everyone | Base player group for commands, skills, mob health and the login message. |
 | `mcmmo.defaultsop` | OP | Operator group for admin chat, commands, items and tools. |
 | `mcmmo.item.*` | Off | Implies all `mcmmo.item` permissions. |
 | `mcmmo.item.all` | OP | Implies all `mcmmo.item` permissions. |
 | `mcmmo.item.chimaerawing` | OP | Allows use of Chimaera Wing item. |
 | `mcmmo.mobhealthdisplay` | Everyone | Allows viewing of mob health display during combat. |
 | `mcmmo.motd` | Everyone | Allows access to the motd. |
-| `mcmmo.party.*` | Off | Implies access to all mcmmo party permissions. |
-| `mcmmo.party.all` | Off | Implies access to all mcmmo party permissions. |
-| `mcmmo.party.friendlyfire` | Off | Allows in-party friendly fire if both attacker and victim have this permission. |
 | `mcmmo.showversion` | Everyone | Display the version in the login message. |
 | `mcmmo.skillreset` | Off | Grants the skill reset group and explicitly denies the group for resetting other players. |
 | `mcmmo.tools.*` | Off | Implies all `mcmmo.tools` permissions. |
@@ -557,6 +523,5 @@ Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#sha
 
 ## Additional checks
 
-- With world-based teleport permissions enabled, mcMMO registers `mcmmo.commands.ptp.world.<world>` for each loaded world. Only operators receive it by default.
 - `mcmmo.commands.mcconvert` is a legacy fallback when the specific conversion permission is unset.
 - `mcmmo.ability.repair.repairbonus` appears only as a child permission. The declared Super Repair permission is `mcmmo.ability.repair.superrepair`.

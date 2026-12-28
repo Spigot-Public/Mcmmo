@@ -29,18 +29,17 @@ import com.gmail.nossr50.config.skills.salvage.SalvageConfigManager;
 import com.gmail.nossr50.config.treasure.TreasureConfig;
 import com.gmail.nossr50.database.DatabaseManager;
 import com.gmail.nossr50.database.DatabaseManagerFactory;
+import com.gmail.nossr50.database.LegacyDataMigration;
 import com.gmail.nossr50.listeners.BlockListener;
 import com.gmail.nossr50.listeners.EntityListener;
 import com.gmail.nossr50.listeners.InventoryListener;
 import com.gmail.nossr50.listeners.PlayerListener;
 import com.gmail.nossr50.listeners.SelfListener;
 import com.gmail.nossr50.listeners.WorldListener;
-import com.gmail.nossr50.party.PartyManager;
 import com.gmail.nossr50.runnables.SaveTimerTask;
 import com.gmail.nossr50.runnables.UpdaterResultAsyncTask;
 import com.gmail.nossr50.runnables.backups.CleanBackupsTask;
 import com.gmail.nossr50.runnables.database.UserPurgeTask;
-import com.gmail.nossr50.runnables.party.PartyAutoKickTask;
 import com.gmail.nossr50.runnables.player.ClearRegisteredXPGainTask;
 import com.gmail.nossr50.runnables.player.PlayerProfileLoadingTask;
 import com.gmail.nossr50.runnables.player.PowerLevelUpdatingTask;
@@ -55,11 +54,10 @@ import com.gmail.nossr50.skills.salvage.salvageables.SalvageableManager;
 import com.gmail.nossr50.skills.salvage.salvageables.SimpleSalvageableManager;
 import com.gmail.nossr50.skills.smelting.SmeltingManager;
 import com.gmail.nossr50.util.ChimaeraWing;
-import com.gmail.nossr50.util.HolidayManager;
 import com.gmail.nossr50.util.LogFilter;
 import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.ModManager;
-import com.gmail.nossr50.util.Permissions;
+import com.gmail.nossr50.util.VaultEconomy;
 import com.gmail.nossr50.util.blockmeta.chunkmeta.ChunkManager;
 import com.gmail.nossr50.util.blockmeta.chunkmeta.ChunkManagerFactory;
 import com.gmail.nossr50.util.commands.CommandRegistrationManager;
@@ -75,15 +73,14 @@ public class mcMMO extends JavaPlugin {
     private static ChunkManager       placeStore;
     private static RepairableManager  repairableManager;
     private static SalvageableManager salvageableManager;
+    private final VaultEconomy economy = new VaultEconomy(this);
     private static ModManager         modManager;
     private static DatabaseManager    databaseManager;
     private static FormulaManager     formulaManager;
-    private static HolidayManager     holidayManager;
     private static UpgradeManager     upgradeManager;
 
     /* File Paths */
     private static String mainDirectory;
-    private static String flatFileDirectory;
     private static String usersFile;
     private static String modDirectory;
 
@@ -112,7 +109,6 @@ public class mcMMO extends JavaPlugin {
     public final static String tntsafeMetadataKey  = "mcMMO: Safe TNT";
     public final static String customNameKey       = "mcMMO: Custom Name";
     public final static String customVisibleKey    = "mcMMO: Name Visibility";
-    public final static String droppedItemKey      = "mcMMO: Tracked Item";
     public final static String infiniteArrowKey    = "mcMMO: Infinite Arrow";
     public final static String bowForceKey         = "mcMMO: Bow Force";
     public final static String arrowDistanceKey    = "mcMMO: Arrow Distance";
@@ -168,16 +164,14 @@ public class mcMMO extends JavaPlugin {
                 getLogger().warning(LocaleLoader.getString("Console.Plugin.CompatWarning"));
             }
 
+            LegacyDataMigration.migrate(getDataFolder().toPath(), getLogger()::info);
+            formulaManager = new FormulaManager();
             databaseManager = DatabaseManagerFactory.getDatabaseManager();
 
             registerEvents();
             headRewards = new HeadRewards(this);
             registerCustomRecipes();
 
-            PartyManager.loadParties();
-
-            formulaManager = new FormulaManager();
-            holidayManager = new HolidayManager();
 
             for (Player player : getServer().getOnlinePlayers()) {
                 new PlayerProfileLoadingTask(player).runTaskLaterAsynchronously(mcMMO.p, 1); // 1 Tick delay to ensure the player is marked as online before we begin loading
@@ -190,11 +184,11 @@ public class mcMMO extends JavaPlugin {
 
             placeStore = ChunkManagerFactory.getChunkManager(); // Get our ChunkletManager
 
-            checkForUpdates();
-
-            if (Config.getInstance().getPTPCommandWorldPermissions()) {
-                Permissions.generateWorldTeleportPermissions();
+            // STARTUP precedes the enable phase of providers such as EssentialsX.
+            if (pluginManager.getPlugin("Vault") != null) {
+                getServer().getScheduler().runTask(this, economy::logConnection);
             }
+            checkForUpdates();
         }
         catch (Throwable t) {
             getLogger().severe(LocaleLoader.getString("Console.Plugin.EnableFailed"));
@@ -219,7 +213,7 @@ public class mcMMO extends JavaPlugin {
             headRewards.close();
             headRewards = null;
         }
-        // Startup can fail before profiles, parties or formula data have been loaded.
+        // Startup can fail before profiles or formula data have been loaded.
         // Never save empty replacements or try to read the broken config again.
         if (databaseManager == null || formulaManager == null || placeStore == null) {
             getServer().getScheduler().cancelTasks(this);
@@ -229,18 +223,14 @@ public class mcMMO extends JavaPlugin {
             }
             return;
         }
-        try {
-            Alchemy.finishAllBrews();   // Finish all partially complete AlchemyBrewTasks to prevent vanilla brewing continuation on restart
-            UserManager.saveAll();      // Make sure to save player information if the server shuts down
-            UserManager.clearAll();
-            PartyManager.saveParties(); // Save our parties
-            ScoreboardManager.teardownAll();
-            formulaManager.saveFormula();
-            holidayManager.saveAnniversaryFiles();
-            placeStore.saveAll();       // Save our metadata
-            placeStore.cleanUp();       // Cleanup empty metadata stores
-        }
-        catch (NullPointerException e) {}
+        // A failure in one subsystem must not skip the remaining saves.
+        finish("brewing", Alchemy::finishAllBrews);
+        finish("player profiles", UserManager::saveAll);
+        finish("player cleanup", UserManager::clearAll);
+        finish("scoreboards", ScoreboardManager::teardownAll);
+        finish("formula.yml", formulaManager::saveFormula);
+        finish("placed blocks", placeStore::saveAll);
+        finish("block cleanup", placeStore::cleanUp);
 
         debug("Canceling all tasks...");
         getServer().getScheduler().cancelTasks(this); // This removes our tasks
@@ -270,12 +260,22 @@ public class mcMMO extends JavaPlugin {
         debug("Was disabled."); // How informative!
     }
 
+    private void finish(String action, Runnable task) {
+        try {
+            task.run();
+        } catch (RuntimeException e) {
+            getLogger().log(java.util.logging.Level.SEVERE, "Shutdown failed for " + action, e);
+        }
+    }
+
     public static String getMainDirectory() {
         return mainDirectory;
     }
 
+    /** @deprecated Local data now lives in the main plugin directory. */
+    @Deprecated
     public static String getFlatFileDirectory() {
-        return flatFileDirectory;
+        return getMainDirectory();
     }
 
     public static String getUsersFilePath() {
@@ -314,10 +314,6 @@ public class mcMMO extends JavaPlugin {
         return formulaManager;
     }
 
-    public static HolidayManager getHolidayManager() {
-        return holidayManager;
-    }
-
     public static ChunkManager getPlaceStore() {
         return placeStore;
     }
@@ -328,6 +324,10 @@ public class mcMMO extends JavaPlugin {
 
     public static SalvageableManager getSalvageableManager() {
         return salvageableManager;
+    }
+
+    public VaultEconomy getEconomy() {
+        return economy;
     }
 
     public static DatabaseManager getDatabaseManager() {
@@ -357,21 +357,13 @@ public class mcMMO extends JavaPlugin {
     private void setupFilePaths() {
         mcmmo = getFile();
         mainDirectory = getDataFolder().getPath() + File.separator;
-        flatFileDirectory = mainDirectory + "flatfile" + File.separator;
-        usersFile = flatFileDirectory + "mcmmo.users";
+        usersFile = mainDirectory + "mcmmo.users";
         modDirectory = mainDirectory + "mods" + File.separator;
         fixFilePaths();
     }
 
     private void fixFilePaths() {
-        File oldFlatfilePath = new File(mainDirectory + "FlatFileStuff" + File.separator);
         File oldModPath = new File(mainDirectory + "ModConfigs" + File.separator);
-
-        if (oldFlatfilePath.exists()) {
-            if (!oldFlatfilePath.renameTo(new File(flatFileDirectory))) {
-                getLogger().warning(LocaleLoader.getString("Console.Config.RenameFailed", "FlatFileStuff", "flatfile"));
-            }
-        }
 
         if (oldModPath.exists()) {
             if (!oldModPath.renameTo(new File(modDirectory))) {
@@ -407,9 +399,6 @@ public class mcMMO extends JavaPlugin {
                 getLogger().warning(LocaleLoader.getString("Console.Config.RenameFailed", "tools.yml", "tools.default.yml"));
             }
         }
-
-        File currentFlatfilePath = new File(flatFileDirectory);
-        currentFlatfilePath.mkdirs();
     }
 
     private void checkForUpdates() {
@@ -505,16 +494,6 @@ public class mcMMO extends JavaPlugin {
         }
         else if (purgeIntervalTicks > 0) {
             new UserPurgeTask().runTaskTimerAsynchronously(this, purgeIntervalTicks, purgeIntervalTicks);
-        }
-
-        // Automatically remove old members from parties
-        long kickIntervalTicks = Config.getInstance().getAutoPartyKickInterval() * 60L * 60L * Misc.TICK_CONVERSION_FACTOR;
-
-        if (kickIntervalTicks == 0) {
-            new PartyAutoKickTask().runTaskLater(this, 2 * Misc.TICK_CONVERSION_FACTOR); // Start 2 seconds after startup.
-        }
-        else if (kickIntervalTicks > 0) {
-            new PartyAutoKickTask().runTaskTimer(this, kickIntervalTicks, kickIntervalTicks);
         }
 
         // Update power level tag scoreboards

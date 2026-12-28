@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -46,6 +47,10 @@ public abstract class ConfigLoader {
 
         // The static loadConfiguration helper returns an empty configuration on
         // failure. An updater would then replace the unreadable file with defaults.
+        readConfig();
+    }
+
+    protected void readConfig() {
         config = new YamlConfiguration();
         try {
             config.load(configFile);
@@ -54,8 +59,17 @@ public abstract class ConfigLoader {
             throw new IllegalStateException("Cannot read " + configFile, e);
         }
         catch (InvalidConfigurationException e) {
-            throw new IllegalStateException("Invalid YAML in " + configFile, e);
+            throw new IllegalStateException("Invalid YAML in " + configFile + ". " + e.getMessage(), e);
         }
+    }
+
+    protected final ConfigurationSection requireSection(String path) {
+        ConfigurationSection section = config.getConfigurationSection(path);
+        if (section == null) {
+            throw new IllegalStateException("Invalid " + configFile + " at '" + path
+                    + "'. Expected a YAML section. The file was left unchanged.");
+        }
+        return section;
     }
 
     protected abstract void loadKeys();
@@ -91,7 +105,11 @@ public abstract class ConfigLoader {
         plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Outdated", fileName));
         plugin.getLogger().warning(LocaleLoader.getString("Console.Config.BackedUp", fileName));
 
-        configFile.renameTo(new File(configFile.getPath() + ".old"));
+        try {
+            java.nio.file.Files.move(configFile.toPath(), new File(configFile.getPath() + ".old").toPath());
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not back up " + configFile + ". Original file preserved.", e);
+        }
 
         if (plugin.getResource(fileName) != null) {
             plugin.saveResource(fileName, true);

@@ -1,0 +1,136 @@
+package com.gmail.nossr50.database;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import static org.junit.Assert.*;
+
+public class UserFileTest {
+    @Rule public TemporaryFolder directory = new TemporaryFolder();
+
+    private Path path() throws IOException {
+        return directory.getRoot().toPath().resolve("mcmmo.users");
+    }
+
+    private String[] row() {
+        String[] fields = new String[43];
+        Arrays.fill(fields, "0");
+        fields[0] = "Example";
+        fields[2] = fields[3] = fields[23] = fields[33] = "";
+        fields[1] = "714";
+        fields[4] = "2189";
+        fields[37] = "1610123456";
+        fields[38] = "BAR";
+        fields[41] = UUID.randomUUID().toString();
+        return fields;
+    }
+
+    @Test public void acceptsKnownLegacyVersionsWithoutChangingXp() throws Exception {
+        for (int size : new int[]{33, 34, 36, 37, 38, 39, 41, 42, 43}) {
+            String[] original = row();
+            String[] fields = new UserRecords("HEARTS").parse(UserRecords.serialize(Arrays.copyOf(original, size)), 1);
+            assertEquals(43, fields.length);
+            assertEquals("714", fields[1]);
+            assertEquals("2189", fields[4]);
+            assertEquals(size > 38 ? "BAR" : "HEARTS", fields[38]);
+            assertEquals(size > 41 ? original[41] : "NULL", fields[41]);
+        }
+    }
+
+    @Test public void malformedRecordsDoNotBecomeZeroes() throws Exception {
+        for (int column : new int[]{0, 1, 4, 9, 37, 38, 41, 42}) {
+            String[] fields = row();
+            fields[column] = column == 0 ? "" : "bad";
+            try {
+                new UserRecords("HEARTS").parse(UserRecords.serialize(fields), 12);
+                fail("Accepted column " + column);
+            } catch (IOException expected) {
+                assertTrue(expected.getMessage().contains("line 12"));
+            }
+        }
+    }
+
+    @Test public void distinguishRecycledNamesFromAmbiguousRecords() throws Exception {
+        UserRecords checks = new UserRecords("BAR");
+        String[] first = row();
+        checks.identity(first, 1);
+        checks.identity(row(), 2);
+        first[0] = "Renamed";
+        try {
+            checks.identity(first, 3);
+            fail("Duplicate UUID");
+        } catch (IOException e) {
+            assertTrue(e.getMessage().contains("duplicate UUID"));
+        }
+        String[] legacy = row();
+        legacy[41] = "NULL";
+        try {
+            checks.identity(legacy, 4);
+            fail("Ambiguous name");
+        } catch (IOException e) {
+            assertTrue(e.getMessage().contains("ambiguous"));
+        }
+    }
+
+    @Test public void legacyMigrationPreservesExactBackupAndNoopDoesNotRewrite() throws Exception {
+        Path file = path();
+        byte[] before = (UserRecords.serialize(Arrays.copyOf(row(), 36)) + "\n").getBytes(StandardCharsets.UTF_8);
+        Files.write(file, before);
+        UserFile store = new UserFile(file);
+        UserRecords checks = new UserRecords("BAR");
+        store.rewrite((line, index) -> UserRecords.serialize(checks.parse(line, index)), null, true);
+        assertFalse(Arrays.equals(before, Files.readAllBytes(file)));
+        byte[] migrated = Files.readAllBytes(file);
+        store.rewrite((line, index) -> line, null, true);
+        assertArrayEquals(migrated, Files.readAllBytes(file));
+        try (Stream<Path> stream = Files.list(directory.getRoot().toPath().resolve("recovery"))) {
+            Path[] copies = stream.toArray(Path[]::new);
+            assertEquals(1, copies.length);
+            assertArrayEquals(before, Files.readAllBytes(copies[0]));
+        }
+    }
+
+    @Test public void damagedLateRowCannotPublishPartialMigration() throws Exception {
+        Path file = path();
+        byte[] before = (UserRecords.serialize(Arrays.copyOf(row(), 33)) + "\nShort:2:\n").getBytes(StandardCharsets.UTF_8);
+        Files.write(file, before);
+        UserFile store = new UserFile(file);
+        UserRecords checks = new UserRecords("BAR");
+        try {
+            store.rewrite((line, index) -> UserRecords.serialize(checks.parse(line, index)), null, true);
+            fail("Damaged row accepted");
+        } catch (IOException e) {
+            assertTrue(e.getMessage().contains("line 2"));
+        }
+        assertArrayEquals(before, Files.readAllBytes(file));
+        try (Stream<Path> files = Files.list(file.getParent())) {
+            assertEquals(1L, files.count());
+        }
+    }
+
+    @Test public void externalEditSurvivesSave() throws Exception {
+        Path file = path();
+        Files.write(file, UserRecords.serialize(row()).getBytes(StandardCharsets.UTF_8));
+        UserFile store = new UserFile(file);
+        byte[] newer = "external change".getBytes(StandardCharsets.UTF_8);
+        try {
+            store.rewrite((line, number) -> {
+                Files.write(file, newer);
+                return null;
+            }, null, false);
+            fail("Concurrent edit lost");
+        } catch (IOException e) {
+            assertTrue(e.getMessage().contains("changed on disk"));
+        }
+        assertArrayEquals(newer, Files.readAllBytes(file));
+    }
+}

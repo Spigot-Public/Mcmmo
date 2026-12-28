@@ -8,7 +8,6 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.FallingBlock;
-import org.bukkit.entity.FishHook;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -23,7 +22,6 @@ import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
-import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
@@ -49,7 +47,6 @@ import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.events.fake.FakeEntityDamageByEntityEvent;
 import com.gmail.nossr50.events.fake.FakeEntityDamageEvent;
 import com.gmail.nossr50.events.fake.FakeEntityTameEvent;
-import com.gmail.nossr50.party.PartyManager;
 import com.gmail.nossr50.runnables.skills.BleedTimerTask;
 import com.gmail.nossr50.skills.acrobatics.AcrobaticsManager;
 import com.gmail.nossr50.skills.archery.Archery;
@@ -69,7 +66,6 @@ import com.gmail.nossr50.util.skills.SkillUtils;
 
 public class EntityListener implements Listener {
     private final mcMMO plugin;
-    private final PartyProjectiles partyProjectiles = new PartyProjectiles();
 
     public EntityListener(final mcMMO plugin) {
         this.plugin = plugin;
@@ -162,14 +158,6 @@ public class EntityListener implements Listener {
         Entity defender = event.getEntity();
         Entity attacker = event.getDamager();
 
-        // Rod hits can register combat even with zero damage. Check before
-        // damage and invulnerability filters, before combat monitors run.
-        if (attacker instanceof FishHook && defender instanceof Player
-                && PartyProjectiles.protectedTarget(((FishHook) attacker).getShooter(), (Player) defender)) {
-            event.setCancelled(true);
-            return;
-        }
-
         // Run before absorption and immunity checks so even the vanilla hit
         // cannot consume absorption in a safe area. Leave wild wolves alone.
         if (attacker instanceof Wolf && defender instanceof Player && ((Wolf) attacker).isTamed()) {
@@ -183,20 +171,8 @@ public class EntityListener implements Listener {
         }
 
         if (damage <= 0) {
-            if (defender instanceof Player && attacker instanceof Player) {
-                Player defendingPlayer = (Player) defender;
-                Player attackingPlayer = (Player) attacker;
-                if (event.isApplicable(DamageModifier.ABSORPTION) && event.getDamage(DamageModifier.ABSORPTION) != 0) {
-                    if ((PartyManager.inSameParty(defendingPlayer, attackingPlayer) || PartyManager.areAllies(defendingPlayer, attackingPlayer)) && !(Permissions.friendlyFire(attackingPlayer) && Permissions.friendlyFire(defendingPlayer))) {
-                        event.setCancelled(true);
-                        return;
-                    }
-                }
-            }
             return;
         }
-
-
 
         if (defender.hasMetadata(mcMMO.customDamageKey)) {
             defender.removeMetadata(mcMMO.customDamageKey, plugin);
@@ -212,8 +188,6 @@ public class EntityListener implements Listener {
         if (CombatUtils.isInvincible(target, damage)) {
             return;
         }
-
-
 
         if (Misc.isNPCEntity(attacker)) {
             return;
@@ -250,11 +224,6 @@ public class EntityListener implements Listener {
             // We want to make sure we're not gaining XP or applying abilities
             // when we hit ourselves
             if (defendingPlayer.equals(attackingPlayer)) {
-                return;
-            }
-
-            if ((PartyManager.inSameParty(defendingPlayer, attackingPlayer) || PartyManager.areAllies(defendingPlayer, attackingPlayer)) && !(Permissions.friendlyFire(attackingPlayer) && Permissions.friendlyFire(defendingPlayer))) {
-                event.setCancelled(true);
                 return;
             }
         }
@@ -705,30 +674,13 @@ public class EntityListener implements Listener {
             }
         }
 
-        if (!UserManager.hasPlayerDataKey(player) || !CombatUtils.isFriendlyPet(player, tameable)) {
-            return;
-        }
-
-        // isFriendlyPet ensures that the Tameable is: Tamed, owned by a player,
-        // and the owner is in the same party
-        // So we can make some assumptions here, about our casting and our check
-        if (!(Permissions.friendlyFire(player) && Permissions.friendlyFire((Player) tameable.getOwner()))) {
+        if (UserManager.hasPlayerDataKey(player) && CombatUtils.isFriendlyPet(player, tameable)) {
             event.setCancelled(true);
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void protectPartyFromSplash(PotionSplashEvent event) {
-        partyProjectiles.filter(event);
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPotionSplash(PotionSplashEvent event) {
-        partyProjectiles.finish(event);
-        if (event.isCancelled()) {
-            return;
-        }
-
         // Handle the 1.8 splash potion of saturation workaround.
         for (PotionEffect effect : ((PotionMeta) event.getPotion().getItem().getItemMeta()).getCustomEffects()) {
             if (!effect.getType().equals(PotionEffectType.SATURATION)) {

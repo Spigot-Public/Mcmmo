@@ -3,15 +3,15 @@ package com.gmail.nossr50.commands;
 import com.gmail.nossr50.commands.hardcore.HardcoreCommand;
 import com.gmail.nossr50.commands.hardcore.VampirismCommand;
 import com.gmail.nossr50.commands.player.McrankCommand;
-import com.gmail.nossr50.commands.party.PartySubcommandType;
 import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.commands.CommandUtils;
 import java.io.InputStream;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.bukkit.command.CommandExecutor;
@@ -26,13 +26,12 @@ import static org.junit.Assert.*;
 public class CommandDenialTest {
     private final List<String> messages = new ArrayList<>();
     private final Set<String> permissions = new HashSet<>();
-    private final Set<String> deniedNodes = new HashSet<>();
     private final CommandSender sender = (CommandSender) Proxy.newProxyInstance(
             CommandSender.class.getClassLoader(), new Class<?>[] {CommandSender.class},
             (proxy, method, args) -> {
                 switch (method.getName()) {
                     case "hasPermission": return permissions.contains(args[0]);
-                    case "isPermissionSet": return permissions.contains(args[0]) || deniedNodes.contains(args[0]);
+                    case "isPermissionSet": return permissions.contains(args[0]);
                     case "sendMessage": messages.add((String) args[0]); return null;
                     default: throw new AssertionError("Unexpected call before denial: " + method.getName());
                 }
@@ -73,13 +72,34 @@ public class CommandDenialTest {
     @Test public void bukkitUsesTheSamePermissionForEveryRestrictedRoot() throws Exception {
         try (InputStream input = getClass().getResourceAsStream("/plugin.yml")) {
             PluginDescriptionFile description = new PluginDescriptionFile(input);
-            for (String name : new String[] {"mctop", "mcrank", "inspect", "mccooldown", "mobhealth",
-                    "mcscoreboard", "party", "partychat", "ptp"}) {
-                assertEquals(name, Permissions.PLAYER_COMMANDS, description.getCommands().get(name).get("permission"));
+            Set<String> restricted = new HashSet<>();
+            for (String name : description.getCommands().keySet()) {
+                if (Permissions.PLAYER_COMMANDS.equals(description.getCommands().get(name).get("permission"))) {
+                    restricted.add(name);
+                }
             }
+            assertEquals(new HashSet<>(Arrays.asList("mctop", "mcrank", "inspect", "mccooldown",
+                    "mobhealth", "mcscoreboard")), restricted);
             for (String name : new String[] {"mcmmo", "mcstats", "mcnotify", "mcability"}) {
                 assertNull(name, description.getCommands().get(name).get("permission"));
             }
+        }
+    }
+
+    @Test public void sharedPlayerCommandsStaySeparateFromAdminChat() throws Exception {
+        try (InputStream input = getClass().getResourceAsStream("/plugin.yml")) {
+            Map<?, ?> descriptor = (Map<?, ?>) new Yaml(new SafeConstructor()).load(input);
+            Map<?, ?> nodes = (Map<?, ?>) descriptor.get("permissions");
+            Map<?, ?> player = (Map<?, ?>) nodes.get(Permissions.PLAYER_COMMANDS);
+            assertEquals("op", player.get("default"));
+            assertEquals(new HashSet<>(Arrays.asList("mcmmo.commands.inspect", "mcmmo.commands.mccooldown",
+                    "mcmmo.commands.mcmmo.help", "mcmmo.commands.mcrank", "mcmmo.commands.mcscoreboard",
+                    "mcmmo.commands.mctop.all", "mcmmo.commands.mobhealth")),
+                    ((Map<?, ?>) player.get("children")).keySet());
+            Map<?, ?> staff = (Map<?, ?>) nodes.get("mcmmo.commands.defaultsop");
+            assertEquals(Boolean.TRUE, ((Map<?, ?>) staff.get("children")).get(Permissions.PLAYER_COMMANDS));
+            Map<?, ?> chat = (Map<?, ?>) nodes.get("mcmmo.chat.all");
+            assertEquals(Collections.singletonMap("mcmmo.chat.adminchat", Boolean.TRUE), chat.get("children"));
         }
     }
 
@@ -109,12 +129,10 @@ public class CommandDenialTest {
         assertEquals(expected, declared);
     }
 
-    @Test public void formerSharedGrantAloneDoesNotAuthorizePlayerCommands() {
-        permissions.add("mcmmo.commands.party");
-        assertFalse(Permissions.party(sender));
-        assertFalse(Permissions.partySubcommand(sender, PartySubcommandType.CREATE));
-        assertFalse(Permissions.partyChat(sender));
-        assertFalse(Permissions.partyTeleportSend(sender));
+    @Test public void individualNodesDoNotBypassSharedPermission() {
+        permissions.add("mcmmo.commands.mcrank");
+        permissions.add("mcmmo.commands.inspect");
+        permissions.add("mcmmo.commands.mcmmo.help");
         assertFalse(Permissions.mcrank(sender));
         assertFalse(Permissions.inspect(sender));
         denied(new McmmoCommand(), "help");
@@ -123,26 +141,14 @@ public class CommandDenialTest {
     @Test public void oneGrantWorksWithoutExpandingChildrenAndKeepsStaffChecks() {
         assertTrue(Permissions.mcmmoDescription(sender));
         assertTrue(Permissions.mcability(sender));
-        permissions.add("mcmmo.chat.partychat");
-        permissions.add("mcmmo.commands.ptp.send");
-        assertFalse(Permissions.partyChat(sender));
-        assertFalse(Permissions.partyTeleportSend(sender));
-        permissions.clear();
         permissions.add("mcmmo.commands.player");
         assertTrue(Permissions.mcmmoHelp(sender));
         assertTrue(Permissions.mcrank(sender));
         assertTrue(Permissions.inspect(sender));
-        assertTrue(Permissions.partyChat(sender));
-        assertTrue(Permissions.partyTeleportSend(sender));
-        assertTrue(Permissions.partySubcommand(sender, PartySubcommandType.CREATE));
         assertFalse(Permissions.mcrankOthers(sender));
         assertFalse(Permissions.inspectHidden(sender));
-        assertFalse(Permissions.partyTeleportAllWorlds(sender));
+        assertFalse(Permissions.adminChat(sender));
         denied(new McabilityCommand(), "AnotherPlayer");
-        deniedNodes.add("mcmmo.commands.party.create");
-        deniedNodes.add("mcmmo.commands.ptp.send");
-        assertFalse(Permissions.partySubcommand(sender, PartySubcommandType.CREATE));
-        assertFalse(Permissions.partyTeleportSend(sender));
     }
 
     @Test public void toggleAndModifyGrantsAreIndependent() {

@@ -46,7 +46,7 @@ public final class ChimaeraWing {
             return;
         }
 
-        if (CombatAccess.blocked(player, null)) {
+        if (CombatAccess.blocked(player)) {
             return;
         }
 

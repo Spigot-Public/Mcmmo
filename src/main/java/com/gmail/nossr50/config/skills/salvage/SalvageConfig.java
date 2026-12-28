@@ -29,11 +29,11 @@ public class SalvageConfig extends ConfigLoader {
     protected void loadKeys() {
         salvageables = new ArrayList<Salvageable>();
 
-        ConfigurationSection section = config.getConfigurationSection("Salvageables");
+        ConfigurationSection section = requireSection("Salvageables");
         Set<String> keys = section.getKeys(false);
 
         for (String key : keys) {
-            // Validate all the things!
+            requireSection("Salvageables." + key);
             List<String> reason = new ArrayList<String>();
 
             // Item Material
@@ -158,7 +158,7 @@ public class SalvageConfig extends ConfigLoader {
         }
 
         for (String issue : issues) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Issue", issue));
+            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Issue", fileName + " - " + issue));
         }
 
         return issues.isEmpty();

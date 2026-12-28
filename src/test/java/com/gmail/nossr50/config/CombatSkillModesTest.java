@@ -48,10 +48,8 @@ public class CombatSkillModesTest {
                     CombatSkillModes modes = new CombatSkillModes(config, new ArrayList<String>());
                     CombatSkillModes.Mode mode = modes.get(name.toUpperCase(Locale.ROOT));
                     assertEquals(pvp, mode.allows(XPGainReason.PVP));
-                    assertEquals(pvp, mode.allows(XPGainReason.SHARED_PVP));
                     assertEquals(pvp, mode.allows(XPGainReason.VAMPIRISM));
                     assertEquals(pve, mode.allows(XPGainReason.PVE));
-                    assertEquals(pve, mode.allows(XPGainReason.SHARED_PVE));
                     assertEquals(pvp || pve, mode.allows(XPGainReason.UNKNOWN));
                     assertEquals(pvp || pve, mode.allows(XPGainReason.COMMAND));
                     for (String other : SKILLS) {

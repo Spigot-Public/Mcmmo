@@ -35,17 +35,14 @@ import org.bukkit.inventory.ItemStack;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.chat.ChatManager;
 import com.gmail.nossr50.chat.ChatManagerFactory;
-import com.gmail.nossr50.chat.PartyChatManager;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.datatypes.chat.ChatMode;
-import com.gmail.nossr50.datatypes.party.Party;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.AbilityType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.party.ShareHandler;
-import com.gmail.nossr50.runnables.items.TeleportWarmup;
+import com.gmail.nossr50.runnables.items.ChimaeraWingWarmup;
 import com.gmail.nossr50.runnables.player.PlayerProfileLoadingTask;
 import com.gmail.nossr50.skills.fishing.FishingManager;
 import com.gmail.nossr50.skills.herbalism.HerbalismManager;
@@ -65,7 +62,6 @@ import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.MobHealthbarUtils;
 import com.gmail.nossr50.util.Motd;
 import com.gmail.nossr50.util.Permissions;
-import com.gmail.nossr50.util.commands.CommandUtils;
 import com.gmail.nossr50.util.player.UserManager;
 import com.gmail.nossr50.util.skills.SkillUtils;
 
@@ -87,7 +83,7 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerTeleport(PlayerTeleportEvent event) {
-        TeleportWarmup.moved(event.getPlayer(), event.getTo());
+        ChimaeraWingWarmup.moved(event.getPlayer(), event.getTo());
         Player player = event.getPlayer();
 
         if (!UserManager.hasPlayerDataKey(player) || Config.getInstance().getXPAfterTeleportCooldown() <= 0 || event.getFrom().equals(event.getTo())) {
@@ -99,7 +95,7 @@ public class PlayerListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onWarmupMove(PlayerMoveEvent event) {
-        TeleportWarmup.moved(event.getPlayer(), event.getTo());
+        ChimaeraWingWarmup.moved(event.getPlayer(), event.getTo());
     }
 
     /**
@@ -113,7 +109,7 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onPlayerDeathLowest(PlayerDeathEvent event) {
-        TeleportWarmup.invalidate(event.getEntity());
+        ChimaeraWingWarmup.invalidate(event.getEntity());
         String deathMessage = event.getDeathMessage();
 
         if (deathMessage == null) {
@@ -166,49 +162,23 @@ public class PlayerListener implements Listener {
         }
     }
 
-    /**
-     * Monitor PlayerChangedWorldEvents.
-     * <p>
-     * These events are monitored for the purpose of removing god mode or
-     * player parties if they are not allowed on the world the player has
-     * changed to.
-     *
-     * @param event The event to monitor
-     */
+    /** Cancel teleport warmups and recheck god mode in the destination world. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerWorldChange(PlayerChangedWorldEvent event) {
-        TeleportWarmup.invalidate(event.getPlayer());
+        ChimaeraWingWarmup.invalidate(event.getPlayer());
         Player player = event.getPlayer();
 
         if (!UserManager.hasPlayerDataKey(player)) {
             return;
         }
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-
-        mcMMOPlayer.checkGodMode();
-        mcMMOPlayer.checkParty();
+        UserManager.getPlayer(player).checkGodMode();
     }
 
-    /**
-     * Monitor PlayerDropItemEvents.
-     * <p>
-     * These events are monitored for the purpose of flagging sharable
-     * dropped items, as well as removing ability buffs from pickaxes
-     * and shovels.
-     *
-     * @param event The event to monitor
-     */
+    /** Remove temporary ability buffs from dropped tools. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerDropItem(PlayerDropItemEvent event) {
-        Item drop = event.getItemDrop();
-        ItemStack dropStack = drop.getItemStack();
-
-        if (ItemUtils.isSharable(dropStack)) {
-            drop.setMetadata(mcMMO.droppedItemKey, mcMMO.metadataValue);
-        }
-
-        SkillUtils.removeAbilityBuff(dropStack);
+        SkillUtils.removeAbilityBuff(event.getItemDrop().getItemStack());
     }
 
     /**
@@ -297,14 +267,7 @@ public class PlayerListener implements Listener {
         }
     }
 
-    /**
-     * Handle PlayerPickupItemEvents at the highest priority.
-     * <p>
-     * These events are used to handle item sharing between party members and
-     * are also used to handle item pickup for the Unarmed skill.
-     *
-     * @param event The event to modify
-     */
+    /** Enforce disarm ownership and keep the active slot free while fighting unarmed. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerPickupItem(PlayerPickupItemEvent event) {
         Player player = event.getPlayer();
@@ -313,10 +276,7 @@ public class PlayerListener implements Listener {
             return;
         }
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-
         Item drop = event.getItem();
-        ItemStack dropStack = drop.getItemStack();
 
         if (drop.hasMetadata(mcMMO.disarmedItemKey)) {
             if (!player.getName().equals(drop.getMetadata(mcMMO.disarmedItemKey).get(0).asString())) {
@@ -326,16 +286,9 @@ public class PlayerListener implements Listener {
             return;
         }
 
-        if (!drop.hasMetadata(mcMMO.droppedItemKey) && mcMMOPlayer.inParty() && ItemUtils.isSharable(dropStack)) {
-            event.setCancelled(ShareHandler.handleItemShare(drop, mcMMOPlayer));
-
-            if (event.isCancelled()) {
-                Misc.playSound(player, player.getLocation(), Sound.ITEM_PICKUP, Misc.POP_VOLUME, Misc.getPopPitch());
-                return;
-            }
-        }
-
-        if ((mcMMOPlayer.isUsingUnarmed() && ItemUtils.isSharable(dropStack)) || mcMMOPlayer.getAbilityMode(AbilityType.BERSERK)) {
+        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
+        if (mcMMOPlayer.getAbilityMode(AbilityType.BERSERK)
+                || (mcMMOPlayer.isUsingUnarmed() && ItemUtils.isUnarmedDrop(drop.getItemStack()))) {
             boolean pickupSuccess = Unarmed.handleItemPickup(player.getInventory(), drop);
             boolean cancel = Config.getInstance().getUnarmedItemPickupDisabled() || pickupSuccess;
             event.setCancelled(cancel);
@@ -359,7 +312,7 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerQuit(PlayerQuitEvent event) {
-        TeleportWarmup.invalidate(event.getPlayer());
+        ChimaeraWingWarmup.invalidate(event.getPlayer());
         Player player = event.getPlayer();
 
         if (!UserManager.hasPlayerDataKey(player)) {
@@ -414,7 +367,7 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerRespawn(PlayerRespawnEvent event) {
-        TeleportWarmup.invalidate(event.getPlayer());
+        ChimaeraWingWarmup.invalidate(event.getPlayer());
         Player player = event.getPlayer();
 
         if (!UserManager.hasPlayerDataKey(player)) {
@@ -671,38 +624,12 @@ public class PlayerListener implements Listener {
         McMMOPlayer mcMMOPlayer = UserManager.getOfflinePlayer(player);
 
         if (mcMMOPlayer == null) {
-            mcMMO.p.debug(player.getName() + "is chatting, but is currently not logged in to the server.");
-            mcMMO.p.debug("Party & Admin chat will not work properly for this player.");
+            mcMMO.p.debug("Admin chat unavailable because " + player.getName() + " has no loaded profile.");
             return;
         }
 
-        ChatManager chatManager = null;
-
-        if (mcMMOPlayer.isChatEnabled(ChatMode.PARTY)) {
-            // A previously enabled chat mode must not outlive its permission
-            // or send the intended private message to public chat.
-            if (!Permissions.partyChat(player)) {
-                event.setCancelled(true);
-                mcMMOPlayer.disableChat(ChatMode.PARTY);
-                CommandUtils.noPermission(player);
-                return;
-            }
-            Party party = mcMMOPlayer.getParty();
-
-            if (party == null) {
-                mcMMOPlayer.disableChat(ChatMode.PARTY);
-                player.sendMessage(LocaleLoader.getString("Commands.Party.None"));
-                return;
-            }
-
-            chatManager = ChatManagerFactory.getChatManager(plugin, ChatMode.PARTY);
-            ((PartyChatManager) chatManager).setParty(party);
-        }
-        else if (mcMMOPlayer.isChatEnabled(ChatMode.ADMIN)) {
-            chatManager = ChatManagerFactory.getChatManager(plugin, ChatMode.ADMIN);
-        }
-
-        if (chatManager != null) {
+        if (mcMMOPlayer.isChatEnabled(ChatMode.ADMIN)) {
+            ChatManager chatManager = ChatManagerFactory.getChatManager(plugin, ChatMode.ADMIN);
             chatManager.handleChat(player, event.getMessage(), event.isAsynchronous());
             event.setCancelled(true);
         }

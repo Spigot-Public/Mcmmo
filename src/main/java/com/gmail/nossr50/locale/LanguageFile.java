@@ -29,9 +29,10 @@ import org.yaml.snakeyaml.nodes.Tag;
  * ConfigurationSection with its default dot separator cannot represent them. */
 final class LanguageFile {
     private static final List<String> FIRST = Arrays.asList("mcMMO", "MOTD", "Head_Rewards", "Chat",
-            "Commands", "Inspect", "Teleport", "Party", "Stats", "Scoreboard", "Profile");
-    private static final List<String> LAST = Arrays.asList("Guides", "Holiday", "Console", "Validation");
+            "Commands", "Inspect", "Teleport", "Stats", "Scoreboard", "Profile");
+    private static final List<String> LAST = Arrays.asList("Guides", "Console", "Validation");
     private static final int MAX_BYTES = 4 * 1024 * 1024;
+    private static final String HEADER = "# mcMMO | lang.yml";
     private static final String ORIGIN = "# Generated from locale ";
 
     private LanguageFile() {}
@@ -49,12 +50,12 @@ final class LanguageFile {
 
     static String render(Map<String, String> defaults, String locale) {
         StringBuilder out = new StringBuilder(96000);
-        out.append("# mcMMO | lang.yml\n").append(ORIGIN).append(locale).append('\n')
+        out.append(HEADER).append(" | format 2\n").append(ORIGIN).append(locale).append('\n')
             .append("# Edit the text on the right. Keep the keys and their capitalization.\n")
             .append("# Use & color codes. Keep {0}, {1}, etc. where you want the values to appear.\n")
             .append("# mcMMO.Description is retained for compatibility. /mcmmo is silent.\n")
             .append("# The version line is under MOTD.Version. Permission denials use mcMMO.NoPermission.\n")
-            .append("# Head rewards and chat prefixes are imported on first start. Edit them here.\n")
+            .append("# Head rewards and the admin chat prefix are imported on first start. Edit them here.\n")
             .append("# Restart the server after editing. Missing keys use the original text.\n");
         String current = null;
         String currentSubgroup = null;
@@ -83,7 +84,7 @@ final class LanguageFile {
             if (!subgroup.isEmpty() && !defaults.containsKey(section + "." + subgroup)) {
                 if (!subgroup.equals(currentSubgroup)) {
                     if (key.startsWith("Commands.Help.")) {
-                        out.append("  # /mcmmo help rows use {0} for the description and {1} for the argument label.\n");
+                        out.append("  # /mcmmo help rows use {0} for the description.\n");
                     }
                     out.append(indent).append(keyText(subgroup)).append(":\n");
                     currentSubgroup = subgroup;
@@ -122,6 +123,10 @@ final class LanguageFile {
             else out.append(c);
         }
         return out.append('"').toString();
+    }
+
+    static boolean legacyHeader(String yaml) {
+        return yaml.startsWith(HEADER + "\n") || yaml.startsWith(HEADER + "\r\n");
     }
 
     static String origin(String yaml) {

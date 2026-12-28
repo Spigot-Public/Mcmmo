@@ -41,10 +41,10 @@ final class CombatSkillModes {
         }
 
         boolean allows(XPGainReason reason) {
-            if (reason == XPGainReason.PVP || reason == XPGainReason.SHARED_PVP || reason == XPGainReason.VAMPIRISM) {
+            if (reason == XPGainReason.PVP || reason == XPGainReason.VAMPIRISM) {
                 return pvp;
             }
-            if (reason == XPGainReason.PVE || reason == XPGainReason.SHARED_PVE) {
+            if (reason == XPGainReason.PVE) {
                 return pve;
             }
             return pvp || pve;

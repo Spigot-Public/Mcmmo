@@ -51,8 +51,8 @@ and the server's current settings. The first import reads head rewards and chat
 prefixes from `config.yml`. Your configuration stays intact. Edit messages in `lang.yml` after the first start. Restart to apply edits.
 
 - Use `mcMMO.NoPermission` for command and subcommand permission denials,
-  including aliases and locked skills. Party level, membership, cooldown and
-  usage messages remain separate. Server filters and other plugins can block
+  including aliases and locked skills. Cooldown and usage messages remain
+  separate. Server filters and other plugins can block
   commands before they reach mcMMO.
 - `/mcmmo` is silent and reserved for the future redeem menu. The plugin
   keeps `mcMMO.Description` for compatibility with existing language files.
@@ -71,22 +71,15 @@ prefixes from `config.yml`. Your configuration stays intact. Edit messages in `l
 ## Command permissions
 
 - Grant `mcmmo.commands.player` to enable `/mctop`, `/mcrank`, `/inspect`,
-  `/mccooldown`, `/mobhealth`, `/mcscoreboard`, `/party`, `/partychat`,
-  `/ptp` and `/mcmmo help`. Operators receive it by default. This also
-  applies to aliases, including `/pc`, `/p`, `/mcmmo ?` and `/mcmmo commands`.
+  `/mccooldown`, `/mobhealth`, `/mcscoreboard` and `/mcmmo help`. Operators
+  receive it by default. This also applies to aliases, including `/mcsb`,
+  `/mccooldowns`, `/mcmobhealth`, `/mcmmo ?` and `/mcmmo commands`.
   Legacy individual command grants alone cannot open these commands.
 - `/mcmmo`, `/mcstats`, `/mcnotify` and the personal `/mcability` toggle
   are public. Toggling another player's abilities still requires
   `mcmmo.commands.mcability.others`.
-- The shared node preserves party level requirements, specific subcommand
-  denials, world restrictions and staff-only actions. Replace direct grants
-  and denials of `mcmmo.commands.party` with `mcmmo.commands.player`.
-  Leave action nodes such as `mcmmo.commands.party.create` unchanged.
-  The existing `mcmmo.commands.party.all` and `mcmmo.commands.party.*`
-  groups include the new shared permission through Bukkit inheritance.
 - Inspecting distant, offline or hidden players requires the applicable
-  additional permissions. Party chat and party teleport check the same
-  action permissions when entered through `/party` as through the shortcuts.
+  additional permissions. Use `mcmmo.commands.mcrank.others` to check another player's rank.
 - Database and experience conversion have separate permissions. An explicit
   denial takes precedence over the legacy conversion grant. Skill resets
   respect individual denials even when the requested target is `all`.

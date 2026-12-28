@@ -1,6 +1,12 @@
 package com.gmail.nossr50.util.experience;
 
-import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import com.gmail.nossr50.util.InternalYaml;
+import com.gmail.nossr50.util.SafeFiles;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -13,7 +19,9 @@ import com.gmail.nossr50.datatypes.experience.FormulaType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 
 public class FormulaManager {
-    private static File formulaFile = new File(mcMMO.getFlatFileDirectory() + "formula.yml");
+    private final Path formulaFile;
+    private byte[] original;
+    private FormulaType saved;
 
     // Experience needed to reach a level, cached values to improve conversion speed
     private final Map<Integer, Integer> experienceNeededLinear = new HashMap<Integer, Integer>();
@@ -22,6 +30,11 @@ public class FormulaManager {
     private FormulaType previousFormula;
 
     public FormulaManager() {
+        this(Paths.get(mcMMO.getMainDirectory(), "formula.yml"));
+    }
+
+    FormulaManager(Path file) {
+        formulaFile = file;
         loadFormula();
     }
 
@@ -56,12 +69,12 @@ public class FormulaManager {
         int totalXP = 0;
 
         for (int level = 0; level < skillLevel; level++) {
-            totalXP += getCachedXpToLevel(level, previousFormula);
+            int cost = getCachedXpToLevel(level, previousFormula);
+            if (cost <= 0) throw new ArithmeticException("Invalid cost for level " + level);
+            totalXP = Math.addExact(totalXP, cost);
         }
 
-        totalXP += skillXPLevel;
-
-        return totalXP;
+        return Math.addExact(totalXP, skillXPLevel);
     }
 
     /**
@@ -81,7 +94,8 @@ public class FormulaManager {
         while (experience > 0 && newLevel < maxLevel) {
             int experienceToNextLevel = getCachedXpToLevel(newLevel, formulaType);
 
-            if (experience - experienceToNextLevel < 0) {
+            if (experienceToNextLevel <= 0) throw new ArithmeticException("Invalid cost for level " + newLevel);
+            if (experience < experienceToNextLevel) {
                 remainder = experience;
                 break;
             }
@@ -139,27 +153,47 @@ public class FormulaManager {
      * Load formula file.
      */
     public void loadFormula() {
-        if (!formulaFile.exists()) {
-            previousFormula = FormulaType.UNKNOWN;
-            return;
+        try {
+            original = SafeFiles.readIfExists(formulaFile);
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot read " + formulaFile, e);
         }
-
-        previousFormula = FormulaType.getFormulaType(YamlConfiguration.loadConfiguration(formulaFile).getString("Previous_Formula", "UNKNOWN"));
+        previousFormula = FormulaType.UNKNOWN;
+        if (original != null) {
+            YamlConfiguration yaml = InternalYaml.load(formulaFile, original);
+            try {
+                previousFormula = FormulaType.valueOf(yaml.getString("Previous_Formula", ""));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalStateException("Invalid " + formulaFile
+                        + " at Previous_Formula. Expected LINEAR, EXPONENTIAL or UNKNOWN. Original file preserved.", e);
+            }
+        }
+        saved = previousFormula;
     }
 
-    /**
-     * Save formula file.
-     */
-    public void saveFormula() {
-        mcMMO.p.debug("Saving previous XP formula type...");
-        YamlConfiguration formulasFile = new YamlConfiguration();
-        formulasFile.set("Previous_Formula", previousFormula.toString());
-
-        try {
-            formulasFile.save(formulaFile);
+    public void verifyUnchanged() throws IOException {
+        if (!Arrays.equals(original, SafeFiles.readIfExists(formulaFile))) {
+            throw new IOException(formulaFile + " changed on disk. Refusing to overwrite it.");
         }
-        catch (Exception e) {
-            e.printStackTrace();
+    }
+
+    public void saveFormula() {
+        saveChecked();
+    }
+
+    public boolean saveChecked() {
+        try {
+            verifyUnchanged();
+            if (original != null && saved == previousFormula) return true;
+            byte[] next = ("# DO NOT MODIFY. Managed by mcMMO for XP conversions.\nPrevious_Formula: "
+                    + previousFormula + "\n").getBytes(StandardCharsets.UTF_8);
+            SafeFiles.writeIfUnchanged(formulaFile, original, next);
+            original = next;
+            saved = previousFormula;
+            return true;
+        } catch (IOException e) {
+            mcMMO.p.getLogger().severe("Could not save " + formulaFile + ". " + e.getMessage());
+            return false;
         }
     }
 }

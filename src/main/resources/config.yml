@@ -224,41 +224,6 @@ Items:
         Sound_Enabled: true
 
 #
-#  Settings for Parties
-###
-Party:
-    # Amount of time (in hours) to wait between automatically kicking old party members
-    # To only run at server start, set to 0
-    # To never kick old users, set to -1
-    AutoKick_Interval: -1
-    # Any user who hasn't connected in this many days will get kicked from their party
-    Old_Party_Member_Cutoff: 7
-
-    # Settings for party share modes
-    Sharing:
-        ExpShare_bonus_base: 1.1
-        ExpShare_bonus_increase: 1.05
-        ExpShare_bonus_cap: 1.5
-        Range: 75.0
-
-    # Party members level up their party by earning individual experience
-    # Newly created parties will not immediately have access to all the party features
-    # and have to level up the party a bit before they can use them.
-    Leveling:
-        Level_Cap: 10
-
-        # Uses the regular XP formula but is multiplied by <amount of party members> + <Xp_Curve_Modifier>
-        Xp_Curve_Modifier: 3
-        Near_Members_Needed: false
-        Inform_All_Party_Members_On_LevelUp: false
-
-        Chat_UnlockLevel: 1
-        Teleport_UnlockLevel: 2
-        Alliance_UnlockLevel: 5
-        ItemShare_UnlockLevel: 8
-        XpShare_UnlockLevel: 10
-
-#
 #  Settings for Abilities
 ###
 Abilities:
@@ -465,19 +430,6 @@ Commands:
         Donate_Message: false
     inspect:
         Max_Distance: 30.0
-    ptp:
-        Cooldown: 120
-        Warmup: 5
-        RecentlyHurt_Cooldown: 60
-        Accept_Required: true
-        Request_Timeout: 300
-        # If true, require players to have a mcmmo.commands.ptp.world.[WorldName] permission
-        # to teleport to, from, or within any given world.
-        World_Based_Permissions: false
-    partychat:
-        Chat_Prefix_Format: '[[GREEN]]([[WHITE]]{0}[[GREEN]])'
-        Use_Display_Names: true
-        Chat_Prefix_Format_Ally: '[[GREEN]](A)[[RESET]]'
     adminchat:
         Chat_Prefix_Format: '[[AQUA]][[[WHITE]]{0}[[AQUA]]]'
         Use_Display_Names: true

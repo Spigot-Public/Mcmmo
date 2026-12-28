@@ -2,9 +2,9 @@
 
 **1.0.0 · Minecraft 1.8.8 · Java 8**
 
-Players earn XP by mining, fishing, brewing potions and using other skills. They can form parties, share XP and compare their rankings. Server owners can offer skill purchases through GuiRedeemMCMMO or let everyone train skills from the start.
+Players earn XP by mining, fishing, brewing potions and using other skills. They can compare their skill levels and overall rankings on the leaderboards. Server owners can offer skill purchases through GuiRedeemMCMMO or let everyone train skills from the start.
 
-[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [Combat skills](#combat-skills) · [All 507 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
+[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [Combat skills](#combat-skills) · [All 473 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
 
 ## Installation
 
@@ -30,9 +30,7 @@ Players can use these commands without a permission grant.
 
 ### Shared permission
 
-Grant **`mcmmo.commands.player`** to unlock all ten commands below. Operators have it by default.
-
-**Upgrading an existing server?** Replace direct grants and denials of `mcmmo.commands.party` with `mcmmo.commands.player` in your permissions plugin. Keep individual action nodes such as `mcmmo.commands.party.create` and `mcmmo.commands.ptp.accept` unchanged. The existing `mcmmo.commands.party.all` and `mcmmo.commands.party.*` groups still include the shared permission.
+Grant **`mcmmo.commands.player`** to unlock all seven commands below. Operators have it by default.
 
 | Command | Aliases | Description |
 | --- | --- | --- |
@@ -42,30 +40,17 @@ Grant **`mcmmo.commands.player`** to unlock all ten commands below. Operators ha
 | `/mccooldown` | `/mccooldowns` | Check how long until your abilities are ready. |
 | `/mobhealth <hearts\|bar\|disabled>` | `/mcmobhealth` | Choose how mob health appears. |
 | `/mcscoreboard` | `/mcsb` | Manage the scoreboard and its display time. |
-| `/party` | — | View, create, join or manage a party. Use `/party help` for actions. |
-| `/partychat [message]` | `/pc`, `/p` | Toggle party chat or send one message. |
-| `/ptp <player>` | — | Request a teleport to a party member. |
 | `/mcmmo help` | `/mcmmo ?`, `/mcmmo commands` | Show the command guide. |
 
-Party membership, feature levels, cooldowns and specific action denials still apply. Checking someone else's rank requires `mcmmo.commands.mcrank.others`. Inspecting distant, offline or hidden players requires the matching `mcmmo.commands.inspect` subpermission.
+Checking someone else's rank requires `mcmmo.commands.mcrank.others`. Inspecting distant, offline or hidden players requires the matching `mcmmo.commands.inspect` subpermission.
 
-### Party teleports and Factions
+### Chimaera Wings and MineageCombat
 
-The Factions build that provides `tpaccept` also controls who can bring outsiders into their own claims using `/ptp` and `/party teleport`. A receiving member needs the existing `tpaccept` grant from `/f perm` or `/f pperm`. Individual overrides take precedence over rank grants. The host's faction leader and operators are exempt. This restriction does not apply to members of the same faction or to hosts outside their own claims.
+Chimaera Wings are disabled by default. To enable them, set `Items.Chimaera_Wing.Enabled` to `true`. If MineageCombat is installed, mcMMO checks the player's combat tag before the warmup and again before teleporting. A cancelled teleport costs no wings and starts no cooldown. The separate underground misfire penalty still applies when `Prevent_Use_Underground` is enabled.
 
-mcMMO checks manual and automatic acceptance and rechecks before teleporting. Denied hosts receive the existing Factions message. No extra permission or configuration is required. Servers without this Factions feature keep the normal mcMMO party rules.
+Moving more than one block from the starting point cancels the warmup, even if the player returns. Death, respawn, a world change or disconnect also cancels it. Reconnecting to the same running server preserves the remaining Chimaera Wing and recent injury cooldowns.
 
-Moving more than one block from the starting point cancels a warmup, even if the traveler returns. A death, respawn or world change by either participant cancels a pending warmup. Reconnecting to the same running server preserves the remaining party teleport, Chimaera Wing and recent injury cooldowns. Pending requests and warmups do not resume on reconnect.
-
-### MineageCombat and friendly fire
-
-mcMMO detects MineageCombat automatically. When it is enabled, both party members must be out of combat when a teleport is requested, accepted and completed. This also applies to automatic acceptance and `/party teleport`. A cancelled teleport leaves the cooldown untouched and sends no success message.
-
-Chimaera Wings are disabled by default. If you enable `Items.Chimaera_Wing.Enabled`, mcMMO checks the user's combat tag before the warmup and again before teleporting. A cancelled teleport costs no wings and starts no cooldown. The separate underground misfire penalty still applies when `Prevent_Use_Underground` is enabled.
-
-Without MineageCombat, mcMMO uses its own teleport rules. If MineageCombat is enabled but its API is unavailable, mcMMO temporarily blocks these teleports and logs a warning. Combat denials use the existing `Teleport.Cancelled` message in `lang.yml`.
-
-Fishing rods and harmful splash effects respect mcMMO party and allied-party protection. Both players must have `mcmmo.party.friendlyfire` to allow friendly hits. Beneficial splash effects still apply to protected teammates.
+Without MineageCombat, mcMMO uses its own teleport rules. If MineageCombat is enabled but its API is unavailable, mcMMO temporarily blocks wing teleports and logs a warning. Combat denials use `Teleport.Cancelled` in `lang.yml`.
 
 ### Staff commands
 
@@ -91,6 +76,12 @@ Grant only the actions a staff member needs. Operators receive the standard staf
 | `/mcpurge` | `mcmmo.commands.mcpurge` | Purge records that meet the configured cleanup criteria. |
 
 For commands with an optional player target, grant the matching `.others` permission when staff need to act on other players. Back up player data before conversion, resets or deletion.
+
+## Vault economy
+
+mcMMO can read a player's balance and check available funds through Vault 1.7.4 and an economy provider such as EssentialsX. Vault is optional for mcMMO. The plugin checks the active economy on demand so a provider can finish enabling after mcMMO starts. If no provider or account is available, the balance stays unavailable.
+
+The built-in connection is read-only. It never charges players. The base `/mcmmo` command remains silent. The separate GuiRedeemMCMMO shop still handles purchases and level credits.
 
 ## Skill unlocks
 
@@ -139,16 +130,34 @@ The server stores its active files under `plugins/mcMMO/`. Restart after making 
 
 | File | What to edit |
 | --- | --- |
-| [config.yml](src/main/resources/config.yml) | Skill caps, parties, storage, unlocks, sounds and optional head rewards. |
-| `lang.yml` | Generated on first start. Edit `mcMMO.NoPermission` for denials and `Commands.Help` for help text. |
+| [config.yml](src/main/resources/config.yml) | Skill caps, storage, unlocks, sounds and optional head rewards. |
+| [lang.yml](docs/lang.yml) | English defaults generated on first start. Existing files keep your edits. Edit `mcMMO.NoPermission` for denials and `Commands.Help` for help text. |
 | [advanced.yml](src/main/resources/advanced.yml) | Ability mechanics and skill-specific settings. |
 | [experience.yml](src/main/resources/experience.yml) | XP values and progression. |
 | [potions.yml](src/main/resources/potions.yml) | Alchemy recipes, potion strength and duration. |
 | [treasures.yml](src/main/resources/treasures.yml) | Treasure drops and rewards. |
+| [child.yml](src/main/resources/child.yml) | Parent skills for Smelting and Salvage. |
+| [repair.vanilla.yml](src/main/resources/repair.vanilla.yml) | Repair materials and requirements under `Repairables`. |
+| [salvage.vanilla.yml](src/main/resources/salvage.vanilla.yml) | Salvage materials and requirements under `Salvageables`. |
 
 Messages support `&` color codes. Keep numbered values such as `{0}` in translated messages. Head rewards use `%victim%` for the defeated player and `%credits%` for the reward amount. These tokens belong to mcMMO's message templates. Head rewards are off by default and use GuiRedeemMCMMO for credit payouts.
 
 See the [configuration and compatibility guide](BACKPORT.md) for migration details, optional WorldGuard and Factions support, and potion examples.
+
+### Data and recovery
+
+Local player records live in `plugins/mcMMO/mcmmo.users`. The plugin stores the previous XP formula in `plugins/mcMMO/formula.yml`. Keep both files and `upgrades.yml` under plugin control.
+
+On the first start after an upgrade, mcMMO copies the player records and formula from `flatfile/` or `FlatFileStuff/` into the main folder and verifies the copies. It moves the original directory, including any other old files, into `recovery/legacy-data-<id>/`. Empty old folders are removed. If copies disagree, startup stops before overwriting any data. Use a matching set of player data and formula files before restarting.
+
+Settings for earning XP belong in `experience.yml`. Keep spare copies of repair and salvage configs outside the plugin folder because mcMMO loads additional `repair.*.yml` and `salvage.*.yml` files.
+
+If a data file is malformed, mcMMO can refuse to enable and report the file and record in the console. Stop the server, keep a copy of the affected files and restore the matching data from a known good backup. A refusal to overwrite a file changed while running means newer in-memory changes may still be unsaved.
+
+- With shutdown backups enabled, `backup/` contains dated ZIPs of the local settings, translations, flat files, mod definitions and optional head rewards data. Manual `/mcconvert` jobs also require a local backup. Keep ZIPs private because they can contain database credentials and the head rewards key.
+- Check `recovery/` for original records saved before flat-file migrations or purges. Recovery files are kept separately from ZIP rotation.
+- Back up an external database, symlink targets and world folders separately. Local archives do not include those. Restore player data and its corresponding XP formula together.
+- `Commands.mcconvert.Failed` in `lang.yml` controls the message when a conversion stops. Existing translations are preserved and missing keys fall back to the bundled text.
 
 ## Build from source
 

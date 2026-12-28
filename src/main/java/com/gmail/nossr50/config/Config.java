@@ -12,7 +12,6 @@ import org.bukkit.entity.EntityType;
 
 import com.gmail.nossr50.database.SQLDatabaseManager.PoolIdentifier;
 import com.gmail.nossr50.datatypes.MobHealthbarType;
-import com.gmail.nossr50.datatypes.party.PartyFeature;
 import com.gmail.nossr50.datatypes.skills.AbilityType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.datatypes.skills.XPGainReason;
@@ -152,41 +151,6 @@ public class Config extends AutoUpdateConfigLoader {
             reason.add(LocaleLoader.getString("Validation.AtLeast", "Particles.LevelUp_Tier", "1"));
         }
 
-        /* PARTY SETTINGS */
-        if (getAutoPartyKickInterval() < -1) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Party.AutoKick_Interval", "-1"));
-        }
-
-        if (getAutoPartyKickTime() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Party.Old_Party_Member_Cutoff", "0"));
-        }
-
-        if (getPartyShareBonusBase() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Party.Sharing.ExpShare_bonus_base", "0"));
-        }
-
-        if (getPartyShareBonusIncrease() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Party.Sharing.ExpShare_bonus_increase", "0"));
-        }
-
-        if (getPartyShareBonusCap() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Party.Sharing.ExpShare_bonus_cap", "0"));
-        }
-
-        if (getPartyShareRange() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Party.Sharing.Range", "0"));
-        }
-
-        if (getPartyXpCurveMultiplier() < 1) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Party.Leveling.Xp_Curve_Modifier", "1"));
-        }
-
-        for (PartyFeature partyFeature : PartyFeature.values()) {
-            if (getPartyFeatureUnlockLevel(partyFeature) < 0) {
-                reason.add(LocaleLoader.getString("Validation.AtLeast", "Party.Leveling." + StringUtils.getPrettyPartyFeatureString(partyFeature).replace(" ", "") + "_UnlockLevel", "0"));
-            }
-        }
-
         /* Inspect command distance */
         if (getInspectDistance() <= 0) {
             reason.add(LocaleLoader.getString("Validation.GreaterThan", "Commands.inspect.Max_Distance", "0"));
@@ -268,11 +232,6 @@ public class Config extends AutoUpdateConfigLoader {
     public boolean getUpdateCheckEnabled() { return config.getBoolean("General.Update_Check", true); }
     public boolean getPreferBeta() { return config.getBoolean("General.Prefer_Beta", false); }
     public boolean getVerboseLoggingEnabled() { return config.getBoolean("General.Verbose_Logging", false); }
-
-    public String getPartyChatPrefix() { return LocaleLoader.getString("Chat.PartyPrefix"); }
-    public boolean getPartyChatColorLeaderName() { return config.getBoolean("Commands.partychat.Gold_Leader_Name", true); }
-    public boolean getPartyDisplayNames() { return config.getBoolean("Commands.partychat.Use_Display_Names", true); }
-    public String getPartyChatPrefixAlly() { return LocaleLoader.getString("Chat.AllyPrefix"); }
 
     public String getAdminChatPrefix() { return LocaleLoader.getString("Chat.AdminPrefix"); }
     public boolean getAdminDisplayNames() { return config.getBoolean("Commands.adminchat.Use_Display_Names", true); }
@@ -421,34 +380,6 @@ public class Config extends AutoUpdateConfigLoader {
     public boolean getLevelUpEffectsEnabled() { return config.getBoolean("Particles.LevelUp_Enabled", true); }
     public int getLevelUpEffectsTier() { return config.getInt("Particles.LevelUp_Tier", 100); }
     public boolean getLargeFireworks() { return config.getBoolean("Particles.LargeFireworks", true); }
-
-    /* PARTY SETTINGS */
-    public int getAutoPartyKickInterval() { return config.getInt("Party.AutoKick_Interval", 12); }
-    public int getAutoPartyKickTime() { return config.getInt("Party.Old_Party_Member_Cutoff", 7); }
-
-    public double getPartyShareBonusBase() { return config.getDouble("Party.Sharing.ExpShare_bonus_base", 1.1D); }
-    public double getPartyShareBonusIncrease() { return config.getDouble("Party.Sharing.ExpShare_bonus_increase", 0.05D); }
-    public double getPartyShareBonusCap() { return config.getDouble("Party.Sharing.ExpShare_bonus_cap", 1.5D); }
-    public double getPartyShareRange() { return config.getDouble("Party.Sharing.Range", 75.0D); }
-
-    public int getPartyLevelCap() {
-        int cap = config.getInt("Party.Leveling.Level_Cap", 10);
-        return (cap <= 0) ? Integer.MAX_VALUE : cap;
-    }
-
-    public int getPartyXpCurveMultiplier() { return config.getInt("Party.Leveling.Xp_Curve_Modifier", 3); }
-    public boolean getPartyXpNearMembersNeeded() { return config.getBoolean("Party.Leveling.Near_Members_Needed", false); }
-    public boolean getPartyInformAllMembers() { return config.getBoolean("Party.Leveling.Inform_All_Party_Members_On_LevelUp", false); }
-
-    public int getPartyFeatureUnlockLevel(PartyFeature partyFeature) { return config.getInt("Party.Leveling." + StringUtils.getPrettyPartyFeatureString(partyFeature).replace(" ", "") + "_UnlockLevel", 0); }
-
-    /* Party Teleport Settings */
-    public int getPTPCommandCooldown() { return config.getInt("Commands.ptp.Cooldown", 120); }
-    public int getPTPCommandWarmup() { return config.getInt("Commands.ptp.Warmup", 5); }
-    public int getPTPCommandRecentlyHurtCooldown() { return config.getInt("Commands.ptp.RecentlyHurt_Cooldown", 60); }
-    public int getPTPCommandTimeout() { return config.getInt("Commands.ptp.Request_Timeout", 300); }
-    public boolean getPTPCommandConfirmRequired() { return config.getBoolean("Commands.ptp.Accept_Required", true); }
-    public boolean getPTPCommandWorldPermissions() { return config.getBoolean("Commands.ptp.World_Based_Permissions", false); }
 
     /* Inspect command distance */
     public double getInspectDistance() { return config.getDouble("Commands.inspect.Max_Distance", 30.0D); }

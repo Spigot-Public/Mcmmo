@@ -11,7 +11,6 @@ import org.bukkit.material.Coal;
 import org.bukkit.material.Dye;
 
 import com.gmail.nossr50.mcMMO;
-import com.gmail.nossr50.config.party.ItemWeightConfig;
 import com.gmail.nossr50.config.Config;
 
 public final class ItemUtils {
@@ -530,18 +529,13 @@ public final class ItemUtils {
         return false;
     }
 
-    /**
-     * Check if an item is sharable.
-     *
-     * @param item Item that will get shared
-     * @return True if the item can be shared.
-     */
-    public static boolean isSharable(ItemStack item) {
+    /** Drops that would put an item in the player's empty hand during Unarmed. */
+    public static boolean isUnarmedDrop(ItemStack item) {
         if (item == null || item.getType() == Material.AIR) {
             return false;
         }
 
-        return isMiningDrop(item) || isWoodcuttingDrop(item) || isMobDrop(item) || isHerbalismDrop(item) || isMiscDrop(item);
+        return isMiningDrop(item) || isWoodcuttingDrop(item) || isMobDrop(item) || isHerbalismDrop(item) || isEquipmentDrop(item);
     }
 
     /**
@@ -680,14 +674,33 @@ public final class ItemUtils {
         }
     }
 
-    /**
-     * Checks to see if an item is a miscellaneous drop. These items are read from the config file
-     *
-     * @param item Item to check
-     * @return true if the item is a miscellaneous drop, false otherwise
-     */
-    public static boolean isMiscDrop(ItemStack item) {
-        return ItemWeightConfig.getInstance().getMiscItems().contains(item.getType());
+    private static boolean isEquipmentDrop(ItemStack item) {
+        switch (item.getType()) {
+            case DIAMOND_SWORD:
+            case DIAMOND_SPADE:
+            case DIAMOND_PICKAXE:
+            case DIAMOND_AXE:
+            case GOLD_SWORD:
+            case GOLD_SPADE:
+            case GOLD_PICKAXE:
+            case GOLD_AXE:
+            case IRON_SWORD:
+            case IRON_SPADE:
+            case IRON_PICKAXE:
+            case IRON_AXE:
+            case STONE_SWORD:
+            case STONE_SPADE:
+            case STONE_PICKAXE:
+            case STONE_AXE:
+            case WOOD_SWORD:
+            case WOOD_SPADE:
+            case WOOD_PICKAXE:
+            case WOOD_AXE:
+            case BOW:
+                return true;
+            default:
+                return isLeatherArmor(item) || isGoldArmor(item) || isIronArmor(item) || isDiamondArmor(item);
+        }
     }
 
     public static boolean isMcMMOItem(ItemStack item) {

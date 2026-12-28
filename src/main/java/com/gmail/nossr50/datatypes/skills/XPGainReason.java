@@ -4,8 +4,6 @@ public enum XPGainReason {
     PVP,
     PVE,
     VAMPIRISM,
-    SHARED_PVP,
-    SHARED_PVE,
     COMMAND,
     UNKNOWN;
 

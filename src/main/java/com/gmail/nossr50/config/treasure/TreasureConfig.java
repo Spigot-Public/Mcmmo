@@ -93,7 +93,7 @@ public class TreasureConfig extends ConfigLoader {
         // Validate all the settings!
         List<String> reason = new ArrayList<String>();
 
-        for (String tier : config.getConfigurationSection("Enchantment_Drop_Rates").getKeys(false)) {
+        for (String tier : requireSection("Enchantment_Drop_Rates").getKeys(false)) {
             double totalEnchantDropRate = 0;
             double totalItemDropRate = 0;
 

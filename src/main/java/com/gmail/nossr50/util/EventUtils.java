@@ -2,7 +2,6 @@ package com.gmail.nossr50.util;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.BooleanSupplier;
 
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
@@ -13,7 +12,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 
 import com.gmail.nossr50.mcMMO;
-import com.gmail.nossr50.datatypes.party.Party;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
@@ -32,9 +30,6 @@ import com.gmail.nossr50.events.fake.FakePlayerFishEvent;
 import com.gmail.nossr50.events.hardcore.McMMOPlayerPreDeathPenaltyEvent;
 import com.gmail.nossr50.events.hardcore.McMMOPlayerStatLossEvent;
 import com.gmail.nossr50.events.hardcore.McMMOPlayerVampirismEvent;
-import com.gmail.nossr50.events.party.McMMOPartyLevelUpEvent;
-import com.gmail.nossr50.events.party.McMMOPartyTeleportEvent;
-import com.gmail.nossr50.events.party.McMMOPartyXpGainEvent;
 import com.gmail.nossr50.events.skills.abilities.McMMOPlayerAbilityActivateEvent;
 import com.gmail.nossr50.events.skills.abilities.McMMOPlayerAbilityDeactivateEvent;
 import com.gmail.nossr50.events.skills.fishing.McMMOPlayerFishingTreasureEvent;
@@ -42,7 +37,6 @@ import com.gmail.nossr50.events.skills.fishing.McMMOPlayerMagicHunterEvent;
 import com.gmail.nossr50.events.skills.repair.McMMOPlayerRepairCheckEvent;
 import com.gmail.nossr50.events.skills.secondaryabilities.SecondaryAbilityEvent;
 import com.gmail.nossr50.events.skills.unarmed.McMMOPlayerDisarmEvent;
-import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.player.UserManager;
 
 public class EventUtils {
@@ -106,57 +100,6 @@ public class EventUtils {
         pluginManager.callEvent(breakEvent);
 
         return !damageEvent.isCancelled() && !breakEvent.isCancelled();
-    }
-
-    public static void handlePartyTeleportEvent(Player teleportingPlayer, Player targetPlayer) {
-        handlePartyTeleportEvent(teleportingPlayer, targetPlayer, () -> !CombatAccess.blocked(teleportingPlayer, targetPlayer));
-    }
-
-    public static void handlePartyTeleportEvent(Player teleportingPlayer, Player targetPlayer, BooleanSupplier recheck) {
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(teleportingPlayer);
-
-        McMMOPartyTeleportEvent event = new McMMOPartyTeleportEvent(teleportingPlayer, targetPlayer, mcMMOPlayer.getParty().getName());
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
-
-        // A listener may have started combat during the party teleport event.
-        // Bukkit can still veto the subsequent teleport independently.
-        if (event.isCancelled() || !recheck.getAsBoolean()
-                || !teleportingPlayer.teleport(targetPlayer)) {
-            return;
-        }
-
-        teleportingPlayer.sendMessage(LocaleLoader.getString("Party.Teleport.Player", targetPlayer.getName()));
-        targetPlayer.sendMessage(LocaleLoader.getString("Party.Teleport.Target", teleportingPlayer.getName()));
-
-        mcMMOPlayer.getPartyTeleportRecord().actualizeLastUse();
-    }
-
-    public static boolean handlePartyXpGainEvent(Party party, float xpGained) {
-        McMMOPartyXpGainEvent event = new McMMOPartyXpGainEvent(party, xpGained);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
-
-        boolean isCancelled = event.isCancelled();
-
-        if (!isCancelled) {
-            party.addXp(event.getRawXpGained());
-        }
-
-        return !isCancelled;
-    }
-
-    public static boolean handlePartyLevelChangeEvent(Party party, int levelsChanged, float xpRemoved) {
-        McMMOPartyLevelUpEvent event = new McMMOPartyLevelUpEvent(party, levelsChanged);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
-
-        boolean isCancelled = event.isCancelled();
-
-        if (isCancelled) {
-
-            party.setLevel(party.getLevel() + levelsChanged);
-            party.addXp(xpRemoved);
-        }
-
-        return !isCancelled;
     }
 
     public static boolean handleXpGainEvent(Player player, SkillType skill, float xpGained, XPGainReason xpGainReason) {
@@ -233,7 +176,7 @@ public class EventUtils {
                 int victimSkillLevel = victimProfile.getSkillLevel(skillType);
 
                 killerPlayer.addLevels(skillType, levelChangedKiller.get(skillName));
-                killerPlayer.beginUnsharedXpGain(skillType, experienceChangedKiller.get(skillName), XPGainReason.VAMPIRISM);
+                killerPlayer.beginXpGain(skillType, experienceChangedKiller.get(skillName), XPGainReason.VAMPIRISM);
 
                 victimProfile.modifySkill(skillType, victimSkillLevel - levelChangedVictim.get(skillName));
                 victimProfile.removeXp(skillType, experienceChangedVictim.get(skillName));

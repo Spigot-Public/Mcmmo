@@ -6,6 +6,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.database.DatabaseManager;
+import com.gmail.nossr50.database.FlatfileDatabaseManager;
+import com.gmail.nossr50.util.upgrade.ConversionBackup;
 import com.gmail.nossr50.datatypes.experience.FormulaType;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
@@ -21,6 +23,24 @@ public class FormulaConversionTask extends BukkitRunnable {
     public FormulaConversionTask(CommandSender sender, FormulaType formulaType) {
         this.sender = sender;
         this.formulaType = formulaType;
+    }
+
+    public boolean convertFlatFile(FlatfileDatabaseManager database) {
+        try {
+            mcMMO.getFormulaManager().verifyUnchanged();
+            database.convertExperience(this::editValues);
+        } catch (java.io.IOException | RuntimeException e) {
+            ConversionBackup.failed(sender, e);
+            return false;
+        }
+        mcMMO.getFormulaManager().setPreviousFormulaType(formulaType);
+        if (mcMMO.getFormulaManager().saveChecked()) {
+            sender.sendMessage(LocaleLoader.getString("Commands.mcconvert.Experience.Finish", formulaType.toString()));
+        } else {
+            sender.sendMessage(LocaleLoader.getString("Commands.mcconvert.Failed"));
+        }
+        // Player data has already been committed and must be reloaded in either case.
+        return true;
     }
 
     @Override
@@ -68,7 +88,11 @@ public class FormulaConversionTask extends BukkitRunnable {
                 continue;
             }
 
-            int[] newExperienceValues = mcMMO.getFormulaManager().calculateNewLevel(skillType, (int) Math.floor(totalOldXP / ExperienceConfig.getInstance().getExpModifier()), formulaType);
+            double adjusted = Math.floor(totalOldXP / ExperienceConfig.getInstance().getExpModifier());
+            if (!Double.isFinite(adjusted) || adjusted < 0 || adjusted > Integer.MAX_VALUE) {
+                throw new ArithmeticException("Converted XP outside the supported range for " + skillType);
+            }
+            int[] newExperienceValues = mcMMO.getFormulaManager().calculateNewLevel(skillType, (int) adjusted, formulaType);
             int newLevel = newExperienceValues[0];
             int newXPlevel = newExperienceValues[1];
 

@@ -1,134 +1,123 @@
 package net.shatteredlands.shatt.backup;
 
+import com.gmail.nossr50.mcMMO;
+
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.zip.Deflater;
+import java.io.InputStream;
+import java.nio.channels.Channels;
+import java.nio.channels.FileChannel;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
-import com.gmail.nossr50.config.Config;
-
 public class ZipLibrary {
-    private static String BACKUP_DIRECTORY = mcMMO.getMainDirectory() + "backup" + File.separator;
-    private static File BACKUP_DIR = new File(BACKUP_DIRECTORY);
-    private static File FLAT_FILE_DIRECTORY = new File(mcMMO.getFlatFileDirectory());
-    private static File MOD_FILE_DIRECTORY = new File(mcMMO.getModDirectory());
-    private static File CONFIG_FILE = new File(mcMMO.getMainDirectory() + "config.yml");
-    private static File EXPERIENCE_FILE = new File(mcMMO.getMainDirectory() + "experience.yml");
-    private static File TREASURE_FILE = new File(mcMMO.getMainDirectory() + "treasures.yml");
-    private static File ADVANCED_FILE = new File(mcMMO.getMainDirectory() + "advanced.yml");
-    private static File REPAIR_FILE = new File(mcMMO.getMainDirectory() + "repair.vanilla.yml");
+    private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss", Locale.ROOT);
 
     public static void mcMMOBackup() throws IOException {
-        if (Config.getInstance().getUseMySQL()) {
-            mcMMO.p.debug("This server is running in SQL Mode.");
-            mcMMO.p.debug("Only config files will be backed up.");
+        Path archive = backup(Paths.get(mcMMO.getMainDirectory()), LocalDateTime.now());
+        mcMMO.p.debug("Backup completed: " + archive);
+    }
+
+    static synchronized Path backup(Path folder, LocalDateTime timestamp) throws IOException {
+        Path root = folder.toRealPath();
+        Path backups = root.resolve("backup");
+        if (Files.notExists(backups, LinkOption.NOFOLLOW_LINKS)) {
+            Files.createDirectory(backups);
+        }
+        if (!Files.isDirectory(backups, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Expected a local backup directory at " + backups);
         }
 
+        Path temporary = Files.createTempFile(backups, "mcmmo-", ".tmp");
         try {
-            if (BACKUP_DIR.mkdir()) {
-                mcMMO.p.debug("Created Backup Directory.");
+            try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
+                 ZipOutputStream zip = new ZipOutputStream(Channels.newOutputStream(channel))) {
+                writeEntries(root, zip);
+                zip.finish();
+                zip.flush();
+                channel.force(true);
             }
-        }
-        catch (Exception e) {
-            mcMMO.p.getLogger().severe(e.toString());
-        }
 
-        // Generate the proper date for the backup filename
-        Date date = new Date();
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH-mm-ss");
-        File fileZip = new File(BACKUP_DIRECTORY + File.separator + dateFormat.format(date) + ".zip");
-
-        // Create the Source List, and add directories/etc to the file.
-        List<File> sources = new ArrayList<File>();
-
-        sources.add(FLAT_FILE_DIRECTORY);
-        sources.add(CONFIG_FILE);
-        sources.add(EXPERIENCE_FILE);
-        sources.add(TREASURE_FILE);
-        sources.add(ADVANCED_FILE);
-        sources.add(REPAIR_FILE);
-
-        if (MOD_FILE_DIRECTORY.exists()) {
-            sources.add(MOD_FILE_DIRECTORY);
-        }
-
-        // Actually do something
-        mcMMO.p.debug("Backing up your mcMMO Configuration... ");
-
-        packZip(fileZip, sources);
-    }
-
-    private static void packZip(File output, List<File> sources) throws IOException {
-        ZipOutputStream zipOut = new ZipOutputStream(new FileOutputStream(output));
-        zipOut.setLevel(Deflater.DEFAULT_COMPRESSION);
-
-        for (File source : sources) {
-            if (source.isDirectory()) {
-                zipDir(zipOut, "", source);
+            // Keep filenames parseable by CleanBackupsTask, including rapid restarts.
+            Path target = backups.resolve(TIMESTAMP.format(timestamp) + ".zip");
+            while (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+                timestamp = timestamp.plusSeconds(1);
+                target = backups.resolve(TIMESTAMP.format(timestamp) + ".zip");
             }
-            else {
-                zipFile(zipOut, "", source);
-            }
-        }
-
-        zipOut.flush();
-        zipOut.close();
-        mcMMO.p.debug("Backup Completed.");
-    }
-
-    private static String buildPath(String path, String file) {
-        if (path == null || path.isEmpty()) {
-            return file;
-        }
-
-        return path + File.separator + file;
-    }
-
-    private static void zipDir(ZipOutputStream zos, String path, File dir) throws IOException {
-        if (!dir.canRead()) {
-            mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Backup.DirectoryUnreadable", dir.getCanonicalPath()));
-            return;
-        }
-
-        File[] files = dir.listFiles();
-        path = buildPath(path, dir.getName());
-
-        for (File source : files) {
-            if (source.isDirectory()) {
-                zipDir(zos, path, source);
-            }
-            else {
-                zipFile(zos, path, source);
-            }
+            return Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(temporary);
         }
     }
 
-    private static void zipFile(ZipOutputStream zos, String path, File file) throws IOException {
-        if (!file.canRead()) {
-            mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Backup.FileUnreadable", file.getCanonicalPath()));
-            return;
-        }
+    private static void writeEntries(Path root, ZipOutputStream zip) throws IOException {
+        // Default traversal skips symlinks. Only plugin-owned subtrees belong in backups.
+        Files.walkFileTree(root, new SimpleFileVisitor<Path>() {
+            private final byte[] buffer = new byte[8192];
 
-        zos.putNextEntry(new ZipEntry(buildPath(path, file.getName())));
+            @Override
+            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attributes) {
+                if (dir.equals(root)) return FileVisitResult.CONTINUE;
+                String name = dir.getFileName().toString().toLowerCase(Locale.ROOT);
+                if (name.startsWith(".") || name.equals("backup") || name.equals("backups")
+                        || name.equals("recovery") || name.equals("tmp") || name.equals("temp")) {
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
+                if (dir.getParent().equals(root) && !name.equals("mods")
+                        && !name.equals("head-rewards") && !name.equals("locale") && !name.equals("locales")) {
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
+                return FileVisitResult.CONTINUE;
+            }
 
-        FileInputStream fis = new FileInputStream(file);
-        byte[] buffer = new byte[4092];
-        int byteCount;
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
+                if (!attributes.isRegularFile()) return FileVisitResult.CONTINUE;
+                Path relative = root.relativize(file);
+                String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+                if (name.startsWith(".") || name.endsWith(".tmp") || name.endsWith(".temp")
+                        || name.endsWith(".zip") || name.endsWith(".bak") || name.endsWith("~")) {
+                    return FileVisitResult.CONTINUE;
+                }
+                if (relative.getNameCount() == 1) {
+                    if (!name.equals("mcmmo.users") && !name.endsWith(".yml")
+                            && !(name.startsWith("locale") && name.endsWith(".properties"))) {
+                        return FileVisitResult.CONTINUE;
+                    }
+                } else if (relative.getName(0).toString().toLowerCase(Locale.ROOT).startsWith("locale")
+                        && !name.endsWith(".properties")) {
+                    return FileVisitResult.CONTINUE;
+                }
 
-        while ((byteCount = fis.read(buffer)) != -1) {
-            zos.write(buffer, 0, byteCount);
-        }
-
-        fis.close();
-        zos.closeEntry();
+                String path = relative.toString().replace(File.separatorChar, '/');
+                if (path.indexOf('\\') >= 0 || path.indexOf(':') >= 0 || !file.toRealPath().startsWith(root)) {
+                    throw new IOException("Unsafe backup entry: " + file);
+                }
+                // Cooldown files store their state in the modification time.
+                ZipEntry entry = new ZipEntry(path);
+                entry.setLastModifiedTime(attributes.lastModifiedTime());
+                zip.putNextEntry(entry);
+                try (InputStream input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        zip.write(buffer, 0, count);
+                    }
+                }
+                zip.closeEntry();
+                return FileVisitResult.CONTINUE;
+            }
+        });
     }
 }

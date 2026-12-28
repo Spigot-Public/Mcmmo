@@ -18,15 +18,15 @@ public final class CombatAccess {
 
     private CombatAccess() {}
 
-    /** Only the player initiating this check receives a denial. A solo teleport has no other player. */
-    public static boolean blocked(Player actor, Player other) {
+    /** Check the player using Chimaera Wing at the start and end of its warmup. */
+    public static boolean blocked(Player actor) {
         Plugin plugin = actor.getServer().getPluginManager().getPlugin("MineageCombat");
         if (plugin == null || !plugin.isEnabled()) {
             return false;
         }
 
         try {
-            boolean tagged = tagged(plugin, actor.getUniqueId(), other == null ? null : other.getUniqueId());
+            boolean tagged = tagged(plugin, actor.getUniqueId());
             warned = false;
             if (!tagged) {
                 return false;
@@ -36,7 +36,7 @@ public final class CombatAccess {
             if (!warned) {
                 warned = true;
                 mcMMO.p.getLogger().log(Level.WARNING,
-                        "Cannot check MineageCombat tags. Blocking party and Chimaera Wing teleports until the service is available.", failure);
+                        "Cannot check MineageCombat tags. Blocking Chimaera Wing teleports until the service is available.", failure);
             }
         }
 
@@ -45,13 +45,13 @@ public final class CombatAccess {
     }
 
     // Use the API registered by this plugin, without bundling a second copy of its classes.
-    static boolean tagged(Plugin plugin, UUID actor, UUID other) throws ReflectiveOperationException {
+    static boolean tagged(Plugin plugin, UUID actor) throws ReflectiveOperationException {
         for (RegisteredServiceProvider<?> registration : plugin.getServer().getServicesManager().getRegistrations(plugin)) {
             Class<?> service = registration.getService();
             if (SERVICE.equals(service.getName())) {
                 Method isTagged = service.getMethod("isTagged", UUID.class);
                 Object api = registration.getProvider();
-                return (Boolean) isTagged.invoke(api, actor) || (other != null && (Boolean) isTagged.invoke(api, other));
+                return (Boolean) isTagged.invoke(api, actor);
             }
         }
         throw new IllegalStateException("MineageCombat is enabled without its CombatApi service");

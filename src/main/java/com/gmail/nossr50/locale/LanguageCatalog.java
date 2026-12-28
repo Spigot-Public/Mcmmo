@@ -55,16 +55,19 @@ final class LanguageCatalog {
                 String origin = LanguageFile.origin(yaml);
                 Map<String, String> old = !origin.isEmpty() && !origin.equals(locale.toString())
                         ? defaults(resource(parseLocale(origin))) : null;
-                // A complete language file from a previous release can contain retired
-                // sections. Ignore those spare entries without logging each one.
-                boolean complete = !origin.isEmpty() && edits.keySet().containsAll(defaults.keySet());
+                // A previous catalog can contain retired sections and lack newer keys.
+                // Never import obsolete entries or rewrite player-facing customizations.
+                boolean ignoreExtra = !origin.isEmpty() && (LanguageFile.legacyHeader(yaml)
+                        || edits.keySet().containsAll(defaults.keySet()));
                 for (Map.Entry<String, String> entry : edits.entrySet()) {
                     String key = entry.getKey();
                     String text = entry.getValue();
                     if (old != null && text.equals(old.get(key))) continue;
                     String template = defaults.get(key);
                     if (template == null) {
-                        if (!complete) warn.accept("Unknown key " + key + ". Check spelling and capitalization.");
+                        if (!ignoreExtra && !key.startsWith("Holiday.Anniversary.")) {
+                            warn.accept("Unknown key " + key + ". Check spelling and capitalization.");
+                        }
                     } else if (!text.equals(template)) {
                         if (valid(key, template, text)) merged.put(key, text);
                         else warn.accept("Invalid text or placeholder at " + key + ". Using the default.");
@@ -107,7 +110,7 @@ final class LanguageCatalog {
         }
         // The original description alone uses commas as separators. Only split on import.
         map.put("mcMMO.Description", String.join("\n", map.get("mcMMO.Description").split(",")));
-        for (String name : Arrays.asList("commands", "gameplay", "holiday", "console", "validation", "core")) {
+        for (String name : Arrays.asList("commands", "gameplay", "console", "validation", "core")) {
             String file = "locale_extra_" + name + ".properties";
             try (InputStream input = LanguageCatalog.class.getResourceAsStream(file)) {
                 if (input == null) throw new IllegalStateException("Missing packaged resource " + file);
@@ -130,8 +133,6 @@ final class LanguageCatalog {
             if (config.isList("Head_Rewards.Lore")) {
                 defaults.put("Head_Rewards.Lore", ampersands(String.join("\n", config.getStringList("Head_Rewards.Lore"))));
             }
-            copy(defaults, "Chat.PartyPrefix", config, "Commands.partychat.Chat_Prefix_Format");
-            copy(defaults, "Chat.AllyPrefix", config, "Commands.partychat.Chat_Prefix_Format_Ally");
             copy(defaults, "Chat.AdminPrefix", config, "Commands.adminchat.Chat_Prefix_Format");
         }
     }

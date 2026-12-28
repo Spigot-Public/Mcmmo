@@ -3,16 +3,9 @@ package com.gmail.nossr50.util;
 import java.util.Locale;
 
 import org.bukkit.Material;
-import org.bukkit.Server;
-import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.permissions.Permissible;
-import org.bukkit.permissions.Permission;
-import org.bukkit.permissions.PermissionDefault;
-import org.bukkit.plugin.PluginManager;
 
-import com.gmail.nossr50.mcMMO;
-import com.gmail.nossr50.commands.party.PartySubcommandType;
 import com.gmail.nossr50.datatypes.skills.ItemType;
 import com.gmail.nossr50.datatypes.skills.MaterialType;
 import com.gmail.nossr50.datatypes.skills.SecondaryAbility;
@@ -37,12 +30,17 @@ public final class Permissions {
     public static boolean trapsBypass(Permissible permissible) { return permissible.hasPermission("mcmmo.bypass.fishingtraps"); }
 
     /* CHAT */
-    public static boolean partyChat(Permissible permissible) { return party(permissible); }
     public static boolean adminChat(Permissible permissible) { return permissible.hasPermission("mcmmo.chat.adminchat"); }
 
     /*
      * COMMANDS
      */
+
+    public static final String PLAYER_COMMANDS = "mcmmo.commands.player";
+
+    private static boolean playerCommands(Permissible permissible) {
+        return permissible.hasPermission(PLAYER_COMMANDS);
+    }
 
     public static boolean addlevels(Permissible permissible) { return permissible.hasPermission("mcmmo.commands.addlevels"); }
     public static boolean addlevelsOthers(Permissible permissible) { return permissible.hasPermission("mcmmo.commands.addlevels.others"); }
@@ -53,7 +51,7 @@ public final class Permissions {
     public static boolean hardcoreModify(Permissible permissible) { return permissible.hasPermission("mcmmo.commands.hardcore.modify"); }
     public static boolean hardcoreToggle(Permissible permissible) { return permissible.hasPermission("mcmmo.commands.hardcore.toggle"); }
 
-    public static boolean inspect(Permissible permissible) { return party(permissible); }
+    public static boolean inspect(Permissible permissible) { return playerCommands(permissible); }
     public static boolean inspectFar(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.inspect.far")); }
     public static boolean inspectHidden(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.inspect.hidden")); }
     public static boolean inspectOffline(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.inspect.offline")); }
@@ -67,9 +65,9 @@ public final class Permissions {
     public static boolean mcgodOthers(Permissible permissible) { return permissible.hasPermission("mcmmo.commands.mcgod.others"); }
 
     public static boolean mcmmoDescription(Permissible permissible) { return true; }
-    public static boolean mcmmoHelp(Permissible permissible) { return party(permissible); }
+    public static boolean mcmmoHelp(Permissible permissible) { return playerCommands(permissible); }
 
-    public static boolean mcrank(Permissible permissible) { return party(permissible); }
+    public static boolean mcrank(Permissible permissible) { return playerCommands(permissible); }
     public static boolean mcrankOthers(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.mcrank.others")); }
     public static boolean mcrankFar(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.mcrank.others.far")); }
     public static boolean mcrankOffline(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.mcrank.others.offline")); }
@@ -77,7 +75,15 @@ public final class Permissions {
     public static boolean mcrefresh(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.mcrefresh")); }
     public static boolean mcrefreshOthers(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.mcrefresh.others")); }
 
-    public static boolean mctop(Permissible permissible, SkillType skill) { return skill.isAvailable() && partyAction(permissible, "mcmmo.commands.mctop." + skill.toString().toLowerCase(java.util.Locale.ROOT)); }
+    public static boolean mctop(Permissible permissible, SkillType skill) {
+        if (!skill.isAvailable() || !playerCommands(permissible)) {
+            return false;
+        }
+
+        // Some permission managers do not expand Bukkit children. Honor explicit skill denials.
+        String node = "mcmmo.commands.mctop." + skill.toString().toLowerCase(Locale.ROOT);
+        return !permissible.isPermissionSet(node) || permissible.hasPermission(node);
+    }
 
     public static boolean mmoedit(Permissible permissible) { return permissible.hasPermission("mcmmo.commands.mmoedit"); }
     public static boolean mmoeditOthers(Permissible permissible) { return permissible.hasPermission("mcmmo.commands.mmoedit.others"); }
@@ -194,47 +200,4 @@ public final class Permissions {
 
     /* WOODCUTTING */
     public static boolean treeFeller(Permissible permissible) { return SkillType.WOODCUTTING.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.woodcutting.treefeller"); }
-
-    /*
-     * PARTY
-     */
-
-    public static final String PLAYER_COMMANDS = "mcmmo.commands.player";
-    private static final String PARTY_ACTION_PREFIX = "mcmmo.commands.party.";
-
-    public static boolean party(Permissible permissible) { return permissible.hasPermission(PLAYER_COMMANDS); }
-
-    // Some permission managers do not expand Bukkit children. A single grant
-    // still covers normal actions, while an explicit action denial wins.
-    private static boolean partyAction(Permissible permissible, String node) {
-        return party(permissible) && (!permissible.isPermissionSet(node) || permissible.hasPermission(node));
-    }
-
-    public static boolean partySubcommand(Permissible permissible, PartySubcommandType subcommand) { return partyAction(permissible, PARTY_ACTION_PREFIX + subcommand.name().toLowerCase(Locale.ROOT)); }
-    public static boolean friendlyFire(Permissible permissible) { return permissible.hasPermission("mcmmo.party.friendlyfire"); }
-
-    /* TELEPORT */
-    public static boolean partyTeleport(Permissible permissible) { return party(permissible); }
-    public static boolean partyTeleportSend(Permissible permissible) { return partyAction(permissible, "mcmmo.commands.ptp.send"); }
-    public static boolean partyTeleportAccept(Permissible permissible) { return partyAction(permissible, "mcmmo.commands.ptp.accept"); }
-    public static boolean partyTeleportAcceptAll(Permissible permissible) { return partyAction(permissible, "mcmmo.commands.ptp.acceptall"); }
-    public static boolean partyTeleportToggle(Permissible permissible) { return partyAction(permissible, "mcmmo.commands.ptp.toggle"); }
-
-    public static boolean partyTeleportAllWorlds(Permissible permissible) { return permissible.hasPermission("mcmmo.commands.ptp.world.all"); }
-    public static boolean partyTeleportWorld(Permissible permissible, World world) { return permissible.hasPermission("mcmmo.commands.ptp.world." + world.getName()); }
-
-    public static void generateWorldTeleportPermissions() {
-        Server server = mcMMO.p.getServer();
-        PluginManager pluginManager = server.getPluginManager();
-
-        for (World world : server.getWorlds()) {
-            addDynamicPermission("mcmmo.commands.ptp.world." + world.getName(), PermissionDefault.OP, pluginManager);
-        }
-    }
-
-    private static void addDynamicPermission(String permissionName, PermissionDefault permissionDefault, PluginManager pluginManager) {
-        Permission permission = new Permission(permissionName);
-        permission.setDefault(permissionDefault);
-        pluginManager.addPermission(permission);
-    }
 }

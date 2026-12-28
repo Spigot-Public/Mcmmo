@@ -14,7 +14,7 @@ author: nossr50
 authors: [DebuffPvP, GJ, NuclearW, bm01, Glitchfinder, TfT_02, t00thpick1, Riking]
 website: www.spigotmc.org/resources/mcmmo.2445/
 main: com.gmail.nossr50.mcMMO
-softdepend: [MineageCombat, HealthBar, Factions, WorldGuard]
+softdepend: [MineageCombat, HealthBar, Factions, WorldGuard, Vault]
 load: STARTUP
 
 commands:
@@ -52,12 +52,6 @@ commands:
         description: Remove a user from the database
     mmoedit:
         description: Edit the mcMMO skill values for a user
-    ptp:
-        permission: mcmmo.commands.player
-        description: Teleport to a party member
-    party:
-        permission: mcmmo.commands.player
-        description: Create/join a party
     inspect:
         permission: mcmmo.commands.player
         description: View detailed mcMMO info on another player
@@ -65,10 +59,6 @@ commands:
         description: Show the name of the current database type (for later use with /mmoupdate)
     mcconvert:
         description: Convert between different database and formula types
-    partychat:
-        permission: mcmmo.commands.player
-        aliases: [pc, p]
-        description: Toggle Party chat or send party chat messages
     skillreset:
         description: Reset the level of one or all of your skills
     excavation:
@@ -177,7 +167,6 @@ permissions:
             mcmmo.commands.all: true
             mcmmo.defaults: true
             mcmmo.defaultsop: true
-            mcmmo.party.all: true
             mcmmo.perks.all: true
     mcmmo.ability.*:
         default: false
@@ -703,11 +692,8 @@ permissions:
         description: Implies all mcmmo.chat permissions. (Warning, contains adminchat)
         children:
             mcmmo.chat.adminchat: true 
-            mcmmo.chat.partychat: true 
     mcmmo.chat.adminchat:
         description: Allows participation in admin chat
-    mcmmo.chat.partychat:
-        description: Allows participation in party chat. Requires mcmmo.commands.player.
     mcmmo.motd:
         description: Allows access to the motd
     mcmmo.commands.*:
@@ -768,8 +754,7 @@ permissions:
             mcmmo.commands.mmoedit: true
             mcmmo.commands.mmoedit.others: true
             mcmmo.commands.mmoshowdb: true
-            mcmmo.commands.party.all: true
-            mcmmo.commands.ptp.world.all: true
+            mcmmo.commands.player: true
             mcmmo.commands.skillreset.all: true
             mcmmo.commands.vampirism.all: true
             mcmmo.commands.xprate.all: true
@@ -972,18 +957,9 @@ permissions:
         description: Allows access to the mmoshowdb command
     mcmmo.commands.mobhealth:
          description: Allows access to the mobhealth command. Requires mcmmo.commands.player.
-    mcmmo.commands.party.*:
-        default: false
-        description: Grants the shared player commands and party actions.
-        children:
-            mcmmo.commands.party.all: true
-    mcmmo.commands.party.all:
-        description: Grants the shared player commands and party actions.
-        children:
-            mcmmo.commands.player: true
     mcmmo.commands.player:
         default: op
-        description: Grants /mctop, /mcrank, /inspect, /mccooldown, /mobhealth, /mcscoreboard, /party, /partychat, /ptp and /mcmmo help.
+        description: Grants /mctop, /mcrank, /inspect, /mccooldown, /mobhealth, /mcscoreboard and /mcmmo help.
         children:
             mcmmo.commands.inspect: true
             mcmmo.commands.mccooldown: true
@@ -992,103 +968,6 @@ permissions:
             mcmmo.commands.mcscoreboard: true
             mcmmo.commands.mctop.all: true
             mcmmo.commands.mobhealth: true
-            mcmmo.commands.ptp.send: true
-            mcmmo.commands.ptp.accept: true
-            mcmmo.commands.ptp.acceptall: true
-            mcmmo.commands.ptp.toggle: true
-            mcmmo.commands.party.accept: true
-            mcmmo.commands.party.chat: true
-            mcmmo.commands.party.create: true
-            mcmmo.commands.party.disband: true
-            mcmmo.commands.party.xpshare: true
-            mcmmo.commands.party.help: true
-            mcmmo.commands.party.info: true
-            mcmmo.commands.party.invite: true
-            mcmmo.commands.party.itemshare: true
-            mcmmo.commands.party.join: true
-            mcmmo.commands.party.kick: true
-            mcmmo.commands.party.lock: true
-            mcmmo.commands.party.owner: true
-            mcmmo.commands.party.password: true
-            mcmmo.commands.party.quit: true
-            mcmmo.commands.party.rename: true
-            mcmmo.commands.party.teleport: true
-            mcmmo.commands.party.unlock: true
-            mcmmo.commands.party.alliance: true
-    mcmmo.commands.party.accept:
-        description: Allows access to the party accept command
-    mcmmo.commands.party.chat:
-        description: Dummy permission for mcmmo.chat.partychat
-        children:
-            mcmmo.chat.partychat: true
-    mcmmo.commands.party.create:
-        description: Allows access to the party create command
-    mcmmo.commands.party.disband:
-        description: Allows access to the party disband command
-    mcmmo.commands.party.xpshare:
-        description: Allows access to the party xpshare command
-    mcmmo.commands.party.help:
-        description: Allows access to the party help command
-    mcmmo.commands.party.info:
-        description: Allows access to the party info command
-    mcmmo.commands.party.invite:
-        description: Allows access to the party invite command
-    mcmmo.commands.party.itemshare:
-        description: Allows access to the party itemshare command
-    mcmmo.commands.party.join:
-        description: Allows access to the party join command
-    mcmmo.commands.party.kick:
-        description: Allows access to the party kick command
-    mcmmo.commands.party.lock:
-        description: Allows access to the party lock command
-    mcmmo.commands.party.owner:
-        description: Allows access to the party owner command
-    mcmmo.commands.party.password:
-        description: Allows access to the party password command
-    mcmmo.commands.party.quit:
-        description: Allows access to the party quit command
-    mcmmo.commands.party.rename:
-        description: Allows access to the party rename command
-    mcmmo.commands.party.teleport:
-        description: Dummy permission for mcmmo.commands.ptp
-        children:
-            mcmmo.commands.ptp: true
-    mcmmo.commands.party.unlock:
-        description: Allows access to the party unlock command
-    mcmmo.commands.party.alliance:
-        description: Allows access to the party alliance command
-    mcmmo.commands.ptp.*:
-        default: false
-        description: Implies access to all mcmmo.commands.ptp permissions.
-        children:
-            mcmmo.commands.ptp.all: true
-    mcmmo.commands.ptp.all:
-        default: false
-        description: Implies access to all mcmmo.commands.ptp permissions.
-        children:
-            mcmmo.commands.ptp: true
-            mcmmo.commands.ptp.send: true
-            mcmmo.commands.ptp.accept: true
-            mcmmo.commands.ptp.acceptall: true
-            mcmmo.commands.ptp.toggle: true
-            mcmmo.commands.ptp.world.all: true
-    mcmmo.commands.ptp:
-        description: Allows access to the ptp command. Requires mcmmo.commands.player.
-    mcmmo.commands.ptp.send:
-        description: Allows access to the ptp <player> command
-    mcmmo.commands.ptp.accept:
-        description: Allows access to the ptp accept command
-    mcmmo.commands.ptp.acceptall:
-        description: Allows access to the ptp acceptall command
-    mcmmo.commands.ptp.toggle:
-        description: Allows access to the ptp toggle command
-    mcmmo.commands.ptp.world.*:
-        default: false
-        description: Implies access to all mcmmo.commands.ptp.world permissions.
-        children:
-            mcmmo.commands.ptp.world.all: true
-    mcmmo.commands.ptp.world.all:
-        description: Implies access to all mcmmo.commands.ptp.world permissions
     mcmmo.commands.repair:
         description: Allows access to the repair command
     mcmmo.commands.skillreset.*:
@@ -1281,19 +1160,6 @@ permissions:
          description: Allows viewing of mob health display during combat
     mcmmo.motd:
         description: Allows access to the motd
-    mcmmo.party.*:
-        default: false
-        description: Implies access to all mcmmo party permissions
-        children:
-            mcmmo.party.all: true
-    mcmmo.party.all:
-        default: false
-        description: Implies access to all mcmmo party permissions
-        children:
-            mcmmo.party.friendlyfire: true
-    mcmmo.party.friendlyfire:
-        default: false
-        description: Allows in-party friendly fire if both attacker and victim have this permission
     mcmmo.perks.*:
         default: false
         description: implies access to all mcmmo perks

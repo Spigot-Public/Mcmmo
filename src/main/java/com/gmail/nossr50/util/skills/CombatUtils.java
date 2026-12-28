@@ -32,7 +32,6 @@ import com.gmail.nossr50.datatypes.skills.XPGainReason;
 import com.gmail.nossr50.events.fake.FakeEntityDamageByEntityEvent;
 import com.gmail.nossr50.events.fake.FakeEntityDamageEvent;
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.party.PartyManager;
 import com.gmail.nossr50.runnables.skills.AwardCombatXpTask;
 import com.gmail.nossr50.runnables.skills.BleedTimerTask;
 import com.gmail.nossr50.skills.acrobatics.AcrobaticsManager;
@@ -46,7 +45,6 @@ import com.gmail.nossr50.util.EventUtils;
 import com.gmail.nossr50.util.ItemUtils;
 import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.MobHealthbarUtils;
-import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.player.UserManager;
 import com.google.common.collect.ImmutableMap;
 
@@ -567,10 +565,6 @@ public final class CombatUtils {
                 return false;
             }
 
-            if ((PartyManager.inSameParty(player, defender) || PartyManager.areAllies(player, defender)) && !(Permissions.friendlyFire(player) && Permissions.friendlyFire(defender))) {
-                return false;
-            }
-
             // Vanished players should not be able to get hit by AoE effects
             if (!player.canSee(defender)) {
                 return false;
@@ -581,15 +575,8 @@ public final class CombatUtils {
                 return false;
             }
         }
-        else if (entity instanceof Tameable) {
-            if (isFriendlyPet(player, (Tameable) entity)) {
-                // isFriendlyPet ensures that the Tameable is: Tamed, owned by a player, and the owner is in the same party
-                // So we can make some assumptions here, about our casting and our check
-                Player owner = (Player) ((Tameable) entity).getOwner();
-                if (!(Permissions.friendlyFire(player) && Permissions.friendlyFire(owner))) {
-                    return false;
-                }
-            }
+        else if (entity instanceof Tameable && isFriendlyPet(player, (Tameable) entity)) {
+            return false;
         }
 
         return true;
@@ -610,25 +597,13 @@ public final class CombatUtils {
         return (entity.getNoDamageTicks() > entity.getMaximumNoDamageTicks() / 2.0F) && (eventDamage <= entity.getLastDamage());
     }
 
-    /**
-     * Checks to see if an entity is currently friendly toward a given player.
-     *
-     * @param attacker The player to check.
-     * @param pet The entity to check.
-     * @return true if the entity is friendly, false otherwise
-     */
+    /** Exclude the player's own tamed animals from combat abilities. */
     public static boolean isFriendlyPet(Player attacker, Tameable pet) {
-        if (pet.isTamed()) {
-            AnimalTamer tamer = pet.getOwner();
-
-            if (tamer instanceof Player) {
-                Player owner = (Player) tamer;
-
-                return (owner == attacker || PartyManager.inSameParty(attacker, owner) || PartyManager.areAllies(attacker, owner));
-            }
+        if (!pet.isTamed()) {
+            return false;
         }
-
-        return false;
+        AnimalTamer owner = pet.getOwner();
+        return owner != null && attacker.getUniqueId().equals(owner.getUniqueId());
     }
 
     @Deprecated

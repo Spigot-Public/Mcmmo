@@ -6,7 +6,9 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.util.upgrade.ConversionBackup;
 import com.gmail.nossr50.datatypes.experience.FormulaType;
+import com.gmail.nossr50.database.FlatfileDatabaseManager;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.runnables.database.FormulaConversionTask;
 import com.gmail.nossr50.runnables.player.PlayerProfileLoadingTask;
@@ -30,12 +32,17 @@ public class ConvertExperienceCommand implements CommandExecutor {
                     return true;
                 }
 
+                if (!ConversionBackup.prepare(sender)) return true;
                 sender.sendMessage(LocaleLoader.getString("Commands.mcconvert.Experience.Start", previousType.toString(), newType.toString()));
 
-                UserManager.saveAll();
-                UserManager.clearAll();
-
-                new FormulaConversionTask(sender, newType).runTaskLater(mcMMO.p, 1);
+                FormulaConversionTask task = new FormulaConversionTask(sender, newType);
+                if (mcMMO.getDatabaseManager() instanceof FlatfileDatabaseManager) {
+                    if (!task.convertFlatFile((FlatfileDatabaseManager) mcMMO.getDatabaseManager())) return true;
+                    UserManager.clearAll();
+                } else {
+                    UserManager.clearAll();
+                    task.runTaskLater(mcMMO.p, 1);
+                }
 
                 for (Player player : mcMMO.p.getServer().getOnlinePlayers()) {
                     new PlayerProfileLoadingTask(player).runTaskLaterAsynchronously(mcMMO.p, 1); // 1 Tick delay to ensure the player is marked as online before we begin loading

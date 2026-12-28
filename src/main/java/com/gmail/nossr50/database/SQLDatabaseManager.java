@@ -989,10 +989,6 @@ public final class SQLDatabaseManager implements DatabaseManager {
                     checkUpgradeAddMobHealthbars(statement);
                     break;
 
-                case DROP_SQL_PARTY_NAMES:
-                    checkUpgradeDropPartyNames(statement);
-                    break;
-
                 case DROP_SPOUT:
                     checkUpgradeDropSpout(statement);
                     break;
@@ -1318,35 +1314,6 @@ public final class SQLDatabaseManager implements DatabaseManager {
             } finally {
                 massUpdateLock.unlock();
             }
-        }
-    }
-
-    private void checkUpgradeDropPartyNames(final Statement statement) {
-        ResultSet resultSet = null;
-
-        try {
-            resultSet = statement.executeQuery("SELECT * FROM `" + tablePrefix + "users` LIMIT 1");
-
-            ResultSetMetaData rsmeta = resultSet.getMetaData();
-            boolean column_exists = false;
-
-            for (int i = 1; i <= rsmeta.getColumnCount(); i++) {
-                if (rsmeta.getColumnName(i).equalsIgnoreCase("party")) {
-                    column_exists = true;
-                    break;
-                }
-            }
-
-            if (column_exists) {
-                mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.RemoveParty"));
-                statement.executeUpdate("ALTER TABLE `" + tablePrefix + "users` DROP COLUMN `party`");
-            }
-        }
-        catch (SQLException ex) {
-            printErrors(ex);
-        }
-        finally {
-            tryClose(resultSet);
         }
     }
 

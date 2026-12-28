@@ -4,7 +4,6 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
-import com.gmail.nossr50.commands.party.PartySubcommandType;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.commands.CommandUtils;
@@ -30,7 +29,6 @@ public class McmmoCommand implements CommandExecutor {
             sender.sendMessage(LocaleLoader.getString("Commands.mcc.Header"));
             displayGeneralCommands(sender);
             displayOtherCommands(sender);
-            displayPartyCommands(sender);
         }
         return true;
     }
@@ -66,26 +64,6 @@ public class McmmoCommand implements CommandExecutor {
 
         if (Permissions.mcgod(sender)) {
             sender.sendMessage(LocaleLoader.getString("Commands.Help.God", LocaleLoader.getString("Commands.mcgod")));
-        }
-    }
-
-    private void displayPartyCommands(CommandSender sender) {
-        if (Permissions.party(sender)) {
-            sender.sendMessage(LocaleLoader.getString("Commands.Party.Commands"));
-            sender.sendMessage(LocaleLoader.getString("Commands.Help.PartyCreate", LocaleLoader.getString("Commands.Party1"), LocaleLoader.getString("Commands.Usage.PartyName")));
-            sender.sendMessage(LocaleLoader.getString("Commands.Help.PartyJoin", LocaleLoader.getString("Commands.Party2"), LocaleLoader.getString("Commands.Usage.Player")));
-            sender.sendMessage(LocaleLoader.getString("Commands.Help.PartyQuit", LocaleLoader.getString("Commands.Party.Quit")));
-
-            if (Permissions.partySubcommand(sender, PartySubcommandType.CHAT)) {
-                sender.sendMessage(LocaleLoader.getString("Commands.Help.PartyChat", LocaleLoader.getString("Commands.Party.Toggle")));
-            }
-
-            sender.sendMessage(LocaleLoader.getString("Commands.Help.PartyInvite", LocaleLoader.getString("Commands.Party.Invite"), LocaleLoader.getString("Commands.Usage.Player")));
-            sender.sendMessage(LocaleLoader.getString("Commands.Help.PartyAccept", LocaleLoader.getString("Commands.Party.Accept")));
-
-            if (Permissions.partySubcommand(sender, PartySubcommandType.TELEPORT)) {
-                sender.sendMessage(LocaleLoader.getString("Commands.Help.PartyTeleport", LocaleLoader.getString("Commands.Party.Teleport"), LocaleLoader.getString("Commands.Usage.Player")));
-            }
         }
     }
 }

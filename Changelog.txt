@@ -9,6 +9,28 @@ Key:
 
 mcMMO 1.0.0 for Minecraft 1.8.8
 
+Economy
+ + Added optional Vault 1.7.4 support for personal balance and funds checks.
+   No changes to purchases, credits, commands or skill access.
+
+Plugin files
+ + Store mcmmo.users and formula.yml in plugins/mcMMO/. Keep original data
+   during upgrades and include both files in server backups.
+ = Report the affected file and setting for invalid repair and salvage sections,
+   upgrade flags and XP formula data.
+ = Validate player records before saving and reject ambiguous player identities.
+ = Stage player, formula and migration saves before replacing live files.
+   Refuse conflicting edits and keep original data when validation fails.
+ + Back up local files before manual conversion and retain recovery copies
+   before rewriting legacy player records or applying a purge.
+ = Convert flat-file XP in one pass. Stop before committing out-of-range XP.
+ + Added Commands.mcconvert.Failed to the generated language file.
+ + Include all root YAML files, local translations and head rewards data in
+   shutdown backups. Avoid publishing incomplete ZIP files.
+ - Removed the anniversary celebration, its messages and yearly tracking files.
+   Existing files stay untouched. Ability and level-up fireworks still use
+   the settings in config.yml.
+
 Combat skills
  ! Archery, Axes, Swords and Unarmed now use their individual PvP and PvE
    switches independently of Skill_Unlocks.Enabled. Both switches default
@@ -27,31 +49,15 @@ Commands and permissions
    build to restore purchases from the existing ledger at login.
  ! Reserved /mcmmo for the future redeem menu. It now sends no message
    when run without arguments. /mcmmo help and its aliases still work.
- ! Replaced mcmmo.commands.party with mcmmo.commands.player for /mctop, /mcrank,
-   /inspect, /mccooldown, /mobhealth, /mcscoreboard, /party, /partychat, /ptp
-   and /mcmmo help, including their aliases. Operators retain access by default.
- ! Update direct grants and denials in your permissions plugin. Keep existing
-   party action permissions and the party.all and party.* groups unchanged.
-   /mcmmo, /mcstats, /mcnotify and the personal /mcability toggle remain public.
- = Fixed party teleport tab completion for console, players without parties
-   and players whose profiles are still loading.
-
-Party teleports and combat
- + Added optional MineageCombat support for both ends of party teleports.
-   Combat checks apply to requests, acceptance and warmup completion.
- + Added support for the existing Factions tpaccept rule when bringing outsiders
-   into the host's own claims. Manual and automatic acceptance use the same rank
-   and individual permissions, leader and operator exemptions and denial message.
- = Recheck permission, visibility, party membership and destination before travel.
-   Leaving the one-block warmup radius cancels travel even if the player returns.
-   Death, respawn and world changes also invalidate pending warmups.
- = Cancelled teleports no longer trigger success messages or consume cooldowns.
- = Reconnecting to the running server preserves the remaining teleport, injury
-   and Chimaera Wing cooldowns. Fixed the injury check during teleport warmups.
- = Fishing rods and harmful splash effects now respect party and allied-party
-   friendly fire protection. Beneficial splash effects still reach teammates.
+ ! Use mcmmo.commands.player for /mctop, /mcrank, /inspect, /mccooldown,
+   /mobhealth, /mcscoreboard and /mcmmo help, including their aliases.
+   Operators retain access by default. /mcmmo, /mcstats, /mcnotify
+   and the personal /mcability toggle remain public.
 
 Items and mining
+ = Moving outside the one-block warmup radius cancels Chimaera Wing travel.
+   Death, respawn and world changes also cancel pending warmups.
+ = Reconnecting retains the remaining Chimaera Wing and injury cooldowns.
  = Chimaera Wings respect combat tags and item-use denials. Cancelled teleports
    preserve the Wings. The configured underground misfire penalty still applies.
  = Fixed a Blast Mining error when the player who primed the TNT is offline.

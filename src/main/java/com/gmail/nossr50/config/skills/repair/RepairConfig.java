@@ -29,7 +29,7 @@ public class RepairConfig extends ConfigLoader {
     protected void loadKeys() {
         repairables = new ArrayList<Repairable>();
 
-        ConfigurationSection section = config.getConfigurationSection("Repairables");
+        ConfigurationSection section = requireSection("Repairables");
         Set<String> keys = section.getKeys(false);
 
         for (String key : keys) {
@@ -38,7 +38,7 @@ public class RepairConfig extends ConfigLoader {
                 return;
             }
 
-            // Validate all the things!
+            requireSection("Repairables." + key);
             List<String> reason = new ArrayList<String>();
 
             // Item Material
@@ -160,7 +160,7 @@ public class RepairConfig extends ConfigLoader {
 
     private boolean noErrorsInRepairable(List<String> issues) {
         for (String issue : issues) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Issue", issue));
+            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Issue", fileName + " - " + issue));
         }
 
         return issues.isEmpty();

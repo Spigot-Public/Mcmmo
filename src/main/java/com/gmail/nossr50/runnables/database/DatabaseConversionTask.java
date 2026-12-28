@@ -4,6 +4,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.util.upgrade.ConversionBackup;
 import com.gmail.nossr50.database.DatabaseManager;
 import com.gmail.nossr50.locale.LocaleLoader;
 
@@ -20,7 +21,12 @@ public class DatabaseConversionTask extends BukkitRunnable {
 
     @Override
     public void run() {
-        sourceDatabase.convertUsers(mcMMO.getDatabaseManager());
+        try {
+            sourceDatabase.convertUsers(mcMMO.getDatabaseManager());
+        } catch (RuntimeException e) {
+            mcMMO.p.getServer().getScheduler().runTask(mcMMO.p, () -> ConversionBackup.failed(sender, e));
+            return;
+        }
 
         mcMMO.p.getServer().getScheduler().runTask(mcMMO.p, new Runnable() {
             @Override

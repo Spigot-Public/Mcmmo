@@ -49,12 +49,19 @@ public final class UserManager {
      * Save all users ON THIS THREAD.
      */
     public static void saveAll() {
+        saveAllChecked();
+    }
+
+    /** Attempt every loaded profile even if one failed. A conversion requires every save. */
+    public static boolean saveAllChecked() {
+        boolean complete = true;
         ImmutableList<Player> onlinePlayers = ImmutableList.copyOf(mcMMO.p.getServer().getOnlinePlayers());
         mcMMO.p.debug("Saving mcMMOPlayers... (" + onlinePlayers.size() + ")");
 
         for (Player player : onlinePlayers) {
-            getPlayer(player).getProfile().save();
+            if (!hasPlayerDataKey(player) || !getPlayer(player).getProfile().saveChecked()) complete = false;
         }
+        return complete;
     }
 
     public static Collection<McMMOPlayer> getPlayers() {

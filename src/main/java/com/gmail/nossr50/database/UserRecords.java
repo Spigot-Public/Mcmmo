@@ -1,0 +1,85 @@
+package com.gmail.nossr50.database;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import com.gmail.nossr50.datatypes.MobHealthbarType;
+
+/** Validate every row before committing an upgrade. Never guess the value of a damaged field. */
+final class UserRecords {
+    private final Set<UUID> ids = new HashSet<>();
+    private final Map<String, Boolean> names = new HashMap<>();
+    private final String healthbar;
+
+    UserRecords(String healthbar) {
+        this.healthbar = healthbar;
+    }
+
+    static boolean validName(String name) {
+        return name != null && !name.trim().isEmpty() && name.indexOf(':') < 0 && name.indexOf('\n') < 0
+                && name.indexOf('\r') < 0 && name.indexOf('\0') < 0;
+    }
+
+    static String serialize(String[] fields) {
+        return String.join(":", fields) + ":";
+    }
+
+    static IOException invalid(int row, String detail) {
+        return new IOException("Invalid mcmmo.users line " + row + " - " + detail);
+    }
+
+    String[] parse(String line, int row) throws IOException {
+        String[] fields = (line.endsWith(":") ? line.substring(0, line.length() - 1) : line).split(":", -1);
+        int count = fields.length;
+        // Only lengths emitted by historical mcMMO versions can be upgraded safely.
+        if (count < 33 || count > 43 || count == 35 || count == 40) {
+            throw invalid(row, "unexpected field count " + count + " (expected 43 or a supported legacy record)");
+        }
+        if (!validName(fields[0])) throw invalid(row, "missing or invalid player name");
+        if (count < 43) {
+            fields = Arrays.copyOf(fields, 43);
+            Arrays.fill(fields, count, 43, "0");
+            if (count <= 38) fields[38] = healthbar;
+            if (count <= 41) fields[41] = "NULL";
+        }
+        fields[33] = ""; // obsolete HUD column
+        if (fields[41].isEmpty() || fields[41].equalsIgnoreCase("NULL")) fields[41] = "NULL";
+
+        for (int i = 1; i < fields.length; i++) {
+            if (i == 2 || i == 3 || i == 23 || i == 33 || i == 41) continue;
+            try {
+                if (i == 38) MobHealthbarType.valueOf(fields[i]);
+                else if (i == 37) Long.parseLong(fields[i]);
+                else Integer.parseInt(fields[i]);
+            } catch (IllegalArgumentException ex) {
+                throw invalid(row, "invalid " + (i == 38 ? "health bar" : "number") + " in column " + (i + 1));
+            }
+        }
+        identity(fields, row);
+        return fields;
+    }
+
+    void identity(String[] fields, int row) throws IOException {
+        boolean legacy = fields[41].equals("NULL");
+        if (!legacy) {
+            UUID uuid;
+            try {
+                uuid = UUID.fromString(fields[41]);
+                if (!uuid.toString().equalsIgnoreCase(fields[41])) throw new IllegalArgumentException();
+            } catch (IllegalArgumentException ex) {
+                throw invalid(row, "invalid UUID in column 42");
+            }
+            if (!ids.add(uuid)) throw invalid(row, "duplicate UUID");
+        }
+        // A recycled name can belong to two different UUIDs, but a legacy row
+        // can only be addressed by its name and must never have two owners.
+        Boolean prior = names.put(fields[0].toLowerCase(Locale.ROOT), legacy);
+        if (prior != null && (prior || legacy)) throw invalid(row, "ambiguous legacy player name");
+    }
+}

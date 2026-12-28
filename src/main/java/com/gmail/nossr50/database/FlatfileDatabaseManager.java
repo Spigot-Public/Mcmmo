@@ -1,15 +1,7 @@
 package com.gmail.nossr50.database;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,7 +9,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -36,9 +27,7 @@ import com.gmail.nossr50.datatypes.skills.AbilityType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.runnables.database.UUIDUpdateAsyncTask;
 import com.gmail.nossr50.util.Misc;
-import com.gmail.nossr50.util.StringUtils;
 
-import org.apache.commons.lang.ArrayUtils;
 
 public final class FlatfileDatabaseManager implements DatabaseManager {
     private final HashMap<SkillType, List<PlayerStat>> playerStatHash = new HashMap<SkillType, List<PlayerStat>>();
@@ -46,12 +35,19 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     private long lastUpdate = 0;
 
     private final long UPDATE_WAIT_TIME = 600000L; // 10 minutes
-    private final File usersFile;
+    private final UserFile users;
     private static final Object fileWritingLock = new Object();
 
     protected FlatfileDatabaseManager() {
-        usersFile = new File(mcMMO.getUsersFilePath());
-        checkStructure();
+        synchronized (fileWritingLock) {
+            try {
+                users = new UserFile(new File(mcMMO.getUsersFilePath()).toPath());
+                checkStructure();
+            } catch (IOException e) {
+                throw new IllegalStateException("Cannot safely load " + mcMMO.getUsersFilePath()
+                        + ". " + e.getMessage() + ". Original data preserved. Check the file before restarting.", e);
+            }
+        }
         updateLeaderboards();
 
         if (mcMMO.getUpgradeManager().shouldUpgrade(UpgradeType.ADD_UUIDS)) {
@@ -60,272 +56,97 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     }
 
     public void purgePowerlessUsers() {
-        int purgedUsers = 0;
-
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.PurgePowerless"));
-
-        BufferedReader in = null;
-        FileWriter out = null;
-        String usersFilePath = mcMMO.getUsersFilePath();
-
-        // This code is O(n) instead of O(n²)
-        synchronized (fileWritingLock) {
-            try {
-                in = new BufferedReader(new FileReader(usersFilePath));
-                StringBuilder writer = new StringBuilder();
-                String line;
-
-                while ((line = in.readLine()) != null) {
-                    String[] character = line.split(":");
-                    Map<SkillType, Integer> skills = getSkillMapFromLine(character);
-
-                    boolean powerless = true;
-                    for (int skill : skills.values()) {
-                        if (skill != 0) {
-                            powerless = false;
-                            break;
-                        }
-                    }
-
-                    // If they're still around, rewrite them to the file.
-                    if (!powerless) {
-                        writer.append(line).append("\r\n");
-                    }
-                    else {
-                        purgedUsers++;
-                    }
-                }
-
-                // Write the new file
-                out = new FileWriter(usersFilePath);
-                out.write(writer.toString());
-            }
-            catch (IOException e) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.ReadFailed", usersFilePath, e.toString()));
-            }
-            finally {
-                if (in != null) {
-                    try {
-                        in.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
-                if (out != null) {
-                    try {
-                        out.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
-            }
-        }
-
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Purged", String.valueOf(purgedUsers)));
+        purge(false);
     }
 
     public void purgeOldUsers() {
-        int removedPlayers = 0;
-        long currentTime = System.currentTimeMillis();
+        purge(true);
+    }
 
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.PurgeOld"));
-
-        BufferedReader in = null;
-        FileWriter out = null;
-        String usersFilePath = mcMMO.getUsersFilePath();
-
-        // This code is O(n) instead of O(n²)
+    private void purge(boolean byAge) {
+        mcMMO.p.getLogger().info(LocaleLoader.getString(byAge ? "Console.Database.PurgeOld" : "Console.Database.PurgePowerless"));
+        long now = System.currentTimeMillis();
+        int[] removed = {0};
         synchronized (fileWritingLock) {
             try {
-                in = new BufferedReader(new FileReader(usersFilePath));
-                StringBuilder writer = new StringBuilder();
-                String line;
-
-                while ((line = in.readLine()) != null) {
-                    String[] character = line.split(":");
-                    String name = character[USERNAME];
-                    long lastPlayed = 0;
-                    boolean rewrite = false;
-                    try {
-                        lastPlayed = Long.parseLong(character[37]) * Misc.TIME_CONVERSION_FACTOR;
-                    }
-                    catch (NumberFormatException e) {
-                    }
-                    if (lastPlayed == 0) {
-                        OfflinePlayer player = mcMMO.p.getServer().getOfflinePlayer(name);
-                        lastPlayed = player.getLastPlayed();
-                        rewrite = true;
-                    }
-
-                    if (currentTime - lastPlayed > PURGE_TIME) {
-                        removedPlayers++;
-                    }
-                    else {
-                        if (rewrite) {
-                            // Rewrite their data with a valid time
-                            character[37] = Long.toString(lastPlayed);
-                            String newLine = org.apache.commons.lang.StringUtils.join(character, ":");
-                            writer.append(newLine).append("\r\n");
+                users.rewrite((line, number) -> {
+                    String[] fields = line.split(":");
+                    if (byAge) {
+                        long last = Long.parseLong(fields[LAST_LOGIN]);
+                        // Older purge jobs sometimes wrote milliseconds instead of seconds.
+                        if (last > 0 && last < 100000000000L) last *= Misc.TIME_CONVERSION_FACTOR;
+                        if (last == 0) {
+                            OfflinePlayer player = mcMMO.p.getServer().getOfflinePlayer(fields[USERNAME]);
+                            last = player.getLastPlayed();
+                            fields[LAST_LOGIN] = String.valueOf(last / Misc.TIME_CONVERSION_FACTOR);
+                            line = UserRecords.serialize(fields);
                         }
-                        else {
-                            writer.append(line).append("\r\n");
+                        if (last <= 0 || now - last <= PURGE_TIME) return line;
+                    } else {
+                        for (int level : getSkillMapFromLine(fields).values()) {
+                            if (level != 0) return line;
                         }
                     }
-                }
-
-                // Write the new file
-                out = new FileWriter(usersFilePath);
-                out.write(writer.toString());
-            }
-            catch (IOException e) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.ReadFailed", usersFilePath, e.toString()));
-            }
-            finally {
-                if (in != null) {
-                    try {
-                        in.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
-                if (out != null) {
-                    try {
-                        out.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
+                    removed[0]++;
+                    return null;
+                }, null, true);
+            } catch (IOException e) {
+                reportFailure(e);
+                return;
             }
         }
+        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Purged", String.valueOf(removed[0])));
+    }
 
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Purged", String.valueOf(removedPlayers)));
+    private void reportFailure(Exception e) {
+        mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.ReadFailed", mcMMO.getUsersFilePath(), e.toString()));
     }
 
     public boolean removeUser(String playerName) {
-        boolean worked = false;
-
-        BufferedReader in = null;
-        FileWriter out = null;
-        String usersFilePath = mcMMO.getUsersFilePath();
-
+        boolean[] found = {false};
         synchronized (fileWritingLock) {
             try {
-                in = new BufferedReader(new FileReader(usersFilePath));
-                StringBuilder writer = new StringBuilder();
-                String line;
-
-                while ((line = in.readLine()) != null) {
-                    // Write out the same file but when we get to the player we want to remove, we skip his line.
-                    if (!worked && line.split(":")[USERNAME].equalsIgnoreCase(playerName)) {
-                        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Removing"));
-                        worked = true;
-                        continue; // Skip the player
-                    }
-
-                    writer.append(line).append("\r\n");
-                }
-
-                out = new FileWriter(usersFilePath); // Write out the new file
-                out.write(writer.toString());
-            }
-            catch (Exception e) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.ReadFailed", usersFilePath, e.toString()));
-            }
-            finally {
-                if (in != null) {
-                    try {
-                        in.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
-                if (out != null) {
-                    try {
-                        out.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
+                users.rewrite((line, number) -> {
+                    if (!line.split(":", 2)[USERNAME].equalsIgnoreCase(playerName)) return line;
+                    if (found[0]) throw UserRecords.invalid(number, "ambiguous player name");
+                    found[0] = true;
+                    return null;
+                }, null, false);
+            } catch (IOException e) {
+                reportFailure(e);
+                return false;
             }
         }
-
-        Misc.profileCleanup(playerName);
-
-        return worked;
+        if (found[0]) Misc.profileCleanup(playerName);
+        return found[0];
     }
 
     public boolean saveUser(PlayerProfile profile) {
         String playerName = profile.getPlayerName();
         UUID uuid = profile.getUniqueId();
-        if (playerName == null || playerName.isEmpty() || playerName.indexOf(':') >= 0
-                || playerName.indexOf('\n') >= 0 || playerName.indexOf('\r') >= 0) {
-            return false;
-        }
-
+        if (!UserRecords.validName(playerName)) return false;
         synchronized (fileWritingLock) {
-            Path temp = null;
             try {
-                Path target = usersFile.toPath().toRealPath();
-                temp = Files.createTempFile(target.getParent(), "mcmmo-users-", ".tmp");
-                boolean found = false;
-
-                // Only commit a complete, flushed file. A missing or ambiguous
-                // account must not look like a successful credit redemption.
-                try (BufferedReader in = new BufferedReader(new FileReader(target.toFile()));
-                     FileOutputStream file = new FileOutputStream(temp.toFile());
-                     BufferedWriter out = new BufferedWriter(new OutputStreamWriter(file))) {
-                    String line;
-                    while ((line = in.readLine()) != null) {
-                        String[] fields = line.split(":", -1);
-                        if (fields.length <= UUID_INDEX) {
-                            throw new IOException("Incomplete mcMMO user record");
-                        }
-
-                        String storedId = fields[UUID_INDEX];
-                        boolean legacy = storedId.isEmpty() || storedId.equalsIgnoreCase("NULL");
-                        boolean matches = legacy ? fields[USERNAME].equalsIgnoreCase(playerName)
-                                : uuid != null && storedId.equalsIgnoreCase(uuid.toString());
-                        if (matches) {
-                            if (found) {
-                                throw new IOException("Multiple matching mcMMO records for " + playerName);
-                            }
-                            found = true;
-                            line = serializeProfile(profile);
-                        }
-                        out.write(line);
-                        out.write("\r\n");
+                boolean[] found = {false};
+                String replacement = serializeProfile(profile);
+                users.rewrite((line, number) -> {
+                    String[] fields = line.split(":");
+                    String id = fields[UUID_INDEX];
+                    boolean legacy = id.equals("NULL");
+                    boolean sameName = fields[USERNAME].equalsIgnoreCase(playerName);
+                    if (uuid == null && !legacy && sameName) {
+                        throw UserRecords.invalid(number, "cannot save an unidentified player over a UUID account");
                     }
-
-                    if (!found) {
-                        mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.UserMissing", playerName));
-                        return false;
-                    }
-                    out.flush();
-                    file.getChannel().force(true);
-                }
-                Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                temp = null;
-                return true;
-            }
-            catch (Exception e) {
+                    if (!(legacy ? sameName : uuid != null && id.equalsIgnoreCase(uuid.toString()))) return line;
+                    if (found[0]) throw UserRecords.invalid(number, "multiple matching accounts for " + playerName);
+                    found[0] = true;
+                    return replacement;
+                }, null, false);
+                if (!found[0]) mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.UserMissing", playerName));
+                return found[0];
+            } catch (Exception e) {
                 mcMMO.p.getLogger().log(java.util.logging.Level.SEVERE, LocaleLoader.getString("Console.Database.SaveFailed", playerName), e);
                 return false;
-            }
-            finally {
-                if (temp != null) {
-                    try {
-                        Files.deleteIfExists(temp);
-                    }
-                    catch (IOException e) {
-                        mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.TempFile", temp));
-                    }
-                }
             }
         }
     }
@@ -381,18 +202,19 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
         return writer.toString();
     }
 
-    public List<PlayerStat> readLeaderboard(SkillType skill, int pageNumber, int statsPerPage) {
+    public synchronized List<PlayerStat> readLeaderboard(SkillType skill, int pageNumber, int statsPerPage) {
         updateLeaderboards();
         List<PlayerStat> statsList = skill == null ? powerLevels : playerStatHash.get(skill);
         if (statsList == null) {
             return Collections.emptyList();
         }
-        int fromIndex = (Math.max(pageNumber, 1) - 1) * statsPerPage;
-
-        return statsList.subList(Math.min(fromIndex, statsList.size()), Math.min(fromIndex + statsPerPage, statsList.size()));
+        if (statsPerPage <= 0) return Collections.emptyList();
+        long start = (long) (Math.max(pageNumber, 1) - 1) * statsPerPage;
+        if (start >= statsList.size()) return Collections.emptyList();
+        return new ArrayList<>(statsList.subList((int) start, (int) Math.min(start + statsPerPage, statsList.size())));
     }
 
-    public Map<SkillType, Integer> readRank(String playerName) {
+    public synchronized Map<SkillType, Integer> readRank(String playerName) {
         updateLeaderboards();
 
         Map<SkillType, Integer> skills = new HashMap<SkillType, Integer>();
@@ -409,74 +231,33 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     }
 
     public void newUser(String playerName, UUID uuid) {
-        BufferedWriter out = null;
         synchronized (fileWritingLock) {
             try {
-                // Open the file to write the player
-                out = new BufferedWriter(new FileWriter(mcMMO.getUsersFilePath(), true));
-
-                // Add the player to the end
-                out.append(playerName).append(":");
-                out.append("0:"); // Mining
-                out.append(":");
-                out.append(":");
-                out.append("0:"); // Xp
-                out.append("0:"); // Woodcutting
-                out.append("0:"); // WoodCuttingXp
-                out.append("0:"); // Repair
-                out.append("0:"); // Unarmed
-                out.append("0:"); // Herbalism
-                out.append("0:"); // Excavation
-                out.append("0:"); // Archery
-                out.append("0:"); // Swords
-                out.append("0:"); // Axes
-                out.append("0:"); // Acrobatics
-                out.append("0:"); // RepairXp
-                out.append("0:"); // UnarmedXp
-                out.append("0:"); // HerbalismXp
-                out.append("0:"); // ExcavationXp
-                out.append("0:"); // ArcheryXp
-                out.append("0:"); // SwordsXp
-                out.append("0:"); // AxesXp
-                out.append("0:"); // AcrobaticsXp
-                out.append(":");
-                out.append("0:"); // Taming
-                out.append("0:"); // TamingXp
-                out.append("0:"); // DATS
-                out.append("0:"); // DATS
-                out.append("0:"); // DATS
-                out.append("0:"); // DATS
-                out.append("0:"); // DATS
-                out.append("0:"); // DATS
-                out.append("0:"); // DATS
-                out.append(":");
-                out.append("0:"); // Fishing
-                out.append("0:"); // FishingXp
-                out.append("0:"); // Blast Mining
-                out.append(String.valueOf(System.currentTimeMillis() / Misc.TIME_CONVERSION_FACTOR)).append(":"); // LastLogin
-                out.append(Config.getInstance().getMobHealthbarDefault().toString()).append(":"); // Mob Healthbar HUD
-                out.append("0:"); // Alchemy
-                out.append("0:"); // AlchemyXp
-                out.append(uuid != null ? uuid.toString() : "NULL").append(":"); // UUID
-                out.append("0:"); // Scoreboard tips shown
-                // Add more in the same format as the line above
-
-                out.newLine();
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-            }
-            finally {
-                if (out != null) {
-                    try {
-                        out.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
+                insertUser(playerName, uuid);
+            } catch (IOException e) {
+                reportFailure(e);
             }
         }
+    }
+
+    private void insertUser(String name, UUID uuid) throws IOException {
+        if (!UserRecords.validName(name)) throw new IOException("Invalid mcMMO username");
+        String[] empty = new String[SCOREBOARD_TIPS + 1];
+        Arrays.fill(empty, "0");
+        empty[USERNAME] = name;
+        empty[2] = empty[3] = empty[23] = empty[33] = "";
+        empty[LAST_LOGIN] = Long.toString(System.currentTimeMillis() / Misc.TIME_CONVERSION_FACTOR);
+        empty[HEALTHBAR] = Config.getInstance().getMobHealthbarDefault().toString();
+        empty[UUID_INDEX] = uuid == null ? "NULL" : uuid.toString();
+        users.rewrite((line, number) -> {
+            String[] row = line.split(":");
+            boolean sameName = name.equalsIgnoreCase(row[USERNAME]);
+            if ((sameName && (uuid == null || row[UUID_INDEX].equals("NULL")))
+                    || (uuid != null && row[UUID_INDEX].equalsIgnoreCase(uuid.toString()))) {
+                throw UserRecords.invalid(number, "player already exists");
+            }
+            return line;
+        }, UserRecords.serialize(empty), false);
     }
 
     @Deprecated
@@ -489,268 +270,122 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     }
 
     public PlayerProfile loadPlayerProfile(String playerName, UUID uuid, boolean create) {
-        BufferedReader in = null;
-        String usersFilePath = mcMMO.getUsersFilePath();
-
         synchronized (fileWritingLock) {
             try {
-                // Open the user file
-                in = new BufferedReader(new FileReader(usersFilePath));
-                String line;
-
-                while ((line = in.readLine()) != null) {
-                    // Find if the line contains the player we want.
-                    String[] character = line.split(":");
-
-                    // Compare names because we don't have a valid uuid for that player even
-                    // if input uuid is not null
-                    if (character[UUID_INDEX].equalsIgnoreCase("NULL")) {
-                        if (!character[USERNAME].equalsIgnoreCase(playerName)) {
-                            continue;
-                        }
+                String[] match = null;
+                try (BufferedReader in = this.users.open()) {
+                    String line;
+                    while ((line = in.readLine()) != null) {
+                        String[] row = line.split(":");
+                        boolean legacy = row[UUID_INDEX].equals("NULL");
+                        boolean matches = (legacy || uuid == null) ? row[USERNAME].equalsIgnoreCase(playerName)
+                                : row[UUID_INDEX].equalsIgnoreCase(uuid.toString());
+                        if (!matches) continue;
+                        if (match != null) throw new IOException("Ambiguous account for " + playerName);
+                        match = row;
+                        if (uuid != null && !legacy && (playerName.isEmpty() || row[USERNAME].equalsIgnoreCase(playerName))) break;
                     }
-                    // If input uuid is not null then we should compare uuids
-                    else if ((uuid != null && !character[UUID_INDEX].equalsIgnoreCase(uuid.toString())) || (uuid == null && !character[USERNAME].equalsIgnoreCase(playerName))) {
-                        continue;
-                    }
-
-                    // Update playerName in database after name change
-                    if (!playerName.isEmpty() && !character[USERNAME].equalsIgnoreCase(playerName)) {
-                        mcMMO.p.debug("Name change detected: " + character[USERNAME] + " => " + playerName);
-                        character[USERNAME] = playerName;
-                    }
-
-                    return loadFromLine(character);
                 }
-
-                // Didn't find the player, create a new one
+                if (match != null) {
+                    if (!playerName.isEmpty()) match[USERNAME] = playerName;
+                    return loadFromLine(match);
+                }
                 if (create) {
-                    if (uuid == null) {
-                        newUser(playerName, uuid);
-                        return new PlayerProfile(playerName, true);
-                    }
-
-                    newUser(playerName, uuid);
-                    return new PlayerProfile(playerName, uuid, true);
+                    insertUser(playerName, uuid);
+                    return uuid == null ? new PlayerProfile(playerName, true) : new PlayerProfile(playerName, uuid, true);
                 }
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-            }
-            finally {
-                // I have no idea why it's necessary to inline tryClose() here, but it removes
-                // a resource leak warning, and I'm trusting the compiler on this one.
-                if (in != null) {
-                    try {
-                        in.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
+            } catch (Exception e) {
+                reportFailure(e);
             }
         }
-
-        // Return unloaded profile
-        if (uuid == null) {
-            return new PlayerProfile(playerName);
-        }
-
-        return new PlayerProfile(playerName, uuid);
+        return uuid == null ? new PlayerProfile(playerName) : new PlayerProfile(playerName, uuid);
     }
 
     public void convertUsers(DatabaseManager destination) {
-        BufferedReader in = null;
-        String usersFilePath = mcMMO.getUsersFilePath();
-        int convertedUsers = 0;
-        long startMillis = System.currentTimeMillis();
-
+        int converted = 0;
+        long start = System.currentTimeMillis();
         synchronized (fileWritingLock) {
-            try {
-                // Open the user file
-                in = new BufferedReader(new FileReader(usersFilePath));
+            try (BufferedReader in = users.open()) {
                 String line;
-
                 while ((line = in.readLine()) != null) {
-                    String[] character = line.split(":");
+                    if (!destination.saveUser(loadFromLine(line.split(":")))) {
+                        throw new IOException("The destination rejected record " + (converted + 1));
+                    }
+                    Misc.printProgress(++converted, progressInterval, start);
+                }
+            } catch (IOException e) {
+                throw new IllegalStateException("Unable to convert mcmmo.users", e);
+            }
+        }
+    }
 
-                    try {
-                        destination.saveUser(loadFromLine(character));
-                    }
-                    catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                    convertedUsers++;
-                    Misc.printProgress(convertedUsers, progressInterval, startMillis);
+    /** Convert the whole flat file in a single commit, preserving identity and last login. */
+    public void convertExperience(java.util.function.Consumer<PlayerProfile> change) throws IOException {
+        synchronized (fileWritingLock) {
+            users.rewrite((line, number) -> {
+                String[] fields = line.split(":");
+                PlayerProfile profile = loadFromLine(fields);
+                change.accept(profile);
+                String[] converted = serializeProfile(profile).split(":");
+                for (int i = 1; i < fields.length; i++) {
+                    if (i == 2 || i == 3 || i == 23 || i == 33 || i == 36 || i == LAST_LOGIN || i == HEALTHBAR
+                            || i == UUID_INDEX || i == SCOREBOARD_TIPS || (i >= 26 && i <= 32)) continue;
+                    fields[i] = converted[i];
                 }
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-            }
-            finally {
-                if (in != null) {
-                    try {
-                        in.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
-            }
+                return UserRecords.serialize(fields);
+            }, null, true);
         }
     }
 
     public boolean saveUserUUID(String userName, UUID uuid) {
-        boolean worked = false;
-
-        int i = 0;
-        BufferedReader in = null;
-        FileWriter out = null;
-        String usersFilePath = mcMMO.getUsersFilePath();
-
-        synchronized (fileWritingLock) {
-            try {
-                in = new BufferedReader(new FileReader(usersFilePath));
-                StringBuilder writer = new StringBuilder();
-                String line;
-
-                while ((line = in.readLine()) != null) {
-                    String[] character = line.split(":");
-                    if (!worked && character[USERNAME].equalsIgnoreCase(userName)) {
-                        if (character.length < 42) {
-                            mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.UUIDFailed", userName));
-                            mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.InvalidRecord"));
-                            continue;
-                        }
-
-                        line = line.replace(character[UUID_INDEX], uuid.toString());
-                        worked = true;
-                    }
-
-                    i++;
-                    writer.append(line).append("\r\n");
-                }
-
-                out = new FileWriter(usersFilePath); // Write out the new file
-                out.write(writer.toString());
-            }
-            catch (Exception e) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.ReadFailed", usersFilePath, e.toString()));
-            }
-            finally {
-                mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.UUIDSaved", String.valueOf(i), userName));
-                if (in != null) {
-                    try {
-                        in.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
-                if (out != null) {
-                    try {
-                        out.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
-            }
-        }
-
-        return worked;
+        if (uuid == null || !UserRecords.validName(userName)) return false;
+        Map<String, UUID> single = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        single.put(userName, uuid);
+        return updateIds(single, true);
     }
 
     public boolean saveUserUUIDs(Map<String, UUID> fetchedUUIDs) {
-        BufferedReader in = null;
-        FileWriter out = null;
-        String usersFilePath = mcMMO.getUsersFilePath();
-        int i = 0;
+        return updateIds(fetchedUUIDs, false);
+    }
 
+    private boolean updateIds(Map<String, UUID> ids, boolean single) {
         synchronized (fileWritingLock) {
             try {
-                in = new BufferedReader(new FileReader(usersFilePath));
-                StringBuilder writer = new StringBuilder();
-                String line;
-
-                while (((line = in.readLine()) != null)) {
-                    String[] character = line.split(":");
-                    if (!fetchedUUIDs.isEmpty() && fetchedUUIDs.containsKey(character[USERNAME])) {
-                        if (character.length < 42) {
-                            mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.UUIDFailed", character[USERNAME]));
-                            mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.InvalidRecord"));
-                            continue;
-                        }
-
-                        character[UUID_INDEX] = fetchedUUIDs.remove(character[USERNAME]).toString();
-                        line = new StringBuilder(org.apache.commons.lang.StringUtils.join(character, ":")).append(":").toString();
+                UserRecords records = new UserRecords(Config.getInstance().getMobHealthbarDefault().name());
+                int[] count = {0};
+                users.rewrite((line, number) -> {
+                    String[] fields = line.split(":");
+                    UUID id = ids.get(fields[USERNAME]);
+                    if (id != null && fields[UUID_INDEX].equals("NULL")) {
+                        fields[UUID_INDEX] = id.toString();
+                        line = UserRecords.serialize(fields);
+                        count[0]++;
+                    } else if (single && id != null && fields[UUID_INDEX].equalsIgnoreCase(id.toString())) {
+                        count[0]++;
                     }
-
-                    i++;
-                    writer.append(line).append("\r\n");
-                }
-
-                out = new FileWriter(usersFilePath); // Write out the new file
-                out.write(writer.toString());
-            }
-            catch (Exception e) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.ReadFailed", usersFilePath, e.toString()));
-            }
-            finally {
-                mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.BatchSaved", String.valueOf(i)));
-                if (in != null) {
-                    try {
-                        in.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
-                if (out != null) {
-                    try {
-                        out.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
+                    records.identity(fields, number);
+                    return line;
+                }, null, true);
+                if (!single) mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.BatchSaved", String.valueOf(count[0])));
+                return !single || count[0] == 1;
+            } catch (IOException e) {
+                reportFailure(e);
+                return false;
             }
         }
-
-        return true;
     }
 
     public List<String> getStoredUsers() {
-        ArrayList<String> users = new ArrayList<String>();
-        BufferedReader in = null;
-        String usersFilePath = mcMMO.getUsersFilePath();
-
+        List<String> names = new ArrayList<>();
         synchronized (fileWritingLock) {
-            try {
-                // Open the user file
-                in = new BufferedReader(new FileReader(usersFilePath));
+            try (BufferedReader in = users.open()) {
                 String line;
-
-                while ((line = in.readLine()) != null) {
-                    String[] character = line.split(":");
-                    users.add(character[USERNAME]);
-                }
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-            }
-            finally {
-                if (in != null) {
-                    try {
-                        in.close();
-                    }
-                    catch (IOException e) {
-                        // Ignore
-                    }
-                }
+                while ((line = in.readLine()) != null) names.add(line.split(":", 2)[USERNAME]);
+            } catch (IOException e) {
+                throw new IllegalStateException("Cannot read " + mcMMO.getUsersFilePath(), e);
             }
         }
-        return users;
+        return names;
     }
 
     /**
@@ -779,7 +414,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
         // Read from the FlatFile database and fill our arrays with information
         synchronized (fileWritingLock) {
             try {
-                in = new BufferedReader(new FileReader(usersFilePath));
+                in = this.users.open();
                 String line;
 
                 while ((line = in.readLine()) != null) {
@@ -823,268 +458,30 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     /**
      * Checks that the file is present and valid
      */
-    private void checkStructure() {
-        if (usersFile.exists()) {
-            BufferedReader in = null;
-            FileWriter out = null;
-            String usersFilePath = mcMMO.getUsersFilePath();
-
-            synchronized (fileWritingLock) {
-                try {
-                    in = new BufferedReader(new FileReader(usersFilePath));
-                    StringBuilder writer = new StringBuilder();
-                    String line;
-                    HashSet<String> usernames = new HashSet<String>();
-                    HashSet<String> players = new HashSet<String>();
-
-                    while ((line = in.readLine()) != null) {
-                        // Remove empty lines from the file
-                        if (line.isEmpty()) {
-                            continue;
-                        }
-
-                        // Length checks depend on last character being ':'
-                        if (line.charAt(line.length() - 1) != ':') {
-                            line = line.concat(":");
-                        }
-                        boolean updated = false;
-                        String[] character = line.split(":");
-
-                        // Prevent the same username from being present multiple times
-                        if (!usernames.add(character[USERNAME])) {
-                            character[USERNAME] = "_INVALID_OLD_USERNAME_'";
-                            updated = true;
-                            if (character.length < UUID_INDEX + 1 || character[UUID_INDEX].equals("NULL")) {
-                                continue;
-                            }
-                        }
-
-                        // Prevent the same player from being present multiple times
-                        if (character.length >= 42 && (!character[UUID_INDEX].isEmpty() && !character[UUID_INDEX].equals("NULL") && !players.add(character[UUID_INDEX]))) {
-                            continue;
-                        }
-
-                        if (character.length < 33) {
-                            // Before Version 1.0 - Drop
-                            mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.Malformed", line));
-                            continue;
-                        }
-
-                        String oldVersion = null;
-
-                        if (character.length > 33 && !character[33].isEmpty()) {
-                            // Removal of Spout Support
-                            // Version 1.4.07-dev2
-                            // commit 7bac0e2ca5143bce84dc160617fed97f0b1cb968
-                            character[33] = "";
-                            if (oldVersion == null) {
-                                oldVersion = "1.4.07";
-                            }
-                            updated = true;
-                        }
-
-                        if (Config.getInstance().getTruncateSkills()) {
-                            for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
-                                int index = getSkillIndex(skill);
-                                if (index >= character.length) {
-                                    continue;
-                                }
-                                int cap = Config.getInstance().getLevelCap(skill);
-                                if (Integer.valueOf(character[index]) > cap) {
-                                    mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.LimitSkill", skill.getName(), character[USERNAME]));
-                                    character[index] = cap + "";
-                                    updated = true;
-                                }
-                            }
-                        }
-
-                        // If they're valid, rewrite them to the file.
-                        if (!updated && character.length == 43) {
-                            writer.append(line).append("\r\n");
-                            continue;
-                        }
-
-                        if (character.length <= 33) {
-                            // Introduction of HUDType
-                            // Version 1.1.06
-                            // commit 78f79213cdd7190cd11ae54526f3b4ea42078e8a
-                            character = Arrays.copyOf(character, character.length + 1);
-                            character[character.length - 1] = "";
-                            oldVersion = "1.1.06";
-                        }
-
-                        if (character.length <= 35) {
-                            // Introduction of Fishing
-                            // Version 1.2.00
-                            // commit a814b57311bc7734661109f0e77fc8bab3a0bd29
-                            character = Arrays.copyOf(character, character.length + 2);
-                            character[character.length - 1] = "0";
-                            character[character.length - 2] = "0";
-                            if (oldVersion == null) {
-                                oldVersion = "1.2.00";
-                            }
-                        }
-                        if (character.length <= 36) {
-                            // Introduction of Blast Mining cooldowns
-                            // Version 1.3.00-dev
-                            // commit fadbaf429d6b4764b8f1ad0efaa524a090e82ef5
-                            character = Arrays.copyOf(character, character.length + 1);
-                            character[character.length - 1] = "0";
-                            if (oldVersion == null) {
-                                oldVersion = "1.3.00";
-                            }
-                        }
-                        if (character.length <= 37) {
-                            // Making old-purge work with flatfile
-                            // Version 1.4.00-dev
-                            // commmit 3f6c07ba6aaf44e388cc3b882cac3d8f51d0ac28
-                            // XXX Cannot create an OfflinePlayer at startup, use 0 and fix in purge
-                            character = Arrays.copyOf(character, character.length + 1);
-                            character[character.length - 1] = "0";
-                            if (oldVersion == null) {
-                                oldVersion = "1.4.00";
-                            }
-                        }
-                        if (character.length <= 38) {
-                            // Addition of mob healthbars
-                            // Version 1.4.06
-                            // commit da29185b7dc7e0d992754bba555576d48fa08aa6
-                            character = Arrays.copyOf(character, character.length + 1);
-                            character[character.length - 1] = Config.getInstance().getMobHealthbarDefault().toString();
-                            if (oldVersion == null) {
-                                oldVersion = "1.4.06";
-                            }
-                        }
-                        if (character.length <= 39) {
-                            // Addition of Alchemy
-                            // Version 1.4.08
-                            character = Arrays.copyOf(character, character.length + 2);
-                            character[character.length - 1] = "0";
-                            character[character.length - 2] = "0";
-                            if (oldVersion == null) {
-                                oldVersion = "1.4.08";
-                            }
-                        }
-                        if (character.length <= 41) {
-                            // Addition of UUIDs
-                            // Version 1.5.01
-                            // Add a value because otherwise it gets removed
-                            character = Arrays.copyOf(character, character.length + 1);
-                            character[character.length - 1] = "NULL";
-                            if (oldVersion == null) {
-                                oldVersion = "1.5.01";
-                            }
-                        }
-                        if (character.length <= 42) {
-                            // Addition of scoreboard tips auto disable
-                            // Version 1.5.02
-                            character = Arrays.copyOf(character, character.length + 1);
-                            character[character.length - 1] = "0";
-                            if (oldVersion == null) {
-                                oldVersion = "1.5.02";
-                            }
-                        }
-
-                        boolean corrupted = false;
-
-                        for (int i = 0; i < character.length; i++) {
-                            if (character[i].isEmpty() && !(i == 2 || i == 3 || i == 23 || i == 33 || i == 41)) {
-                                corrupted = true;
-                                if (i == 37) {
-                                    character[i] = String.valueOf(System.currentTimeMillis() / Misc.TIME_CONVERSION_FACTOR);
-                                }
-                                else if (i == 38) {
-                                    character[i] = Config.getInstance().getMobHealthbarDefault().toString();
-                                }
-                                else {
-                                    character[i] = "0";
-                                }
-                            }
-
-                            if (StringUtils.isInt(character[i]) && i == 38) {
-                                corrupted = true;
-                                character[i] = Config.getInstance().getMobHealthbarDefault().toString();
-                            }
-
-                            if (!StringUtils.isInt(character[i]) && !(i == 0 || i == 2 || i == 3 || i == 23 || i == 33 || i == 38 || i == 41)) {
-                                corrupted = true;
-                                character[i] = "0";
-                            }
-                        }
-
-                        if (corrupted) {
-                            mcMMO.p.debug("Updating corrupted database line for player " + character[USERNAME]);
-                        }
-
-                        if (oldVersion != null) {
-                            mcMMO.p.debug("Updating database line from before version " + oldVersion + " for player " + character[USERNAME]);
-                        }
-
-                        updated |= corrupted;
-                        updated |= oldVersion != null;
-
-                        if (Config.getInstance().getTruncateSkills()) {
-                            Map<SkillType, Integer> skills = getSkillMapFromLine(character);
-                            for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
-                                int cap = Config.getInstance().getLevelCap(skill);
-                                if (skills.get(skill) > cap) {
-                                    updated = true;
-                                }
-                            }
-                        }
-
-                        if (updated) {
-                            line = new StringBuilder(org.apache.commons.lang.StringUtils.join(character, ":")).append(":").toString();
-                        }
-
-                        writer.append(line).append("\r\n");
-                    }
-
-                    // Write the new file
-                    out = new FileWriter(usersFilePath);
-                    out.write(writer.toString());
-                }
-                catch (IOException e) {
-                    mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.ReadFailed", usersFilePath, e.toString()));
-                }
-                finally {
-                    if (in != null) {
-                        try {
-                            in.close();
-                        }
-                        catch (IOException e) {
-                            // Ignore
-                        }
-                    }
-                    if (out != null) {
-                        try {
-                            out.close();
-                        }
-                        catch (IOException e) {
-                            // Ignore
-                        }
+    private void checkStructure() throws IOException {
+        Config config = Config.getInstance();
+        UserRecords records = new UserRecords(config.getMobHealthbarDefault().name());
+        boolean truncate = config.getTruncateSkills();
+        users.rewrite((line, number) -> {
+            if (line.isEmpty()) return null;
+            String[] fields = records.parse(line, number);
+            if (truncate) {
+                for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
+                    int index = getSkillIndex(skill);
+                    int cap = config.getLevelCap(skill);
+                    if (Integer.parseInt(fields[index]) > cap) {
+                        mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.LimitSkill", skill.getName(), fields[USERNAME]));
+                        fields[index] = Integer.toString(cap);
                     }
                 }
             }
+            return UserRecords.serialize(fields);
+        }, null, true);
 
-            mcMMO.getUpgradeManager().setUpgradeCompleted(UpgradeType.ADD_FISHING);
-            mcMMO.getUpgradeManager().setUpgradeCompleted(UpgradeType.ADD_BLAST_MINING_COOLDOWN);
-            mcMMO.getUpgradeManager().setUpgradeCompleted(UpgradeType.ADD_SQL_INDEXES);
-            mcMMO.getUpgradeManager().setUpgradeCompleted(UpgradeType.ADD_MOB_HEALTHBARS);
-            mcMMO.getUpgradeManager().setUpgradeCompleted(UpgradeType.DROP_SQL_PARTY_NAMES);
-            mcMMO.getUpgradeManager().setUpgradeCompleted(UpgradeType.DROP_SPOUT);
-            mcMMO.getUpgradeManager().setUpgradeCompleted(UpgradeType.ADD_ALCHEMY);
-            return;
-        }
-
-        usersFile.getParentFile().mkdir();
-
-        try {
-            mcMMO.p.debug("Creating mcmmo.users file...");
-            new File(mcMMO.getUsersFilePath()).createNewFile();
-        }
-        catch (IOException e) {
-            e.printStackTrace();
+        for (UpgradeType upgrade : new UpgradeType[]{UpgradeType.ADD_FISHING, UpgradeType.ADD_BLAST_MINING_COOLDOWN,
+                UpgradeType.ADD_SQL_INDEXES, UpgradeType.ADD_MOB_HEALTHBARS,
+                UpgradeType.DROP_SPOUT, UpgradeType.ADD_ALCHEMY}) {
+            mcMMO.getUpgradeManager().setUpgradeCompleted(upgrade);
         }
     }
 
@@ -1114,7 +511,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     private class SkillComparator implements Comparator<PlayerStat> {
         @Override
         public int compare(PlayerStat o1, PlayerStat o2) {
-            return (o2.statVal - o1.statVal);
+            return Integer.compare(o2.statVal, o1.statVal);
         }
     }
 

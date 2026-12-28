@@ -70,7 +70,7 @@ public class UUIDUpdateAsyncTask extends BukkitRunnable {
             }
             catch (Exception e) {
                 // Handle 429
-                if (e.getMessage().contains("429")) {
+                if (String.valueOf(e.getMessage()).contains("429")) {
                     size += userNamesSection.size();
                     try {
                         Thread.sleep(LIMIT_PERIOD);
@@ -91,7 +91,7 @@ public class UUIDUpdateAsyncTask extends BukkitRunnable {
 
             Misc.printProgress(checkedUsers, DatabaseManager.progressInterval, startMillis);
             if (fetchedUUIDs.size() >= BATCH_SIZE) {
-                mcMMO.getDatabaseManager().saveUserUUIDs(fetchedUUIDs);
+                if (!mcMMO.getDatabaseManager().saveUserUUIDs(fetchedUUIDs)) return;
                 fetchedUUIDs = new HashMap<String, UUID>();
             }
         }
