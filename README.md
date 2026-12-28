@@ -1,0 +1,130 @@
+# mcMMO
+
+**1.0.0 · Minecraft 1.8.8 · Java 8**
+
+Players earn XP by mining, fishing, brewing potions and using other skills. They can form parties, share XP and compare their rankings. Server owners can offer skill purchases through GuiRedeemMCMMO or let everyone train skills from the start.
+
+[Installation](#installation) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [All 503 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
+
+## Installation
+
+1. [Build the plugin](#build-from-source) and stop the server. On an existing installation, back up the mcMMO folder and any external database.
+2. Place `mcMMO.jar` in `plugins/`. Keep only one copy of the plugin. Keep the existing `plugins/mcMMO/` folder when upgrading.
+3. Start the server to generate the configuration files. Choose how players [unlock skills](#skill-unlocks) before opening the server to players.
+4. Restart after editing the files. Test with a non-operator account so the operator defaults do not hide permission issues.
+
+**For a standalone server**, set `Skill_Unlocks.Enabled` to `false` in `plugins/mcMMO/config.yml` to use standard mcMMO progression. The default is `true`. With that default, ordinary players need a skill unlock even if they already have the standard skill permission.
+
+## Commands
+
+### Public commands
+
+Players can use these commands without a permission grant.
+
+| Command | Alias | Description |
+| --- | --- | --- |
+| `/mcmmo` | — | Show the server's mcMMO overview. |
+| `/mcstats` | `/stats` | Show your skill levels, XP and power level. |
+| `/mcnotify` | `/notify` | Toggle ability notifications. |
+| `/mcability` | — | Toggle whether right-clicking prepares your abilities. |
+
+### Shared permission
+
+Grant **`mcmmo.commands.party`** once to unlock all ten commands below. Operators have it by default. Existing ranks with this permission also gain access to the full list. The former individual command nodes alone no longer grant access.
+
+| Command | Aliases | Description |
+| --- | --- | --- |
+| `/mctop [skill] [page]` | — | Show the overall or skill leaderboard. |
+| `/mcrank` | — | Show your position in the rankings. |
+| `/inspect <player>` | — | View a nearby player's skill statistics. |
+| `/mccooldown` | `/mccooldowns` | Check how long until your abilities are ready. |
+| `/mobhealth <hearts\|bar\|disabled>` | `/mcmobhealth` | Choose how mob health appears. |
+| `/mcscoreboard` | `/mcsb` | Manage the scoreboard and its display time. |
+| `/party` | — | View, create, join or manage a party. Use `/party help` for actions. |
+| `/partychat [message]` | `/pc`, `/p` | Toggle party chat or send one message. |
+| `/ptp <player>` | — | Request a teleport to a party member. |
+| `/mcmmo help` | `/mcmmo ?`, `/mcmmo commands` | Show the command guide. |
+
+Party membership, feature levels, cooldowns and specific action denials still apply. Checking someone else's rank requires `mcmmo.commands.mcrank.others`. Inspecting distant, offline or hidden players requires the matching `mcmmo.commands.inspect` subpermission.
+
+### Staff commands
+
+Grant only the actions a staff member needs. Operators receive the standard staff commands by default. The `mcmmo.admin` group covers conversion and XP rates only. See the [permission reference](docs/permissions.md) for individual actions.
+
+| Command | Permission or group | Description |
+| --- | --- | --- |
+| `/addlevels [player] <skill> <levels>` | `mcmmo.commands.addlevels` | Add skill levels. |
+| `/addxp [player] <skill> <xp>` | `mcmmo.commands.addxp` | Award skill XP. |
+| `/mmoedit [player] <skill> <level>` | `mcmmo.commands.mmoedit` | Set a skill level. |
+| `/skillreset [player] <skill>` | `mcmmo.commands.skillreset.all` | Reset one skill or all skills. This group includes other players. |
+| `/mcability <player>` | `mcmmo.commands.mcability.others` | Toggle another player's ability preparation. |
+| `/mcrefresh [player]` | `mcmmo.commands.mcrefresh` | Refresh ability cooldowns. |
+| `/mcgod [player]` | `mcmmo.commands.mcgod` | Toggle god mode. |
+| `/adminchat [message]` | `mcmmo.chat.adminchat` | Toggle staff chat or send a message with `/ac` or `/a`. |
+| `/xprate` | `mcmmo.commands.xprate.all` | Change or reset the XP rate. Alias `/mcxprate`. |
+| `/hardcore` | `mcmmo.commands.hardcore.all` | Manage skill loss on death. Alias `/mchardcore`. |
+| `/vampirism` | `mcmmo.commands.vampirism.all` | Manage skill transfers on kills. Alias `/mcvampirism`. |
+| `/mcimport` | `mcmmo.commands.mcimport` | Import mod material definitions. |
+| `/mmoshowdb` | `mcmmo.commands.mmoshowdb` | Identify the active storage backend. |
+| `/mcconvert` | `mcmmo.commands.mcconvert.all` | Convert database storage or the experience formula. |
+| `/mcremove <player>` | `mcmmo.commands.mcremove` | Delete a player's mcMMO record. |
+| `/mcpurge` | `mcmmo.commands.mcpurge` | Purge records that meet the configured cleanup criteria. |
+
+For commands with an optional player target, grant the matching `.others` permission when staff need to act on other players. Back up player data before conversion, resets or deletion.
+
+## Skill unlocks
+
+With `Skill_Unlocks.Enabled` set to `true`, players can buy access through `/redeem` or receive individual unlocks from a rank. The purchase menu comes from **GuiRedeemMCMMO 1.0.0**, which requires Vault and an economy provider. The unlock nodes below bypass the purchase requirement. Operators bypass purchases automatically.
+
+Each skill command shows the player's progress and abilities. The standard `mcmmo.skills.<skill>` and `mcmmo.commands.<skill>` permissions still apply.
+
+| Skill command | Unlock permission |
+| --- | --- |
+| `/acrobatics` | `mineage.unlock.acrobatics` |
+| `/alchemy` | `mineage.unlock.alchemy` |
+| `/excavation` | `mineage.unlock.excavation` |
+| `/fishing` | `mineage.unlock.fishing` |
+| `/herbalism` | `mineage.unlock.herbalism` |
+| `/mining` | `mineage.unlock.mining` |
+| `/repair` | `mineage.unlock.repair` |
+| `/taming` | `mineage.unlock.taming` |
+| `/woodcutting` | `mineage.unlock.woodcutting` |
+
+By default, **`/salvage`** requires Fishing and Repair, and **`/smelting`** requires Mining and Repair. See [child.yml](src/main/resources/child.yml) for the parent skills.
+
+With the unlock system enabled, progression for `/archery`, `/axes`, `/swords` and `/unarmed` is disabled even for operators. Setting `Skill_Unlocks.Enabled` to `false` removes the purchase checks and restores those skills.
+
+## Configuration
+
+The server stores its active files under `plugins/mcMMO/`. Restart after making changes.
+
+| File | What to edit |
+| --- | --- |
+| [config.yml](src/main/resources/config.yml) | Skill caps, parties, storage, unlocks, sounds and optional head rewards. |
+| `lang.yml` | Generated on first start. Edit `mcMMO.Description` for the overview, `mcMMO.NoPermission` for denials and `Commands.Help` for help text. |
+| [advanced.yml](src/main/resources/advanced.yml) | Ability mechanics and skill-specific settings. |
+| [experience.yml](src/main/resources/experience.yml) | XP values and progression. |
+| [potions.yml](src/main/resources/potions.yml) | Alchemy recipes, potion strength and duration. |
+| [treasures.yml](src/main/resources/treasures.yml) | Treasure drops and rewards. |
+
+Messages support `&` color codes. Keep numbered values such as `{0}` in translated messages. Head rewards use `%victim%` for the defeated player and `%credits%` for the reward amount. These tokens belong to mcMMO's message templates. Head rewards are off by default and use GuiRedeemMCMMO for credit payouts.
+
+See the [configuration and compatibility guide](BACKPORT.md) for migration details, optional WorldGuard and Factions support, and potion examples.
+
+## Build from source
+
+Use JDK 8 and Maven 3.9.9 in the directory containing [pom.xml](pom.xml).
+
+```sh
+mvn clean package
+```
+
+Maven runs the tests and builds **`target/mcMMO.jar`**. Install this file. The intermediate `original-` JAR lacks the bundled database libraries.
+
+## Credits and license
+
+This Minecraft 1.8.8 build is maintained by **DebuffPvP** and based on [mcMMO](https://github.com/mcMMO-Dev/mcMMO). The [backport guide](BACKPORT.md) identifies the upstream source revisions.
+
+Original contributors include nossr50, GJ, NuclearW, bm01, Glitchfinder, TfT_02, t00thpick1, Riking, gmcferrin and shatteredbeam. Thanks to EasyMFnE for Alchemy.
+
+[GNU General Public License v3.0](LICENSE)

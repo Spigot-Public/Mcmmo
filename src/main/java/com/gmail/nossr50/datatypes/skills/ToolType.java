@@ -1,0 +1,65 @@
+package com.gmail.nossr50.datatypes.skills;
+
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+
+import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.util.ItemUtils;
+
+public enum ToolType {
+    AXE("Axes.Ability.Lower", "Axes.Ability.Ready"),
+    FISTS("Unarmed.Ability.Lower", "Unarmed.Ability.Ready"),
+    HOE("Herbalism.Ability.Lower", "Herbalism.Ability.Ready"),
+    PICKAXE("Mining.Ability.Lower", "Mining.Ability.Ready"),
+    SHOVEL("Excavation.Ability.Lower", "Excavation.Ability.Ready"),
+    SWORD("Swords.Ability.Lower", "Swords.Ability.Ready");
+
+    // Other plugins can reference SkillType before mcMMO is enabled.
+    // Resolve locale keys when sending a message, after configuration loads.
+    private final String lowerTool;
+    private final String raiseTool;
+
+    private ToolType(String lowerTool, String raiseTool) {
+        this.lowerTool = lowerTool;
+        this.raiseTool = raiseTool;
+    }
+
+    public String getLowerTool() {
+        return LocaleLoader.getString(lowerTool);
+    }
+
+    public String getRaiseTool() {
+        return LocaleLoader.getString(raiseTool);
+    }
+
+    /**
+     * Check to see if the item is of the appropriate type.
+     *
+     * @param itemStack The item to check
+     * @return true if the item is the right type, false otherwise
+     */
+    public boolean inHand(ItemStack itemStack) {
+        switch (this) {
+            case AXE:
+                return ItemUtils.isAxe(itemStack);
+
+            case FISTS:
+                return itemStack.getType() == Material.AIR;
+
+            case HOE:
+                return ItemUtils.isHoe(itemStack);
+
+            case PICKAXE:
+                return ItemUtils.isPickaxe(itemStack);
+
+            case SHOVEL:
+                return ItemUtils.isShovel(itemStack);
+
+            case SWORD:
+                return ItemUtils.isSword(itemStack);
+
+            default:
+                return false;
+        }
+    }
+}

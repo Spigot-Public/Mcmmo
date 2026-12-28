@@ -1,0 +1,1131 @@
+#
+#  Settings for Concoctions
+#  Last updated on ${project.version}
+###
+Concoctions:
+    Tier_One_Ingredients:
+        - BLAZE_POWDER
+        - FERMENTED_SPIDER_EYE
+        - GHAST_TEAR
+        - GLOWSTONE_DUST
+        - GOLDEN_CARROT
+        - MAGMA_CREAM
+        - NETHER_STALK
+        - REDSTONE
+        - SPECKLED_MELON
+        - SPIDER_EYE
+        - SUGAR
+        - SULPHUR
+        - WATER_LILY
+        - 'RAW_FISH:3'
+    Tier_Two_Ingredients:
+        - CARROT_ITEM
+        - SLIME_BALL
+    Tier_Three_Ingredients:
+        - QUARTZ
+        - RED_MUSHROOM
+    Tier_Four_Ingredients:
+        - APPLE
+        - ROTTEN_FLESH
+    Tier_Five_Ingredients:
+        - BROWN_MUSHROOM
+        - 'INK_SACK:0'
+    Tier_Six_Ingredients:
+        - 'LONG_GRASS:2'
+    Tier_Seven_Ingredients:
+        - POISONOUS_POTATO
+    Tier_Eight_Ingredients:
+        - 'GOLDEN_APPLE:0'
+
+#
+# Settings for Potions (Minecraft 1.8.8)
+#
+# Each key under Potions is an identifier. Children maps each ingredient
+# (MATERIAL or 'MATERIAL:data') to another identifier or a legacy data value.
+# Existing numeric keys still work without Material or PotionData.
+#
+# Material defaults to POTION. SPLASH_POTION sets the splash bit on a 1.8 potion.
+# PotionData.PotionType accepts WATER, AWKWARD, THICK, MUNDANE, a Bukkit 1.8
+# PotionType (e.g. SPEED or STRENGTH), or UNCRAFTABLE for custom potions.
+# Set Extended or Upgraded under PotionData for a variant. Both default to false.
+# Each potion must have a unique 1.8 data value. For UNCRAFTABLE, mcMMO uses
+# the first effect's type, the variant flags and the splash bit to identify it.
+#
+# Optional fields (on the same level as Material):
+#   Name: "&bDisplay name"
+#   Lore: ["&7First line", "&7Second line"]
+#   Effects: ["FAST_DIGGING 0 3600"]  # Bukkit effect, amplifier, duration in ticks
+# Custom effects use the exact amplifier and duration listed, even for variants.
+###
+Potions:
+
+    ### NON-EFFECT POTIONS #####################################################
+
+    POTION_OF_WATER:
+        Material: POTION
+        PotionData:
+            PotionType: WATER
+        Children:
+            BLAZE_POWDER: POTION_OF_MUNDANE
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS
+            GHAST_TEAR: POTION_OF_MUNDANE
+            GLOWSTONE_DUST: POTION_OF_THICK
+            MAGMA_CREAM: POTION_OF_MUNDANE
+            NETHER_STALK: POTION_OF_AWKWARD
+            REDSTONE: POTION_OF_MUNDANE_EXTENDED
+            SPECKLED_MELON: POTION_OF_MUNDANE
+            SPIDER_EYE: POTION_OF_MUNDANE
+            SUGAR: POTION_OF_MUNDANE
+
+    POTION_OF_AWKWARD:
+        Material: POTION
+        PotionData:
+            PotionType: AWKWARD
+        Children:
+            APPLE: POTION_OF_HEALTH_BOOST
+            BLAZE_POWDER: POTION_OF_STRENGTH
+            BROWN_MUSHROOM: POTION_OF_NAUSEA
+            CARROT_ITEM: POTION_OF_HASTE
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS
+            GHAST_TEAR: POTION_OF_REGENERATION
+            'GOLDEN_APPLE:0': POTION_OF_RESISTANCE
+            GOLDEN_CARROT: POTION_OF_NIGHT_VISION
+            'INK_SACK:0': POTION_OF_BLINDNESS
+            'LONG_GRASS:2': POTION_OF_SATURATION
+            MAGMA_CREAM: POTION_OF_FIRE_RESISTANCE
+            POISONOUS_POTATO: POTION_OF_DECAY
+            QUARTZ: POTION_OF_ABSORPTION
+            RED_MUSHROOM: POTION_OF_LEAPING
+            ROTTEN_FLESH: POTION_OF_HUNGER
+            SLIME_BALL: POTION_OF_DULLNESS
+            SPECKLED_MELON: POTION_OF_HEALING
+            SPIDER_EYE: POTION_OF_POISON
+            SUGAR: POTION_OF_SWIFTNESS
+            WATER_LILY: POTION_OF_WATER_BREATHING
+            'RAW_FISH:3': POTION_OF_WATER_BREATHING
+
+    POTION_OF_THICK:
+        Material: POTION
+        PotionData:
+            PotionType: THICK
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS
+
+    POTION_OF_MUNDANE_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: MUNDANE
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS_EXTENDED
+
+    POTION_OF_MUNDANE:
+        Material: POTION
+        PotionData:
+            PotionType: MUNDANE
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS
+            SULPHUR: SPLASH_POTION_OF_MUNDANE
+
+    ### DRINKABLE POTIONS ######################################################
+
+    POTION_OF_SWIFTNESS:
+        Material: POTION
+        PotionData:
+            PotionType: SPEED
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_SLOWNESS
+            GLOWSTONE_DUST: POTION_OF_SWIFTNESS_II
+            REDSTONE: POTION_OF_SWIFTNESS_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_SWIFTNESS
+    POTION_OF_SWIFTNESS_II:
+        Material: POTION
+        PotionData:
+            PotionType: SPEED
+            Upgraded: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_SLOWNESS_EXTENDED
+            REDSTONE: POTION_OF_SWIFTNESS_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_SWIFTNESS_II
+    POTION_OF_SWIFTNESS_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: SPEED
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_SLOWNESS
+            GLOWSTONE_DUST: POTION_OF_SWIFTNESS_II
+            SULPHUR: SPLASH_POTION_OF_SWIFTNESS_EXTENDED
+
+    POTION_OF_SLOWNESS:
+        Material: POTION
+        PotionData:
+            PotionType: SLOWNESS
+        Children:
+            REDSTONE: POTION_OF_SLOWNESS_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_SLOWNESS
+    POTION_OF_SLOWNESS_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: SLOWNESS
+            Extended: true
+        Children:
+            GLOWSTONE_DUST: POTION_OF_SLOWNESS
+            SULPHUR: SPLASH_POTION_OF_SLOWNESS_EXTENDED
+
+    POTION_OF_HASTE:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["FAST_DIGGING 0 3600"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_HASTE_II
+            REDSTONE: POTION_OF_HASTE_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_HASTE
+
+    POTION_OF_HASTE_II:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["FAST_DIGGING 1 1800"]
+        Children:
+            REDSTONE: POTION_OF_HASTE_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_HASTE_II
+
+    POTION_OF_HASTE_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["FAST_DIGGING 0 9600"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_HASTE_II
+            SULPHUR: SPLASH_POTION_OF_HASTE_EXTENDED
+
+    POTION_OF_DULLNESS:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["SLOW_DIGGING 0 3600"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_DULLNESS_II
+            REDSTONE: POTION_OF_DULLNESS_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_DULLNESS
+    POTION_OF_DULLNESS_II:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["SLOW_DIGGING 1 1800"]
+        Children:
+            REDSTONE: POTION_OF_DULLNESS_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_DULLNESS
+    POTION_OF_DULLNESS_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["SLOW_DIGGING 0 9600"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_DULLNESS_II
+            SULPHUR: SPLASH_POTION_OF_DULLNESS_EXTENDED
+
+    POTION_OF_STRENGTH:
+        Material: POTION
+        PotionData:
+            PotionType: STRENGTH
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS
+            GLOWSTONE_DUST: POTION_OF_STRENGTH_II
+            REDSTONE: POTION_OF_STRENGTH_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_STRENGTH
+    POTION_OF_STRENGTH_II:
+        Material: POTION
+        PotionData:
+            PotionType: STRENGTH
+            Upgraded: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS
+            REDSTONE: POTION_OF_STRENGTH_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_STRENGTH_II
+    POTION_OF_STRENGTH_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: STRENGTH
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS_EXTENDED
+            GLOWSTONE_DUST: POTION_OF_STRENGTH_II
+            SULPHUR: SPLASH_POTION_OF_STRENGTH_EXTENDED
+
+    POTION_OF_HEALING:
+        Material: POTION
+        PotionData:
+            PotionType: INSTANT_HEAL
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_HARMING
+            GLOWSTONE_DUST: POTION_OF_HEALING_II
+            SULPHUR: SPLASH_POTION_OF_HEALING
+    POTION_OF_HEALING_II:
+        Material: POTION
+        PotionData:
+            PotionType: INSTANT_HEAL
+            Upgraded: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_HARMING_II
+            REDSTONE: POTION_OF_HEALING
+            SULPHUR: SPLASH_POTION_OF_HEALING_II
+
+    POTION_OF_HARMING:
+        Material: POTION
+        PotionData:
+            PotionType: INSTANT_DAMAGE
+        Children:
+            GLOWSTONE_DUST: POTION_OF_HARMING_II
+            SULPHUR: SPLASH_POTION_OF_HARMING
+    POTION_OF_HARMING_II:
+        Material: POTION
+        PotionData:
+            PotionType: INSTANT_DAMAGE
+            Upgraded: true
+        Children:
+            REDSTONE: POTION_OF_HARMING
+            SULPHUR: SPLASH_POTION_OF_HARMING_II
+
+    POTION_OF_LEAPING:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["JUMP 0 3600"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_LEAPING_II
+            REDSTONE: POTION_OF_LEAPING_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_LEAPING
+    POTION_OF_LEAPING_II:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["JUMP 1 1800"]
+        Children:
+            REDSTONE: POTION_OF_LEAPING_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_LEAPING_II
+    POTION_OF_LEAPING_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["JUMP 0 9600"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_LEAPING_II
+            SULPHUR: SPLASH_POTION_OF_LEAPING_EXTENDED
+
+    POTION_OF_NAUSEA:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["CONFUSION 0 450"]
+        Children:
+            REDSTONE: POTION_OF_NAUSEA_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_NAUSEA
+    POTION_OF_NAUSEA_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["CONFUSION 0 1200"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_NAUSEA
+            SULPHUR: SPLASH_POTION_OF_NAUSEA_EXTENDED
+
+    POTION_OF_REGENERATION:
+        Material: POTION
+        PotionData:
+            PotionType: REGEN
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS
+            GLOWSTONE_DUST: POTION_OF_REGENERATION_II
+            REDSTONE: POTION_OF_REGENERATION_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_REGENERATION
+    POTION_OF_REGENERATION_II:
+        Material: POTION
+        PotionData:
+            PotionType: REGEN
+            Upgraded: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS
+            REDSTONE: POTION_OF_REGENERATION_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_REGENERATION_II
+    POTION_OF_REGENERATION_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: REGEN
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_WEAKNESS_EXTENDED
+            GLOWSTONE_DUST: POTION_OF_REGENERATION_II
+            SULPHUR: SPLASH_POTION_OF_REGENERATION_EXTENDED
+
+    POTION_OF_RESISTANCE:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["DAMAGE_RESISTANCE 0 450"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_RESISTANCE_II
+            REDSTONE: POTION_OF_RESISTANCE_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_RESISTANCE
+    POTION_OF_RESISTANCE_II:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["DAMAGE_RESISTANCE 1 225"]
+        Children:
+            REDSTONE: POTION_OF_RESISTANCE_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_RESISTANCE_II
+    POTION_OF_RESISTANCE_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["DAMAGE_RESISTANCE 0 1200"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_RESISTANCE_II
+            SULPHUR: SPLASH_POTION_OF_RESISTANCE_EXTENDED
+
+    POTION_OF_FIRE_RESISTANCE:
+        Material: POTION
+        PotionData:
+            PotionType: FIRE_RESISTANCE
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_SLOWNESS
+            REDSTONE: POTION_OF_FIRE_RESISTANCE_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_FIRE_RESISTANCE
+    POTION_OF_FIRE_RESISTANCE_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: FIRE_RESISTANCE
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_SLOWNESS_EXTENDED
+            GLOWSTONE_DUST: POTION_OF_FIRE_RESISTANCE
+            SULPHUR: SPLASH_POTION_OF_FIRE_RESISTANCE_EXTENDED
+
+    POTION_OF_WATER_BREATHING:
+        Material: POTION
+        PotionData:
+            PotionType: WATER_BREATHING
+        Children:
+            REDSTONE: POTION_OF_WATER_BREATHING_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_WATER_BREATHING
+    POTION_OF_WATER_BREATHING_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: WATER_BREATHING
+            Extended: true
+        Children:
+            GLOWSTONE_DUST: POTION_OF_WATER_BREATHING
+            SULPHUR: SPLASH_POTION_OF_WATER_BREATHING_EXTENDED
+
+    POTION_OF_INVISIBILITY:
+        Material: POTION
+        PotionData:
+            PotionType: INVISIBILITY
+        Children:
+            REDSTONE: POTION_OF_INVISIBILITY_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_INVISIBILITY
+    POTION_OF_INVISIBILITY_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: INVISIBILITY
+            Extended: true
+        Children:
+            GLOWSTONE_DUST: POTION_OF_INVISIBILITY
+            SULPHUR: SPLASH_POTION_OF_INVISIBILITY_EXTENDED
+
+    POTION_OF_BLINDNESS:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["BLINDNESS 0 225"]
+        Children:
+            REDSTONE: POTION_OF_BLINDNESS_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_BLINDNESS
+    POTION_OF_BLINDNESS_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["BLINDNESS 0 600"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_BLINDNESS
+            SULPHUR: SPLASH_POTION_OF_BLINDNESS_EXTENDED
+
+    POTION_OF_NIGHT_VISION:
+        Material: POTION
+        PotionData:
+            PotionType: NIGHT_VISION
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_INVISIBILITY
+            REDSTONE: POTION_OF_NIGHT_VISION_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_NIGHT_VISION
+    POTION_OF_NIGHT_VISION_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: NIGHT_VISION
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_INVISIBILITY_EXTENDED
+            GLOWSTONE_DUST: POTION_OF_NIGHT_VISION
+            SULPHUR: SPLASH_POTION_OF_NIGHT_VISION_EXTENDED
+
+    POTION_OF_HUNGER:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["HUNGER 0 900"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_HUNGER_II
+            REDSTONE: POTION_OF_HUNGER_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_HUNGER
+    POTION_OF_HUNGER_II:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["HUNGER 1 450"]
+        Children:
+            REDSTONE: POTION_OF_HUNGER_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_HUNGER_II
+    POTION_OF_HUNGER_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["HUNGER 0 2400"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_HUNGER_II
+            SULPHUR: SPLASH_POTION_OF_HUNGER_EXTENDED
+
+    POTION_OF_WEAKNESS:
+        Material: POTION
+        PotionData:
+            PotionType: WEAKNESS
+        Children:
+            REDSTONE: POTION_OF_WEAKNESS_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_WEAKNESS
+    POTION_OF_WEAKNESS_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: WEAKNESS
+            Extended: true
+        Children:
+            GLOWSTONE_DUST: POTION_OF_WEAKNESS
+            SULPHUR: SPLASH_POTION_OF_WEAKNESS_EXTENDED
+
+    POTION_OF_POISON:
+        Material: POTION
+        PotionData:
+            PotionType: POISON
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_HARMING
+            GLOWSTONE_DUST: POTION_OF_POISON_II
+            REDSTONE: POTION_OF_POISON_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_POISON
+    POTION_OF_POISON_II:
+        Material: POTION
+        PotionData:
+            PotionType: POISON
+            Upgraded: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_HARMING_II
+            REDSTONE: POTION_OF_POISON_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_POISON_II
+    POTION_OF_POISON_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: POISON
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: POTION_OF_HARMING
+            GLOWSTONE_DUST: POTION_OF_POISON_II
+            SULPHUR: SPLASH_POTION_OF_POISON_EXTENDED
+
+    POTION_OF_DECAY:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["WITHER 0 450"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_DECAY_II
+            REDSTONE: POTION_OF_DECAY_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_DECAY
+    POTION_OF_DECAY_II:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["WITHER 1 225"]
+        Children:
+            REDSTONE: POTION_OF_DECAY_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_DECAY_II
+    POTION_OF_DECAY_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["WITHER 0 1200"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_DECAY_II
+            SULPHUR: SPLASH_POTION_OF_DECAY_EXTENDED
+
+    POTION_OF_HEALTH_BOOST:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["HEALTH_BOOST 0 1800"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_HEALTH_BOOST_II
+            REDSTONE: POTION_OF_HEALTH_BOOST_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_HEALTH_BOOST
+    POTION_OF_HEALTH_BOOST_II:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["HEALTH_BOOST 1 900"]
+        Children:
+            REDSTONE: POTION_OF_HEALTH_BOOST_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_HEALTH_BOOST_II
+    POTION_OF_HEALTH_BOOST_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["HEALTH_BOOST 0 4800"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_HEALTH_BOOST_II
+            SULPHUR: SPLASH_POTION_OF_HEALTH_BOOST_EXTENDED
+
+    POTION_OF_ABSORPTION:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["ABSORPTION 0 1800"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_ABSORPTION_II
+            REDSTONE: POTION_OF_ABSORPTION_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_ABSORPTION
+    POTION_OF_ABSORPTION_II:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["ABSORPTION 1 900"]
+        Children:
+            REDSTONE: POTION_OF_ABSORPTION_EXTENDED
+            SULPHUR: SPLASH_POTION_OF_ABSORPTION_II
+    POTION_OF_ABSORPTION_EXTENDED:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["ABSORPTION 0 4800"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_ABSORPTION_II
+            SULPHUR: SPLASH_POTION_OF_ABSORPTION_EXTENDED
+
+    POTION_OF_SATURATION:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["SATURATION 0 8"]
+        Children:
+            GLOWSTONE_DUST: POTION_OF_SATURATION_II
+            SULPHUR: SPLASH_POTION_OF_SATURATION
+    POTION_OF_SATURATION_II:
+        Material: POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["SATURATION 1 8"]
+        Children:
+            REDSTONE: POTION_OF_SATURATION
+            SULPHUR: SPLASH_POTION_OF_SATURATION_II
+
+    ### SPLASH POTIONS #########################################################
+
+    SPLASH_POTION_OF_MUNDANE:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: MUNDANE
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_WEAKNESS
+
+    SPLASH_POTION_OF_SWIFTNESS:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: SPEED
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_SLOWNESS
+            GLOWSTONE_DUST: SPLASH_POTION_OF_SWIFTNESS_II
+            REDSTONE: SPLASH_POTION_OF_SWIFTNESS_EXTENDED
+    SPLASH_POTION_OF_SWIFTNESS_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: SPEED
+            Upgraded: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_SLOWNESS
+            REDSTONE: SPLASH_POTION_OF_SWIFTNESS_EXTENDED
+    SPLASH_POTION_OF_SWIFTNESS_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: SPEED
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_SLOWNESS
+            GLOWSTONE_DUST: SPLASH_POTION_OF_SWIFTNESS_II
+
+    SPLASH_POTION_OF_SLOWNESS:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: SLOWNESS
+        Children:
+            REDSTONE: SPLASH_POTION_OF_SLOWNESS_EXTENDED
+    SPLASH_POTION_OF_SLOWNESS_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: SLOWNESS
+            Extended: true
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_SLOWNESS
+
+    SPLASH_POTION_OF_HASTE:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["FAST_DIGGING 0 2700"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_HASTE_II
+            REDSTONE: SPLASH_POTION_OF_HASTE_EXTENDED
+    SPLASH_POTION_OF_HASTE_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["FAST_DIGGING 1 1350"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_HASTE_EXTENDED
+    SPLASH_POTION_OF_HASTE_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["FAST_DIGGING 0 7200"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_HASTE_II
+
+    SPLASH_POTION_OF_DULLNESS:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["SLOW_DIGGING 0 2700"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_DULLNESS_II
+            REDSTONE: SPLASH_POTION_OF_DULLNESS_EXTENDED
+    SPLASH_POTION_OF_DULLNESS_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["SLOW_DIGGING 1 1350"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_DULLNESS_EXTENDED
+    SPLASH_POTION_OF_DULLNESS_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["SLOW_DIGGING 0 7200"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_DULLNESS_II
+
+    SPLASH_POTION_OF_STRENGTH:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: STRENGTH
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_WEAKNESS
+            GLOWSTONE_DUST: SPLASH_POTION_OF_STRENGTH_II
+            REDSTONE: SPLASH_POTION_OF_STRENGTH_EXTENDED
+    SPLASH_POTION_OF_STRENGTH_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: STRENGTH
+            Upgraded: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_WEAKNESS
+            REDSTONE: SPLASH_POTION_OF_STRENGTH_EXTENDED
+    SPLASH_POTION_OF_STRENGTH_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: STRENGTH
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_WEAKNESS_EXTENDED
+            GLOWSTONE_DUST: SPLASH_POTION_OF_STRENGTH_II
+
+    SPLASH_POTION_OF_HEALING:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: INSTANT_HEAL
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_HARMING
+            GLOWSTONE_DUST: SPLASH_POTION_OF_HEALING_II
+    SPLASH_POTION_OF_HEALING_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: INSTANT_HEAL
+            Upgraded: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_HARMING_II
+            REDSTONE: SPLASH_POTION_OF_HEALING
+
+    SPLASH_POTION_OF_HARMING:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: INSTANT_DAMAGE
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_HARMING_II
+    SPLASH_POTION_OF_HARMING_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: INSTANT_DAMAGE
+            Upgraded: true
+        Children:
+            REDSTONE: SPLASH_POTION_OF_HARMING
+
+    SPLASH_POTION_OF_LEAPING:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["JUMP 0 2700"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_LEAPING_II
+            REDSTONE: SPLASH_POTION_OF_LEAPING_EXTENDED
+    SPLASH_POTION_OF_LEAPING_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["JUMP 1 1350"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_LEAPING_EXTENDED
+    SPLASH_POTION_OF_LEAPING_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["JUMP 0 7200"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_LEAPING_II
+
+    SPLASH_POTION_OF_NAUSEA:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["CONFUSION 0 338"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_NAUSEA_EXTENDED
+    SPLASH_POTION_OF_NAUSEA_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["CONFUSION 0 900"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_NAUSEA
+
+    SPLASH_POTION_OF_REGENERATION:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: REGEN
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_WEAKNESS
+            GLOWSTONE_DUST: SPLASH_POTION_OF_REGENERATION_II
+            REDSTONE: SPLASH_POTION_OF_REGENERATION_EXTENDED
+    SPLASH_POTION_OF_REGENERATION_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: REGEN
+            Upgraded: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_WEAKNESS
+            REDSTONE: SPLASH_POTION_OF_REGENERATION_EXTENDED
+    SPLASH_POTION_OF_REGENERATION_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: REGEN
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_WEAKNESS_EXTENDED
+            GLOWSTONE_DUST: SPLASH_POTION_OF_REGENERATION_II
+
+    SPLASH_POTION_OF_RESISTANCE:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["DAMAGE_RESISTANCE 0 338"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_RESISTANCE_II
+            REDSTONE: SPLASH_POTION_OF_RESISTANCE_EXTENDED
+    SPLASH_POTION_OF_RESISTANCE_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["DAMAGE_RESISTANCE 1 169"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_RESISTANCE_EXTENDED
+    SPLASH_POTION_OF_RESISTANCE_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["DAMAGE_RESISTANCE 0 900"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_RESISTANCE_II
+
+    SPLASH_POTION_OF_FIRE_RESISTANCE:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: FIRE_RESISTANCE
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_SLOWNESS
+            REDSTONE: SPLASH_POTION_OF_FIRE_RESISTANCE_EXTENDED
+    SPLASH_POTION_OF_FIRE_RESISTANCE_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: FIRE_RESISTANCE
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_SLOWNESS_EXTENDED
+            GLOWSTONE_DUST: SPLASH_POTION_OF_FIRE_RESISTANCE
+
+    SPLASH_POTION_OF_WATER_BREATHING:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: WATER_BREATHING
+        Children:
+            REDSTONE: SPLASH_POTION_OF_WATER_BREATHING_EXTENDED
+    SPLASH_POTION_OF_WATER_BREATHING_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: WATER_BREATHING
+            Extended: true
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_WATER_BREATHING
+
+    SPLASH_POTION_OF_INVISIBILITY:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: INVISIBILITY
+        Children:
+            REDSTONE: SPLASH_POTION_OF_INVISIBILITY_EXTENDED
+    SPLASH_POTION_OF_INVISIBILITY_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: INVISIBILITY
+            Extended: true
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_INVISIBILITY
+
+    SPLASH_POTION_OF_BLINDNESS:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["BLINDNESS 0 169"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_BLINDNESS_EXTENDED
+    SPLASH_POTION_OF_BLINDNESS_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["BLINDNESS 0 450"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_BLINDNESS
+
+    SPLASH_POTION_OF_NIGHT_VISION:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: NIGHT_VISION
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_INVISIBILITY
+            REDSTONE: SPLASH_POTION_OF_NIGHT_VISION_EXTENDED
+    SPLASH_POTION_OF_NIGHT_VISION_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: NIGHT_VISION
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_INVISIBILITY_EXTENDED
+            GLOWSTONE_DUST: SPLASH_POTION_OF_NIGHT_VISION
+
+    SPLASH_POTION_OF_HUNGER:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["HUNGER 0 675"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_HUNGER_II
+            REDSTONE: SPLASH_POTION_OF_HUNGER_EXTENDED
+    SPLASH_POTION_OF_HUNGER_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["HUNGER 1 338"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_HUNGER_EXTENDED
+    SPLASH_POTION_OF_HUNGER_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["HUNGER 0 1800"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_HUNGER_II
+
+    SPLASH_POTION_OF_WEAKNESS:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: WEAKNESS
+        Children:
+            REDSTONE: SPLASH_POTION_OF_WEAKNESS_EXTENDED
+    SPLASH_POTION_OF_WEAKNESS_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: WEAKNESS
+            Extended: true
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_WEAKNESS
+
+    SPLASH_POTION_OF_POISON:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: POISON
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_HARMING
+            GLOWSTONE_DUST: SPLASH_POTION_OF_POISON_II
+            REDSTONE: SPLASH_POTION_OF_POISON_EXTENDED
+    SPLASH_POTION_OF_POISON_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: POISON
+            Upgraded: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_HARMING_II
+            REDSTONE: SPLASH_POTION_OF_POISON_EXTENDED
+    SPLASH_POTION_OF_POISON_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: POISON
+            Extended: true
+        Children:
+            FERMENTED_SPIDER_EYE: SPLASH_POTION_OF_HARMING
+            GLOWSTONE_DUST: SPLASH_POTION_OF_POISON_II
+
+    SPLASH_POTION_OF_DECAY:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["WITHER 0 338"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_DECAY_II
+            REDSTONE: SPLASH_POTION_OF_DECAY_EXTENDED
+    SPLASH_POTION_OF_DECAY_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["WITHER 1 169"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_DECAY_EXTENDED
+    SPLASH_POTION_OF_DECAY_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["WITHER 0 900"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_DECAY_II
+
+    SPLASH_POTION_OF_HEALTH_BOOST:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["HEALTH_BOOST 0 1350"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_HEALTH_BOOST_II
+            REDSTONE: POTION_OF_HEALTH_BOOST_EXTENDED
+    SPLASH_POTION_OF_HEALTH_BOOST_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["HEALTH_BOOST 1 675"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_HEALTH_BOOST_EXTENDED
+    SPLASH_POTION_OF_HEALTH_BOOST_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["HEALTH_BOOST 0 3600"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_HEALTH_BOOST_II
+
+    SPLASH_POTION_OF_ABSORPTION:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["ABSORPTION 0 1350"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_ABSORPTION_II
+            REDSTONE: SPLASH_POTION_OF_ABSORPTION_EXTENDED
+    SPLASH_POTION_OF_ABSORPTION_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["ABSORPTION 1 675"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_ABSORPTION_EXTENDED
+    SPLASH_POTION_OF_ABSORPTION_EXTENDED:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Extended: true
+        Effects: ["ABSORPTION 0 3600"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_ABSORPTION_II
+
+    SPLASH_POTION_OF_SATURATION:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+        Effects: ["SATURATION 0 6"]
+        Children:
+            GLOWSTONE_DUST: SPLASH_POTION_OF_SATURATION_II
+    SPLASH_POTION_OF_SATURATION_II:
+        Material: SPLASH_POTION
+        PotionData:
+            PotionType: UNCRAFTABLE
+            Upgraded: true
+        Effects: ["SATURATION 1 6"]
+        Children:
+            REDSTONE: SPLASH_POTION_OF_SATURATION

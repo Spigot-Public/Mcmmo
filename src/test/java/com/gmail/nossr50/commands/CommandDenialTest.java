@@ -1,0 +1,107 @@
+package com.gmail.nossr50.commands;
+
+import com.gmail.nossr50.commands.hardcore.HardcoreCommand;
+import com.gmail.nossr50.commands.hardcore.VampirismCommand;
+import com.gmail.nossr50.commands.player.McrankCommand;
+import com.gmail.nossr50.commands.party.PartySubcommandType;
+import com.gmail.nossr50.util.Permissions;
+import com.gmail.nossr50.util.commands.CommandUtils;
+import java.io.InputStream;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.plugin.PluginDescriptionFile;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+public class CommandDenialTest {
+    private final List<String> messages = new ArrayList<>();
+    private final Set<String> permissions = new HashSet<>();
+    private final Set<String> deniedNodes = new HashSet<>();
+    private final CommandSender sender = (CommandSender) Proxy.newProxyInstance(
+            CommandSender.class.getClassLoader(), new Class<?>[] {CommandSender.class},
+            (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "hasPermission": return permissions.contains(args[0]);
+                    case "isPermissionSet": return permissions.contains(args[0]) || deniedNodes.contains(args[0]);
+                    case "sendMessage": messages.add((String) args[0]); return null;
+                    default: throw new AssertionError("Unexpected call before denial: " + method.getName());
+                }
+            });
+
+    private void denied(CommandExecutor executor, String... args) {
+        messages.clear();
+        assertTrue("A denial must suppress usage output", executor.onCommand(sender, null, "", args));
+        assertEquals(Collections.singletonList("§4Insufficient permissions."), messages);
+    }
+
+    @Test public void partialGrantsUseOneDenialWithoutShowingHelpOrLoadingTargets() {
+        permissions.add("mcmmo.commands.mcmmo.description");
+        permissions.add("mcmmo.commands.mcmmo.help");
+        for (String alias : new String[] {"help", "?", "commands"}) {
+            denied(new McmmoCommand(), alias);
+            denied(new McmmoCommand(), alias, "2");
+        }
+        permissions.add("mcmmo.commands.mcrank");
+        denied(new McrankCommand(), "AnotherPlayer");
+        permissions.add("mcmmo.commands.mcability");
+        denied(new McabilityCommand(), "AnotherPlayer");
+    }
+
+    @Test public void bukkitUsesTheSamePermissionForEveryRestrictedRoot() throws Exception {
+        try (InputStream input = getClass().getResourceAsStream("/plugin.yml")) {
+            PluginDescriptionFile description = new PluginDescriptionFile(input);
+            for (String name : new String[] {"mctop", "mcrank", "inspect", "mccooldown", "mobhealth",
+                    "mcscoreboard", "party", "partychat", "ptp"}) {
+                assertEquals(name, Permissions.PARTY_COMMANDS, description.getCommands().get(name).get("permission"));
+            }
+            for (String name : new String[] {"mcmmo", "mcstats", "mcnotify", "mcability"}) {
+                assertNull(name, description.getCommands().get(name).get("permission"));
+            }
+        }
+    }
+
+    @Test public void oneGrantWorksWithoutExpandingChildrenAndKeepsStaffChecks() {
+        assertTrue(Permissions.mcmmoDescription(sender));
+        assertTrue(Permissions.mcability(sender));
+        permissions.add("mcmmo.chat.partychat");
+        permissions.add("mcmmo.commands.ptp.send");
+        assertFalse(Permissions.partyChat(sender));
+        assertFalse(Permissions.partyTeleportSend(sender));
+        permissions.clear();
+        permissions.add("mcmmo.commands.party");
+        assertTrue(Permissions.mcmmoHelp(sender));
+        assertTrue(Permissions.mcrank(sender));
+        assertTrue(Permissions.inspect(sender));
+        assertTrue(Permissions.partyChat(sender));
+        assertTrue(Permissions.partyTeleportSend(sender));
+        assertTrue(Permissions.partySubcommand(sender, PartySubcommandType.CREATE));
+        assertFalse(Permissions.mcrankOthers(sender));
+        assertFalse(Permissions.inspectHidden(sender));
+        assertFalse(Permissions.partyTeleportAllWorlds(sender));
+        denied(new McabilityCommand(), "AnotherPlayer");
+        deniedNodes.add("mcmmo.commands.party.create");
+        deniedNodes.add("mcmmo.commands.ptp.send");
+        assertFalse(Permissions.partySubcommand(sender, PartySubcommandType.CREATE));
+        assertFalse(Permissions.partyTeleportSend(sender));
+    }
+
+    @Test public void toggleAndModifyGrantsAreIndependent() {
+        permissions.add("mcmmo.commands.hardcore.toggle");
+        permissions.add("mcmmo.commands.vampirism.modify");
+        denied(new HardcoreCommand(), "5");
+        denied(new VampirismCommand(), "off");
+        denied(new VampirismCommand(), "mining", "on");
+    }
+
+    @Test public void offlineDenialDoesNotReadTheProfile() {
+        assertTrue(CommandUtils.inspectOffline(sender, null, false));
+        assertEquals(Collections.singletonList("§4Insufficient permissions."), messages);
+    }
+}
