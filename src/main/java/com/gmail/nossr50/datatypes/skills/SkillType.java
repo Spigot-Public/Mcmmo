@@ -237,21 +237,30 @@ public enum SkillType {
 
     /** Whether this skill participates in progression, including offline rankings. */
     public boolean isAvailable() {
-        if (!Config.getInstance().getSkillUnlocksEnabled()) {
-            return true;
-        }
-        return this != ARCHERY && this != AXES && this != SWORDS && this != UNARMED;
+        return Config.getInstance().allowsProgression(this, XPGainReason.UNKNOWN);
     }
 
-    /** Unlocks are separate from Bukkit's default mcMMO skill and ability grants. */
-    public boolean isUnlocked(Permissible player) {
-        if (!Config.getInstance().getSkillUnlocksEnabled()) {
-            return true;
+    public static List<String> availablePrimaryNames() {
+        List<String> names = new ArrayList<>(NON_CHILD_SKILLS.size());
+        for (SkillType skill : NON_CHILD_SKILLS) {
+            if (skill.isAvailable()) {
+                names.add(skill.getName());
+            }
         }
-        if (!isAvailable() || player == null) {
+        return names;
+    }
+
+    /** Server availability applies before purchases, operator bypass and standard skill grants. */
+    public boolean isUnlocked(Permissible player) {
+        return isUnlocked(player, XPGainReason.UNKNOWN);
+    }
+
+    public boolean isUnlocked(Permissible player, XPGainReason reason) {
+        Config config = Config.getInstance();
+        if (!config.allowsProgression(this, reason) || player == null) {
             return false;
         }
-        if (player.isOp()) {
+        if (!config.getSkillUnlocksEnabled() || player.isOp()) {
             return true;
         }
         if (!isChildSkill()) {
@@ -279,7 +288,11 @@ public enum SkillType {
         ParticleEffectUtils.fireworkParticleShower(player, runescapeColor);
     }
 
+    public static boolean isPvpTarget(Entity target) {
+        return target instanceof Player || (target instanceof Tameable && ((Tameable) target).isTamed());
+    }
+
     public boolean shouldProcess(Entity target) {
-        return (target instanceof Player || (target instanceof Tameable && ((Tameable) target).isTamed())) ? getPVPEnabled() : getPVEEnabled();
+        return isPvpTarget(target) ? getPVPEnabled() : getPVEEnabled();
     }
 }

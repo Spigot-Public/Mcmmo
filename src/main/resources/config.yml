@@ -312,13 +312,15 @@ Skills:
         # Prevent Hoppers from transferring bottles into Brewing Stands
         Prevent_Hopper_Transfer_Bottles: false
         Level_Cap: 2000
+    # For Archery, Axes, Swords and Unarmed, set both modes to false to disable the skill.
+    # These settings apply even when Skill_Unlocks.Enabled is false.
     Archery:
         Enabled_For_PVP: false
-        Enabled_For_PVE: true
+        Enabled_For_PVE: false
         Level_Cap: 1000
     Axes:
         Enabled_For_PVP: false
-        Enabled_For_PVE: true
+        Enabled_For_PVE: false
         Level_Cap: 30
     Excavation:
         Level_Cap: 2000
@@ -354,7 +356,7 @@ Skills:
         Level_Cap: 1000
     Swords:
         Enabled_For_PVP: false
-        Enabled_For_PVE: true
+        Enabled_For_PVE: false
         Level_Cap: 30
     Taming:
         Enabled_For_PVP: true
@@ -390,7 +392,7 @@ Skills:
 
     Unarmed:
         Enabled_For_PVP: false
-        Enabled_For_PVE: true
+        Enabled_For_PVE: false
         Level_Cap: 1
         Block_Cracker:
             SmoothBrick_To_CrackedBrick: false
@@ -506,7 +508,7 @@ Particles:
 Sounds:
     MasterVolume: 0.5
 
-# Players purchase their nine primary skills in /redeem. OPs bypass the price.
+# Require a purchase or unlock permission for each available skill. OPs bypass the price.
 # Keep the GuiRedeemMCMMO data folder when resetting a map.
 Skill_Unlocks:
     Enabled: true

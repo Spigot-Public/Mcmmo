@@ -42,10 +42,6 @@ public abstract class ExperienceCommand implements TabExecutor {
 
                 skill = SkillType.getSkill(args[0]);
 
-                if (args[1].equalsIgnoreCase("all")) {
-                    skill = null;
-                }
-
                 editValues((Player) sender, UserManager.getPlayer(sender.getName()).getProfile(), skill, Integer.parseInt(args[1]));
                 return true;
 
@@ -60,10 +56,6 @@ public abstract class ExperienceCommand implements TabExecutor {
                 }
 
                 skill = SkillType.getSkill(args[1]);
-
-                if (args[1].equalsIgnoreCase("all")) {
-                    skill = null;
-                }
 
                 int value = Integer.parseInt(args[2]);
 
@@ -104,7 +96,7 @@ public abstract class ExperienceCommand implements TabExecutor {
                 List<String> playerNames = CommandUtils.getOnlinePlayerNames(sender);
                 return StringUtil.copyPartialMatches(args[0], playerNames, new ArrayList<String>(playerNames.size()));
             case 2:
-                return StringUtil.copyPartialMatches(args[1], SkillType.SKILL_NAMES, new ArrayList<String>(SkillType.SKILL_NAMES.size()));
+                return StringUtil.copyPartialMatches(args[1], SkillType.availablePrimaryNames(), new ArrayList<String>());
             default:
                 return ImmutableList.of();
         }
@@ -117,7 +109,21 @@ public abstract class ExperienceCommand implements TabExecutor {
     protected abstract void handlePlayerMessageSkill(Player player, int value, SkillType skill);
 
     private boolean validateArguments(CommandSender sender, String skillName, String value) {
-        return !(CommandUtils.isInvalidInteger(sender, value) || (!skillName.equalsIgnoreCase("all") && CommandUtils.isInvalidSkill(sender, skillName)));
+        if (CommandUtils.isInvalidInteger(sender, value)) {
+            return false;
+        }
+        if (skillName.equalsIgnoreCase("all")) {
+            return true;
+        }
+        if (CommandUtils.isInvalidSkill(sender, skillName)) {
+            return false;
+        }
+        SkillType skill = SkillType.getSkill(skillName);
+        if (skill == null || !skill.isAvailable()) {
+            CommandUtils.noPermission(sender);
+            return false;
+        }
+        return !CommandUtils.isChildSkill(sender, skill);
     }
 
     protected static void handleSenderMessage(CommandSender sender, String playerName, SkillType skill) {
@@ -132,7 +138,9 @@ public abstract class ExperienceCommand implements TabExecutor {
     protected void editValues(Player player, PlayerProfile profile, SkillType skill, int value) {
         if (skill == null) {
             for (SkillType skillType : SkillType.NON_CHILD_SKILLS) {
-                handleCommand(player, profile, skillType, value);
+                if (skillType.isAvailable()) {
+                    handleCommand(player, profile, skillType, value);
+                }
             }
 
             if (player != null) {

@@ -66,16 +66,7 @@ public class MctopCommand implements TabExecutor {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         switch (args.length) {
             case 1:
-                if (Config.getInstance().getSkillUnlocksEnabled()) {
-                    List<String> names = new ArrayList<String>();
-                    for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
-                        if (skill.isAvailable()) {
-                            names.add(skill.getName());
-                        }
-                    }
-                    return StringUtil.copyPartialMatches(args[0], names, new ArrayList<String>(names.size()));
-                }
-                return StringUtil.copyPartialMatches(args[0], SkillType.SKILL_NAMES, new ArrayList<String>(SkillType.SKILL_NAMES.size()));
+                return StringUtil.copyPartialMatches(args[0], SkillType.availablePrimaryNames(), new ArrayList<String>());
             default:
                 return ImmutableList.of();
         }

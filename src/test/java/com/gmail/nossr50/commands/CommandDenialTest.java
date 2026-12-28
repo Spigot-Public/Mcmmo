@@ -85,8 +85,8 @@ public class CommandDenialTest {
 
     @Test public void onlyPurchasableSkillsHaveUnlockNodesAndNoneAreGrantedByDefault() throws Exception {
         Set<String> expected = new HashSet<>();
-        for (String skill : new String[] {"acrobatics", "alchemy", "excavation", "fishing",
-                "herbalism", "mining", "repair", "taming", "woodcutting"}) {
+        for (String skill : new String[] {"acrobatics", "alchemy", "archery", "axes", "excavation",
+                "fishing", "herbalism", "mining", "repair", "swords", "taming", "unarmed", "woodcutting"}) {
             expected.add("mcmmo.unlock." + skill);
         }
         Set<String> declared = new HashSet<>();

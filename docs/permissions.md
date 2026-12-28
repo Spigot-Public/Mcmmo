@@ -2,7 +2,7 @@
 
 [Command guide](../README.md#commands) · [Skill unlocks](../README.md#skill-unlocks) · [Permission definitions](../src/main/resources/plugin.yml)
 
-This reference lists all 503 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides, skill unlocks and party requirements still apply.
+This reference lists all 507 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides, skill unlocks and party requirements still apply.
 
 Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#shared-permission). Legacy command nodes remain listed for compatibility. Individual action nodes can restrict specific subcommands.
 
@@ -14,12 +14,16 @@ Grant **`mcmmo.commands.player`** for the ten [shared commands](../README.md#sha
 | --- | --- | --- |
 | `mcmmo.unlock.acrobatics` | Off | Bypass the purchase requirement for Acrobatics. |
 | `mcmmo.unlock.alchemy` | Off | Bypass the purchase requirement for Alchemy. |
+| `mcmmo.unlock.archery` | Off | Bypass the purchase requirement for Archery when enabled. |
+| `mcmmo.unlock.axes` | Off | Bypass the purchase requirement for Axes when enabled. |
 | `mcmmo.unlock.excavation` | Off | Bypass the purchase requirement for Excavation. |
 | `mcmmo.unlock.fishing` | Off | Bypass the purchase requirement for Fishing. |
 | `mcmmo.unlock.herbalism` | Off | Bypass the purchase requirement for Herbalism. |
 | `mcmmo.unlock.mining` | Off | Bypass the purchase requirement for Mining. |
 | `mcmmo.unlock.repair` | Off | Bypass the purchase requirement for Repair. |
+| `mcmmo.unlock.swords` | Off | Bypass the purchase requirement for Swords when enabled. |
 | `mcmmo.unlock.taming` | Off | Bypass the purchase requirement for Taming. |
+| `mcmmo.unlock.unarmed` | Off | Bypass the purchase requirement for Unarmed when enabled. |
 | `mcmmo.unlock.woodcutting` | Off | Bypass the purchase requirement for Woodcutting. |
 
 ## Commands

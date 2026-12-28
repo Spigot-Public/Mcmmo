@@ -15,11 +15,14 @@ import com.gmail.nossr50.datatypes.MobHealthbarType;
 import com.gmail.nossr50.datatypes.party.PartyFeature;
 import com.gmail.nossr50.datatypes.skills.AbilityType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
+import com.gmail.nossr50.datatypes.skills.XPGainReason;
 import com.gmail.nossr50.util.StringUtils;
 
 public class Config extends AutoUpdateConfigLoader {
     private static Config instance;
     private final boolean skillUnlocksEnabled;
+    private final List<String> invalidCombatFlags = new ArrayList<>();
+    private final CombatSkillModes combatSkillModes;
 
     public boolean getSkillUnlocksEnabled() {
         return skillUnlocksEnabled;
@@ -28,6 +31,7 @@ public class Config extends AutoUpdateConfigLoader {
     private Config() {
         super("config.yml");
         skillUnlocksEnabled = config.getBoolean("Skill_Unlocks.Enabled", false);
+        combatSkillModes = new CombatSkillModes(config, invalidCombatFlags);
         validate();
     }
 
@@ -46,6 +50,9 @@ public class Config extends AutoUpdateConfigLoader {
 
         if (config.contains("Skill_Unlocks.Enabled") && !config.isBoolean("Skill_Unlocks.Enabled")) {
             reason.add(LocaleLoader.getString("Validation.Boolean", "Skill_Unlocks.Enabled"));
+        }
+        for (String key : invalidCombatFlags) {
+            reason.add(LocaleLoader.getString("Validation.Boolean", key));
         }
 
         /* General Settings */
@@ -556,6 +563,18 @@ public class Config extends AutoUpdateConfigLoader {
     public boolean getTruncateSkills() { return config.getBoolean("General.TruncateSkills", false); }
 
     /* PVP & PVE Settings */
-    public boolean getPVPEnabled(SkillType skill) { return config.getBoolean("Skills." + StringUtils.getCapitalized(skill.toString()) + ".Enabled_For_PVP", true); }
-    public boolean getPVEEnabled(SkillType skill) { return config.getBoolean("Skills." + StringUtils.getCapitalized(skill.toString()) + ".Enabled_For_PVE", true); }
+    public boolean getPVPEnabled(SkillType skill) {
+        CombatSkillModes.Mode mode = combatSkillModes.get(skill.name());
+        return mode == null ? config.getBoolean("Skills." + StringUtils.getCapitalized(skill.name()) + ".Enabled_For_PVP", true) : mode.pvp;
+    }
+
+    public boolean getPVEEnabled(SkillType skill) {
+        CombatSkillModes.Mode mode = combatSkillModes.get(skill.name());
+        return mode == null ? config.getBoolean("Skills." + StringUtils.getCapitalized(skill.name()) + ".Enabled_For_PVE", true) : mode.pve;
+    }
+
+    public boolean allowsProgression(SkillType skill, XPGainReason reason) {
+        CombatSkillModes.Mode mode = combatSkillModes.get(skill.name());
+        return mode == null || mode.allows(reason);
+    }
 }

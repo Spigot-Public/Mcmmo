@@ -130,6 +130,12 @@ permissions:
     mcmmo.unlock.alchemy:
         description: Allow Alchemy without purchasing it in /redeem.
         default: false
+    mcmmo.unlock.archery:
+        description: Allow Archery without purchasing it in /redeem when enabled.
+        default: false
+    mcmmo.unlock.axes:
+        description: Allow Axes without purchasing it in /redeem when enabled.
+        default: false
     mcmmo.unlock.excavation:
         description: Allow Excavation without purchasing it in /redeem.
         default: false
@@ -145,8 +151,14 @@ permissions:
     mcmmo.unlock.repair:
         description: Allow Repair without purchasing it in /redeem.
         default: false
+    mcmmo.unlock.swords:
+        description: Allow Swords without purchasing it in /redeem when enabled.
+        default: false
     mcmmo.unlock.taming:
         description: Allow Taming without purchasing it in /redeem.
+        default: false
+    mcmmo.unlock.unarmed:
+        description: Allow Unarmed without purchasing it in /redeem when enabled.
         default: false
     mcmmo.unlock.woodcutting:
         description: Allow Woodcutting without purchasing it in /redeem.

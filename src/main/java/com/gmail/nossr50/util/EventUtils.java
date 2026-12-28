@@ -14,6 +14,7 @@ import org.bukkit.plugin.PluginManager;
 
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.datatypes.party.Party;
+import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
 import com.gmail.nossr50.datatypes.skills.AbilityType;
@@ -184,6 +185,9 @@ public class EventUtils {
             PlayerProfile playerProfile = UserManager.getPlayer(player).getProfile();
 
             for (SkillType skillType : SkillType.NON_CHILD_SKILLS) {
+                if (!skillType.isAvailable()) {
+                    continue;
+                }
                 String skillName = skillType.toString();
                 int playerSkillLevel = playerProfile.getSkillLevel(skillType);
 
@@ -222,6 +226,9 @@ public class EventUtils {
             PlayerProfile victimProfile = UserManager.getPlayer(victim).getProfile();
 
             for (SkillType skillType : SkillType.NON_CHILD_SKILLS) {
+                if (!Config.getInstance().allowsProgression(skillType, XPGainReason.VAMPIRISM)) {
+                    continue;
+                }
                 String skillName = skillType.toString();
                 int victimSkillLevel = victimProfile.getSkillLevel(skillType);
 

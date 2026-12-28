@@ -31,7 +31,7 @@ public final class ShareHandler {
     public static boolean handleXpShare(float xp, McMMOPlayer mcMMOPlayer, SkillType skillType, XPGainReason xpGainReason) {
         Party party = mcMMOPlayer.getParty();
 
-        if (party.getXpShareMode() != ShareMode.EQUAL || !skillType.isUnlocked(mcMMOPlayer.getPlayer())) {
+        if (party.getXpShareMode() != ShareMode.EQUAL || !skillType.isUnlocked(mcMMOPlayer.getPlayer(), xpGainReason)) {
             return false;
         }
 

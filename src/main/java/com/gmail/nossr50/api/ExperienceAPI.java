@@ -25,7 +25,15 @@ public final class ExperienceAPI {
     private ExperienceAPI() {}
 
     /**
-     * Checks the unlock requirement only. Normal skill permissions and level
+     * Checks server availability without checking a player's purchases or permissions.
+     */
+    public static boolean isSkillAvailable(String skillType) {
+        SkillType skill = skillType == null ? null : SkillType.getSkill(skillType);
+        return skill != null && skill.isAvailable();
+    }
+
+    /**
+     * Checks availability and the unlock requirement. Normal skill permissions and level
      * caps still apply independently. Unknown skill names return false.
      */
     public static boolean isSkillUnlocked(Player player, String skillType) {
@@ -801,7 +809,7 @@ public final class ExperienceAPI {
      */
     @Deprecated
     public static int getPlayerRankSkill(String playerName, String skillType) {
-        return mcMMO.getDatabaseManager().readRank(getOfflineProfile(playerName).getPlayerName()).get(getNonChildSkillType(skillType));
+        return getSkillRank(getOfflineProfile(playerName), getNonChildSkillType(skillType));
     }
 
     /**
@@ -819,7 +827,7 @@ public final class ExperienceAPI {
      * @return the position on the leaderboard
      */
     public static int getPlayerRankSkill(UUID uuid, String skillType) {
-        return mcMMO.getDatabaseManager().readRank(getOfflineProfile(uuid).getPlayerName()).get(getNonChildSkillType(skillType));
+        return getSkillRank(getOfflineProfile(uuid), getNonChildSkillType(skillType));
     }
 
     /**
@@ -865,7 +873,10 @@ public final class ExperienceAPI {
      * @throws InvalidSkillException if the given skill is not valid
      */
     public static void setLevel(Player player, String skillType, int skillLevel) {
-        getPlayer(player).modifySkill(getSkillType(skillType), skillLevel);
+        SkillType skill = getSkillType(skillType);
+        if (skill.isAvailable()) {
+            getPlayer(player).modifySkill(skill, skillLevel);
+        }
     }
 
     /**
@@ -882,7 +893,10 @@ public final class ExperienceAPI {
      */
     @Deprecated
     public static void setLevelOffline(String playerName, String skillType, int skillLevel) {
-        getOfflineProfile(playerName).modifySkill(getSkillType(skillType), skillLevel);
+        SkillType skill = getSkillType(skillType);
+        if (skill.isAvailable()) {
+            getOfflineProfile(playerName).modifySkill(skill, skillLevel);
+        }
     }
 
     /**
@@ -898,7 +912,10 @@ public final class ExperienceAPI {
      * @throws InvalidPlayerException if the given player does not exist in the database
      */
     public static void setLevelOffline(UUID uuid, String skillType, int skillLevel) {
-        getOfflineProfile(uuid).modifySkill(getSkillType(skillType), skillLevel);
+        SkillType skill = getSkillType(skillType);
+        if (skill.isAvailable()) {
+            getOfflineProfile(uuid).modifySkill(skill, skillLevel);
+        }
     }
 
     /**
@@ -914,7 +931,10 @@ public final class ExperienceAPI {
      * @throws UnsupportedOperationException if the given skill is a child skill
      */
     public static void setXP(Player player, String skillType, int newValue) {
-        getPlayer(player).setSkillXpLevel(getNonChildSkillType(skillType), newValue);
+        SkillType skill = getNonChildSkillType(skillType);
+        if (skill.isAvailable()) {
+            getPlayer(player).setSkillXpLevel(skill, newValue);
+        }
     }
 
     /**
@@ -932,7 +952,10 @@ public final class ExperienceAPI {
      */
     @Deprecated
     public static void setXPOffline(String playerName, String skillType, int newValue) {
-        getOfflineProfile(playerName).setSkillXpLevel(getNonChildSkillType(skillType), newValue);
+        SkillType skill = getNonChildSkillType(skillType);
+        if (skill.isAvailable()) {
+            getOfflineProfile(playerName).setSkillXpLevel(skill, newValue);
+        }
     }
 
     /**
@@ -949,7 +972,10 @@ public final class ExperienceAPI {
      * @throws UnsupportedOperationException if the given skill is a child skill
      */
     public static void setXPOffline(UUID uuid, String skillType, int newValue) {
-        getOfflineProfile(uuid).setSkillXpLevel(getNonChildSkillType(skillType), newValue);
+        SkillType skill = getNonChildSkillType(skillType);
+        if (skill.isAvailable()) {
+            getOfflineProfile(uuid).setSkillXpLevel(skill, newValue);
+        }
     }
 
     /**
@@ -1028,6 +1054,15 @@ public final class ExperienceAPI {
      */
     public static int getXpNeededToLevel(int level, String formulaType) {
         return mcMMO.getFormulaManager().getCachedXpToLevel(level, getFormulaType(formulaType));
+    }
+
+    // A disabled skill has no entry in the rank map. Real ranks start at one.
+    private static int getSkillRank(PlayerProfile profile, SkillType skill) {
+        if (!skill.isAvailable()) {
+            return 0;
+        }
+        Integer rank = mcMMO.getDatabaseManager().readRank(profile.getPlayerName()).get(skill);
+        return rank == null ? 0 : rank;
     }
 
     // Utility methods follow.

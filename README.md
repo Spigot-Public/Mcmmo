@@ -4,7 +4,7 @@
 
 Players earn XP by mining, fishing, brewing potions and using other skills. They can form parties, share XP and compare their rankings. Server owners can offer skill purchases through GuiRedeemMCMMO or let everyone train skills from the start.
 
-[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [All 503 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
+[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [Combat skills](#combat-skills) · [All 507 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
 
 ## Installation
 
@@ -13,7 +13,7 @@ Players earn XP by mining, fishing, brewing potions and using other skills. They
 3. Start the server to generate the configuration files. Choose how players [unlock skills](#skill-unlocks) before opening the server to players.
 4. Restart after editing the files. Test with a non-operator account so the operator defaults do not hide permission issues.
 
-**For a standalone server**, set `Skill_Unlocks.Enabled` to `false` in `plugins/mcMMO/config.yml` to use standard mcMMO progression. The default is `true`. With that default, ordinary players need a skill unlock even if they already have the standard skill permission.
+**For a standalone server**, set `Skill_Unlocks.Enabled` to `false` in `plugins/mcMMO/config.yml` to let players train available skills without a purchase. The default is `true`. The [combat skill settings](#combat-skills) apply either way.
 
 ## Commands
 
@@ -99,24 +99,39 @@ With `Skill_Unlocks.Enabled` set to `true`, players can buy access through `/red
 ### Upgrading skill permissions
 
 1. If you use the shop, update both JARs together. Keep `plugins/GuiRedeemMCMMO/purchases.ledger` so players regain their purchases at login.
-2. Update manual grants and denials for players and ranks to the nine `mcmmo.unlock.<skill>` permissions below. Review `mcmmo.*` grants, since some permissions plugins expand them to include every unlock.
+2. Update manual grants and denials for players and ranks to the `mcmmo.unlock.<skill>` permissions below. Review `mcmmo.*` grants, since some permissions plugins expand them to include every unlock.
 3. Keep existing skill and command permissions. For example, `mcmmo.unlock.mining` bypasses the purchase, `mcmmo.skills.mining` grants access to the skill, and `mcmmo.commands.mining` controls the `/mining` command.
 
 | Skill command | Unlock permission |
 | --- | --- |
 | `/acrobatics` | `mcmmo.unlock.acrobatics` |
 | `/alchemy` | `mcmmo.unlock.alchemy` |
+| `/archery` | `mcmmo.unlock.archery` |
+| `/axes` | `mcmmo.unlock.axes` |
 | `/excavation` | `mcmmo.unlock.excavation` |
 | `/fishing` | `mcmmo.unlock.fishing` |
 | `/herbalism` | `mcmmo.unlock.herbalism` |
 | `/mining` | `mcmmo.unlock.mining` |
 | `/repair` | `mcmmo.unlock.repair` |
+| `/swords` | `mcmmo.unlock.swords` |
 | `/taming` | `mcmmo.unlock.taming` |
+| `/unarmed` | `mcmmo.unlock.unarmed` |
 | `/woodcutting` | `mcmmo.unlock.woodcutting` |
 
 By default, **`/salvage`** requires Fishing and Repair, and **`/smelting`** requires Mining and Repair. See [child.yml](src/main/resources/child.yml) for the parent skills.
 
-With the unlock system enabled, progression for `/archery`, `/axes`, `/swords` and `/unarmed` is disabled even for operators. Setting `Skill_Unlocks.Enabled` to `false` removes the purchase checks and restores those skills.
+### Combat skills
+
+Archery, Axes, Swords and Unarmed each use two switches under `Skills.<skill>` in `plugins/mcMMO/config.yml`. **Both switches default to `false` for all four skills.** Existing files keep their values. When upgrading, check each `Enabled_For_PVE` entry because earlier builds set it to `true`. Restart after editing.
+
+| `Enabled_For_PVP` | `Enabled_For_PVE` | Where the skill works |
+| --- | --- | --- |
+| `false` | `false` | Disabled for everyone, including operators |
+| `true` | `false` | Against players and tamed animals |
+| `false` | `true` | Against other mobs |
+| `true` | `true` | Both types of combat |
+
+The server still applies normal combat rules and global XP settings. Disabled skills retain saved levels and purchases. They earn no XP, contribute no power or rankings, and stay hidden in the matching GuiRedeemMCMMO menu. Enabling either mode makes the skill available again. Each new shop entry defaults to $25,000 in `GuiRedeemMCMMO/skills.yml`. Standard level caps still apply.
 
 ## Configuration
 

@@ -413,7 +413,7 @@ public class McMMOPlayer {
     public void beginXpGain(SkillType skill, float xp, XPGainReason xpGainReason) {
         Validate.isTrue(xp >= 0.0, "XP gained should be greater than or equal to zero.");
 
-        if (xp <= 0.0 || !skill.isUnlocked(player)) {
+        if (xp <= 0.0 || !skill.isUnlocked(player, xpGainReason)) {
             return;
         }
 
@@ -445,7 +445,7 @@ public class McMMOPlayer {
      * @param xp Experience amount to process
      */
     public void beginUnsharedXpGain(SkillType skill, float xp, XPGainReason xpGainReason) {
-        if (!skill.isUnlocked(player)) {
+        if (!skill.isUnlocked(player, xpGainReason)) {
             return;
         }
         applyXpGain(skill, modifyXpGain(skill, xp), xpGainReason);
@@ -466,7 +466,7 @@ public class McMMOPlayer {
      * @param xp Experience amount to add
      */
     public void applyXpGain(SkillType skillType, float xp, XPGainReason xpGainReason) {
-        if (!skillType.getPermissions(player)) {
+        if (!Config.getInstance().allowsProgression(skillType, xpGainReason) || !skillType.getPermissions(player)) {
             return;
         }
 

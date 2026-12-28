@@ -9,6 +9,18 @@ Key:
 
 mcMMO 1.0.0 for Minecraft 1.8.8
 
+Combat skills
+ ! Archery, Axes, Swords and Unarmed now use their individual PvP and PvE
+   switches independently of Skill_Unlocks.Enabled. Both switches default
+   to false. Existing configs keep their values.
+ + Added mcmmo.unlock.archery, mcmmo.unlock.axes, mcmmo.unlock.swords
+   and mcmmo.unlock.unarmed, plus an availability check for the shop.
+ = Disabled skills retain saved progress and no longer receive XP, levels
+   or credits. Power levels and rankings exclude them.
+ = Applied combat settings separately to each target of an area attack.
+ = Fixed Archery distance XP attribution and cancelled Skill Shot damage.
+ = Unarmed deflection now uses the defender's settings independently of Archery.
+
 Commands and permissions
  ! Renamed all nine skill purchase permissions to mcmmo.unlock.<skill>.
    Update manual grants and denials. Install the matching GuiRedeemMCMMO

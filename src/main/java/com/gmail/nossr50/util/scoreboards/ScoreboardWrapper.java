@@ -466,7 +466,7 @@ public class ScoreboardWrapper {
                 boolean anyCooldownsActive = false;
 
                 for (AbilityType ability : AbilityType.values()) {
-                    if (Config.getInstance().getSkillUnlocksEnabled() && !ability.getPermissions(player)) {
+                    if (!ability.getPermissions(player)) {
                         continue;
                     }
                     int seconds = Math.max(mcMMOPlayer.calculateTimeRemaining(ability), 0);
@@ -501,19 +501,14 @@ public class ScoreboardWrapper {
                 }
 
                 // Use the inspected profile's permissions rather than the viewer's.
-                boolean unlocks = Config.getInstance().getSkillUnlocksEnabled();
-                Player subject = unlocks ? mcMMO.p.getServer().getPlayerExact(newProfile.getPlayerName()) : player;
+                Player subject = mcMMO.p.getServer().getPlayerExact(newProfile.getPlayerName());
                 int powerLevel = 0;
                 for (SkillType skill : SkillType.NON_CHILD_SKILLS) { // Don't include child skills, makes the list too long
-                    boolean visible = subject == null ? skill.isAvailable() : skill.getPermissions(subject);
-                    int level = newProfile.getSkillLevel(skill);
-                    if (!unlocks || visible) {
-                        powerLevel += level;
-                    }
-                    if (!visible) {
+                    if (subject == null ? !skill.isAvailable() : !skill.getPermissions(subject)) {
                         continue;
                     }
-
+                    int level = newProfile.getSkillLevel(skill);
+                    powerLevel += level;
                     sidebarObjective.getScore(ScoreboardManager.skillLabels.get(skill)).setScore(level);
                 }
 
@@ -537,7 +532,7 @@ public class ScoreboardWrapper {
         Integer rank;
         Player player = mcMMO.p.getServer().getPlayerExact(playerName);
 
-        if (Config.getInstance().getSkillUnlocksEnabled() && targetPlayer != null) {
+        if (targetPlayer != null) {
             player = mcMMO.p.getServer().getPlayerExact(targetPlayer);
         }
         for (SkillType skill : SkillType.NON_CHILD_SKILLS) {

@@ -168,18 +168,6 @@ public final class CombatUtils {
         McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
         ArcheryManager archeryManager = mcMMOPlayer.getArcheryManager();
 
-        if (target instanceof Player && SkillType.UNARMED.getPVPEnabled()
-                && SkillType.UNARMED.getPermissions((Player) target)) {
-            UnarmedManager unarmedManager = UserManager.getPlayer((Player) target).getUnarmedManager();
-
-            if (unarmedManager.canDeflect()) {
-                if (unarmedManager.deflectCheck()) {
-                    event.setCancelled(true);
-                    return;
-                }
-            }
-        }
-
         if (archeryManager.canSkillShot()) {
             finalDamage += archeryManager.skillShot(initialDamage);
         }
@@ -195,7 +183,9 @@ public final class CombatUtils {
         archeryManager.distanceXpBonus(target, arrow);
 
         applyScaledModifiers(initialDamage, finalDamage, event);
-        startGainXp(mcMMOPlayer, target, SkillType.ARCHERY, arrow.getMetadata(mcMMO.bowForceKey).get(0).asDouble());
+        if (arrow.hasMetadata(mcMMO.bowForceKey)) {
+            startGainXp(mcMMOPlayer, target, SkillType.ARCHERY, arrow.getMetadata(mcMMO.bowForceKey).get(0).asDouble());
+        }
     }
 
     /**
@@ -235,30 +225,20 @@ public final class CombatUtils {
                 }
             }
 
+            // The attacker's disabled skill must not suppress the defender's
+            // independently enabled Dodge or Counter Attack.
             if (ItemUtils.isSword(heldItem)) {
-                if (!SkillType.SWORDS.shouldProcess(target)) {
-                    return;
-                }
-
-                if (SkillType.SWORDS.getPermissions(player)) {
+                if (SkillType.SWORDS.shouldProcess(target) && SkillType.SWORDS.getPermissions(player)) {
                     processSwordCombat(target, player, event);
                 }
             }
             else if (ItemUtils.isAxe(heldItem)) {
-                if (!SkillType.AXES.shouldProcess(target)) {
-                    return;
-                }
-
-                if (SkillType.AXES.getPermissions(player)) {
+                if (SkillType.AXES.shouldProcess(target) && SkillType.AXES.getPermissions(player)) {
                     processAxeCombat(target, player, event);
                 }
             }
             else if (ItemUtils.isUnarmed(heldItem)) {
-                if (!SkillType.UNARMED.shouldProcess(target)) {
-                    return;
-                }
-
-                if (SkillType.UNARMED.getPermissions(player)) {
+                if (SkillType.UNARMED.shouldProcess(target) && SkillType.UNARMED.getPermissions(player)) {
                     processUnarmedCombat(target, player, event);
                 }
             }
@@ -280,6 +260,19 @@ public final class CombatUtils {
             Arrow arrow = (Arrow) damager;
             ProjectileSource projectileSource = arrow.getShooter();
 
+            // Deflect belongs to the defender's Unarmed skill. Skeleton
+            // arrows use PvE and player arrows use PvP regardless of Archery.
+            if (target instanceof Player && projectileSource instanceof LivingEntity
+                    && SkillType.UNARMED.shouldProcess((LivingEntity) projectileSource)
+                    && !Misc.isNPCEntity((LivingEntity) projectileSource) && UserManager.hasPlayerDataKey(target)
+                    && SkillType.UNARMED.getPermissions((Player) target)) {
+                UnarmedManager unarmed = UserManager.getPlayer((Player) target).getUnarmedManager();
+                if (unarmed.canDeflect() && unarmed.deflectCheck()) {
+                    event.setCancelled(true);
+                    return;
+                }
+            }
+
             if (projectileSource instanceof Player && UserManager.hasPlayerDataKey((Player) projectileSource)) {
                 Player player = (Player) projectileSource;
 
@@ -287,9 +280,6 @@ public final class CombatUtils {
                     processArcheryCombat(target, player, event, arrow);
                 }
 
-                if (event.isCancelled()) {
-                    return;
-                }
                 if (target.getType() != EntityType.CREEPER && !Misc.isNPCEntity(player)
                         && SkillType.TAMING.shouldProcess(target) && SkillType.TAMING.getPermissions(player)) {
                     McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
@@ -398,6 +388,9 @@ public final class CombatUtils {
      * @param type The type of skill being used
      */
     public static void applyAbilityAoE(Player attacker, LivingEntity target, double damage, Map<DamageModifier, Double> modifiers, SkillType type) {
+        if (!type.shouldProcess(target)) {
+            return;
+        }
         int numberOfTargets = getTier(attacker.getItemInHand()); // The higher the weapon tier, the more targets you hit
         double damageAmount = Math.max(damage, 1);
 
@@ -406,7 +399,9 @@ public final class CombatUtils {
                 break;
             }
 
-            if (Misc.isNPCEntity(entity) || !(entity instanceof LivingEntity) || !shouldBeAffected(attacker, entity)) {
+            // Check the individual target before even firing the PvP damage probe.
+            if (!(entity instanceof LivingEntity) || !type.shouldProcess(entity)
+                    || Misc.isNPCEntity(entity) || !shouldBeAffected(attacker, entity)) {
                 continue;
             }
 
@@ -450,15 +445,20 @@ public final class CombatUtils {
      * @param skillType The skill being used
      */
     private static void startGainXp(McMMOPlayer mcMMOPlayer, LivingEntity target, SkillType skillType, double multiplier) {
+        if (!skillType.shouldProcess(target)) {
+            return;
+        }
         double baseXP = 0;
-        XPGainReason xpGainReason;
+        // Keep a wolf's existing Taming XP source. Weapon skills classify
+        // tamed targets consistently with their PvP/PvE ability checks.
+        boolean pvp = skillType == SkillType.TAMING ? target instanceof Player : SkillType.isPvpTarget(target);
+        XPGainReason xpGainReason = pvp ? XPGainReason.PVP : XPGainReason.PVE;
+
+        if (xpGainReason == XPGainReason.PVP && !ExperienceConfig.getInstance().getExperienceGainsPlayerVersusPlayerEnabled()) {
+            return;
+        }
 
         if (target instanceof Player) {
-            if (!ExperienceConfig.getInstance().getExperienceGainsPlayerVersusPlayerEnabled()) {
-                return;
-            }
-
-            xpGainReason = XPGainReason.PVP;
             Player defender = (Player) target;
 
             if (defender.isOnline() && SkillUtils.cooldownExpired(mcMMOPlayer.getRespawnATS(), Misc.PLAYER_RESPAWN_COOLDOWN_SECONDS)) {
@@ -540,8 +540,6 @@ public final class CombatUtils {
             if (target.hasMetadata(mcMMO.bredMetadataKey)) {
                 baseXP *= ExperienceConfig.getInstance().getBredMobXpMultiplier();
             }
-
-            xpGainReason = XPGainReason.PVE;
 
             baseXP *= 10;
         }

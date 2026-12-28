@@ -13,11 +13,16 @@ This build is paired with GuiRedeemMCMMO 1.0.0. Players buy access in /redeem
 and use the same menu to convert credits to levels. Nine primary skill caps
 default to 2000 for new installations. These caps are configurable individually.
 The access checks run in mcMMO. Operators bypass the purchase requirement.
-The four excluded combat skills do not contribute to the leaderboard.
-Existing offline leaderboard records for the nine primary skills are retained,
-including previous levels that are still locked. Online power counts accessible skills.
+Archery, Axes, Swords and Unarmed default to disabled. Each uses its own
+`Enabled_For_PVP` and `Enabled_For_PVE` settings. Check both values when
+upgrading because existing configuration files keep their settings.
+Disabling both modes preserves saved progress and excludes the skill from
+power, rankings and the shop. Offline rankings use the available skills.
+Online power counts the skills a player can access.
 
-Set Skill_Unlocks.Enabled to false and restart to turn off the paid skill rules.
+Set `Skill_Unlocks.Enabled` to `false` and restart to skip purchases.
+The combat settings still apply. Plugins can check server availability with
+`ExperienceAPI.isSkillAvailable(String)` before checking individual unlocks.
 Keep the separate head option off unless you want PvP head rewards.
 WorldGuard 6 and MassiveCore-based Factions are optional. Owned wolf attacks
 check protected areas and combat rules. A detected incompatible provider blocks

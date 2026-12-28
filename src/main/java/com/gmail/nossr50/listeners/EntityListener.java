@@ -79,7 +79,7 @@ public class EntityListener implements Listener {
     public void onEntityShootBow(EntityShootBowEvent event) {
         Entity projectile = event.getProjectile();
 
-        if (!(projectile instanceof Arrow)) {
+        if (!(projectile instanceof Arrow) || !(event.getEntity() instanceof Player) || !SkillType.ARCHERY.isAvailable()) {
             return;
         }
 
@@ -97,7 +97,8 @@ public class EntityListener implements Listener {
     public void onProjectileLaunch(ProjectileLaunchEvent event) {
         Projectile projectile = event.getEntity();
 
-        if (!(projectile instanceof Arrow) || projectile.hasMetadata(mcMMO.bowForceKey)) {
+        if (!(projectile instanceof Arrow) || !(projectile.getShooter() instanceof Player)
+                || projectile.hasMetadata(mcMMO.bowForceKey) || !SkillType.ARCHERY.isAvailable()) {
             return;
         }
 
