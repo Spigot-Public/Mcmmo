@@ -36,7 +36,8 @@ final class LanguageUpgrade {
 
     boolean retired(String key) {
         return "".equals(previous.getProperty(key)) || key.startsWith("Party.") || key.startsWith("Commands.Party.")
-                || key.startsWith("Commands.ptp.") || key.startsWith("Console.Party.")
+                || key.startsWith("Commands.ptp.") || key.startsWith("Console.") || key.startsWith("Validation.")
+                || key.startsWith("UpdateChecker.") || key.equals("Profile.Loading.AdminFailureNotice")
                 || key.startsWith("Holiday.Anniversary.") || key.startsWith("Holiday.April.") || key.startsWith("Kraken.");
     }
 
@@ -142,6 +143,7 @@ final class LanguageUpgrade {
             }
             if (boilerplate.contains(line) || boilerplate.contains("  " + line)
                     || line.startsWith("# MCMMO | lang.yml") || line.startsWith("# MCMMO.Description is retained")
+                    || line.equals("# Server notices and warnings. Keep the numbered values for troubleshooting.")
                     || line.startsWith("# Each line under Description is one chat line")
                     || line.startsWith("# (PLAYER) is the player who released")
                     || line.startsWith("# /mcmmo help rows use {0} for the description and")

@@ -13,7 +13,7 @@ import com.gmail.nossr50.config.ConfigLoader;
 import com.gmail.nossr50.datatypes.mods.CustomTool;
 import com.gmail.nossr50.datatypes.skills.ItemType;
 import com.gmail.nossr50.datatypes.skills.MaterialType;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.skills.repair.repairables.Repairable;
 import com.gmail.nossr50.skills.repair.repairables.RepairableFactory;
 import com.gmail.nossr50.util.skills.SkillUtils;
@@ -74,7 +74,7 @@ public class CustomToolConfig extends ConfigLoader {
             Material toolMaterial = Material.matchMaterial(toolName);
 
             if (toolMaterial == null) {
-                plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.InvalidMaterial", toolName));
+                plugin.getLogger().warning(Diagnostic.MODS_INVALID_MATERIAL.format(toolName));
                 continue;
             }
 
@@ -82,7 +82,7 @@ public class CustomToolConfig extends ConfigLoader {
             Material repairMaterial = Material.matchMaterial(config.getString(toolType + "." + toolName + ".Repair_Material", ""));
 
             if (repairable && (repairMaterial == null)) {
-                plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.IncompleteRepair", toolName));
+                plugin.getLogger().warning(Diagnostic.MODS_INCOMPLETE_REPAIR.format(toolName));
                 repairable = false;
             }
 

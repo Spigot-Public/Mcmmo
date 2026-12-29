@@ -8,6 +8,7 @@ import com.gmail.nossr50.database.LegacyDataMigration;
 import com.gmail.nossr50.lifecycle.PluginTasks;
 import com.gmail.nossr50.lifecycle.ServerBindings;
 import com.gmail.nossr50.lifecycle.Shutdown;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.skills.heads.HeadRewards;
 import com.gmail.nossr50.skills.repair.repairables.RepairableManager;
@@ -51,12 +52,6 @@ public class mcMMO extends JavaPlugin {
     private static String modDirectory;
 
     public static mcMMO p;
-
-    // Jar Stuff
-    public static File mcmmo;
-
-    // Update Check
-    private volatile boolean updateAvailable;
 
     /* Plugin Checks */
     private static boolean healthBarPluginEnabled;
@@ -137,9 +132,9 @@ public class mcMMO extends JavaPlugin {
             debug("Version " + getDescription().getVersion() + " is enabled!");
         }
         catch (Throwable t) {
-            getLogger().log(java.util.logging.Level.SEVERE, LocaleLoader.getString("Console.Plugin.EnableFailed"), t);
+            getLogger().log(java.util.logging.Level.SEVERE, Diagnostic.PLUGIN_ENABLE_FAILED.text(), t);
             if (t instanceof ExceptionInInitializerError) {
-                getLogger().info(LocaleLoader.getString("Console.Plugin.JarWarning"));
+                getLogger().info(Diagnostic.PLUGIN_JAR_WARNING.text());
             }
 
             getServer().getPluginManager().disablePlugin(this);
@@ -171,14 +166,6 @@ public class mcMMO extends JavaPlugin {
 
     public static String getModDirectory() {
         return modDirectory;
-    }
-
-    public boolean isUpdateAvailable() {
-        return updateAvailable;
-    }
-
-    public void setUpdateAvailable(boolean available) {
-        this.updateAvailable = available;
     }
 
     public boolean isXPEventEnabled() {
@@ -242,7 +229,6 @@ public class mcMMO extends JavaPlugin {
      * Setup the various storage file paths
      */
     private void setupFilePaths() {
-        mcmmo = getFile();
         mainDirectory = getDataFolder().getPath() + File.separator;
         usersFile = mainDirectory + "mcmmo.users";
         modDirectory = mainDirectory + "mods" + File.separator;
@@ -266,7 +252,7 @@ public class mcMMO extends JavaPlugin {
         try {
             Files.move(source, folder.resolve(to));
         } catch (IOException e) {
-            getLogger().warning(LocaleLoader.getString("Console.Config.RenameFailed", from, to));
+            getLogger().warning(Diagnostic.CONFIG_RENAME_FAILED.format(from, to));
         }
     }
 }

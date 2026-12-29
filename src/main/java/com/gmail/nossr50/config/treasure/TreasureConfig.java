@@ -27,7 +27,7 @@ import com.gmail.nossr50.datatypes.treasure.FishingTreasure;
 import com.gmail.nossr50.datatypes.treasure.HylianTreasure;
 import com.gmail.nossr50.datatypes.treasure.Rarity;
 import com.gmail.nossr50.datatypes.treasure.ShakeTreasure;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.util.EnchantmentUtils;
 
 public class TreasureConfig extends ConfigLoader {
@@ -102,11 +102,11 @@ public class TreasureConfig extends ConfigLoader {
                 double itemDropRate = config.getDouble("Item_Drop_Rates." + tier + "." + rarity.toString());
 
                 if ((enchantDropRate < 0.0 || enchantDropRate > 100.0) && rarity != Rarity.TRAP && rarity != Rarity.RECORD) {
-                    reason.add(LocaleLoader.getString("Validation.EnchantRate", String.valueOf(tier), rarity.toString()));
+                    reason.add(Diagnostic.VALIDATION_ENCHANT_RATE.format(String.valueOf(tier), rarity.toString()));
                 }
 
                 if (itemDropRate < 0.0 || itemDropRate > 100.0) {
-                    reason.add(LocaleLoader.getString("Validation.ItemRate", String.valueOf(tier), rarity.toString()));
+                    reason.add(Diagnostic.VALIDATION_ITEM_RATE.format(String.valueOf(tier), rarity.toString()));
                 }
 
                 totalEnchantDropRate += enchantDropRate;
@@ -114,11 +114,11 @@ public class TreasureConfig extends ConfigLoader {
             }
 
             if (totalEnchantDropRate < 0 || totalEnchantDropRate > 100.0) {
-                reason.add(LocaleLoader.getString("Validation.TotalEnchantRate", String.valueOf(tier)));
+                reason.add(Diagnostic.VALIDATION_TOTAL_ENCHANT_RATE.format(String.valueOf(tier)));
             }
 
             if (totalItemDropRate < 0 || totalItemDropRate > 100.0) {
-                reason.add(LocaleLoader.getString("Validation.TotalItemRate", String.valueOf(tier)));
+                reason.add(Diagnostic.VALIDATION_TOTAL_ITEM_RATE.format(String.valueOf(tier)));
             }
         }
 
@@ -132,7 +132,7 @@ public class TreasureConfig extends ConfigLoader {
                 throw new IllegalStateException("Legacy treasures.yml requires manual migration. The original file has been left unchanged.");
             }
 
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.LegacyTreasures"));
+            plugin.getLogger().warning(Diagnostic.CONFIG_LEGACY_TREASURES.text());
         }
 
         loadTreaures("Fishing");
@@ -199,19 +199,19 @@ public class TreasureConfig extends ConfigLoader {
                 data = (treasureInfo.length == 2) ? Short.parseShort(treasureInfo[1]) : (short) config.getInt(type + "." + treasureName + ".Data");
             }
             catch (NumberFormatException ex) {
-                reason.add(LocaleLoader.getString("Validation.ItemData", type, treasureName));
+                reason.add(Diagnostic.VALIDATION_ITEM_DATA.format(type, treasureName));
             }
 
             if (material == null) {
-                reason.add(LocaleLoader.getString("Validation.Material", materialName));
+                reason.add(Diagnostic.VALIDATION_MATERIAL.format(materialName));
             }
 
             if (amount <= 0) {
-                reason.add(LocaleLoader.getString("Validation.TreasureAmount", treasureName, String.valueOf(amount)));
+                reason.add(Diagnostic.VALIDATION_TREASURE_AMOUNT.format(treasureName, String.valueOf(amount)));
             }
 
             if (material != null && material.isBlock() && (data > 127 || data < -128)) {
-                reason.add(LocaleLoader.getString("Validation.TreasureData", treasureName, String.valueOf(data)));
+                reason.add(Diagnostic.VALIDATION_TREASURE_DATA.format(treasureName, String.valueOf(data)));
             }
 
             /*
@@ -223,15 +223,15 @@ public class TreasureConfig extends ConfigLoader {
             int dropLevel = config.getInt(type + "." + treasureName + ".Drop_Level");
 
             if (xp < 0) {
-                reason.add(LocaleLoader.getString("Validation.TreasureXp", treasureName, String.valueOf(xp)));
+                reason.add(Diagnostic.VALIDATION_TREASURE_XP.format(treasureName, String.valueOf(xp)));
             }
 
             if (dropChance < 0.0D) {
-                reason.add(LocaleLoader.getString("Validation.DropChance", treasureName, String.valueOf(dropChance)));
+                reason.add(Diagnostic.VALIDATION_DROP_CHANCE.format(treasureName, String.valueOf(dropChance)));
             }
 
             if (dropLevel < 0) {
-                reason.add(LocaleLoader.getString("Validation.DropLevel", treasureName, String.valueOf(dropLevel)));
+                reason.add(Diagnostic.VALIDATION_DROP_LEVEL.format(treasureName, String.valueOf(dropLevel)));
             }
 
             /*
@@ -243,7 +243,7 @@ public class TreasureConfig extends ConfigLoader {
                 rarity = Rarity.getRarity(config.getString(type + "." + treasureName + ".Rarity"));
 
                 if (rarity == null) {
-                    reason.add(LocaleLoader.getString("Validation.Rarity", treasureName));
+                    reason.add(Diagnostic.VALIDATION_RARITY.format(treasureName));
                 }
             }
 
@@ -285,7 +285,7 @@ public class TreasureConfig extends ConfigLoader {
                     }
                 }
                 catch (IllegalArgumentException ex) {
-                    reason.add(LocaleLoader.getString("Validation.Potion", type, treasureName, ex.getMessage()));
+                    reason.add(Diagnostic.VALIDATION_POTION.format(type, treasureName, ex.getMessage()));
                 }
             }
             else if (materialName.contains("INK_SACK")) {
@@ -314,7 +314,7 @@ public class TreasureConfig extends ConfigLoader {
                     }
                 }
                 catch (IllegalArgumentException ex) {
-                    reason.add(LocaleLoader.getString("Validation.DyeColor", color));
+                    reason.add(Diagnostic.VALIDATION_DYE_COLOR.format(color));
                 }
             }
             else if (material != null) {
@@ -496,7 +496,7 @@ public class TreasureConfig extends ConfigLoader {
                 Enchantment enchantment = EnchantmentUtils.getByName(enchantmentName);
 
                 if (enchantment == null) {
-                    plugin.getLogger().warning(LocaleLoader.getString("Console.Config.InvalidEnchantment", enchantmentName));
+                    plugin.getLogger().warning(Diagnostic.CONFIG_INVALID_ENCHANTMENT.format(enchantmentName));
                     continue;
                 }
 

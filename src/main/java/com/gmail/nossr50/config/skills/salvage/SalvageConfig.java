@@ -11,7 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import com.gmail.nossr50.config.ConfigLoader;
 import com.gmail.nossr50.datatypes.skills.ItemType;
 import com.gmail.nossr50.datatypes.skills.MaterialType;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.skills.salvage.salvageables.Salvageable;
 import com.gmail.nossr50.skills.salvage.salvageables.SalvageableFactory;
 import com.gmail.nossr50.util.ItemUtils;
@@ -40,7 +40,7 @@ public class SalvageConfig extends ConfigLoader {
             Material itemMaterial = Material.matchMaterial(key);
 
             if (itemMaterial == null) {
-                reason.add(LocaleLoader.getString("Validation.Material", key));
+                reason.add(Diagnostic.VALIDATION_MATERIAL.format(key));
             }
 
             // Salvage Material Type
@@ -77,7 +77,7 @@ public class SalvageConfig extends ConfigLoader {
                     salvageMaterialType = MaterialType.valueOf(salvageMaterialTypeString);
                 }
                 catch (IllegalArgumentException ex) {
-                    reason.add(LocaleLoader.getString("Validation.MaterialType", key, salvageMaterialTypeString));
+                    reason.add(Diagnostic.VALIDATION_MATERIAL_TYPE.format(key, salvageMaterialTypeString));
                 }
             }
 
@@ -86,7 +86,7 @@ public class SalvageConfig extends ConfigLoader {
             Material salvageMaterial = (salvageMaterialName == null ? salvageMaterialType.getDefaultMaterial() : Material.matchMaterial(salvageMaterialName));
 
             if (salvageMaterial == null) {
-                reason.add(LocaleLoader.getString("Validation.SalvageMaterial", key, salvageMaterialName));
+                reason.add(Diagnostic.VALIDATION_SALVAGE_MATERIAL.format(key, salvageMaterialName));
             }
 
             // Maximum Durability
@@ -111,7 +111,7 @@ public class SalvageConfig extends ConfigLoader {
                     salvageItemType = ItemType.valueOf(salvageItemTypeString);
                 }
                 catch (IllegalArgumentException ex) {
-                    reason.add(LocaleLoader.getString("Validation.ItemType", key, salvageItemTypeString));
+                    reason.add(Diagnostic.VALIDATION_ITEM_TYPE.format(key, salvageItemTypeString));
                 }
             }
 
@@ -120,7 +120,7 @@ public class SalvageConfig extends ConfigLoader {
             double xpMultiplier = config.getDouble("Salvageables." + key + ".XpMultiplier", 1);
 
             if (minimumLevel < 0) {
-                reason.add(LocaleLoader.getString("Validation.MinimumLevel", key, String.valueOf(minimumLevel)));
+                reason.add(Diagnostic.VALIDATION_MINIMUM_LEVEL.format(key, String.valueOf(minimumLevel)));
             }
 
             // Maximum Quantity
@@ -137,7 +137,7 @@ public class SalvageConfig extends ConfigLoader {
             }
 
             if (maximumQuantity <= 0) {
-                reason.add(LocaleLoader.getString("Validation.MaximumQuantity", key));
+                reason.add(Diagnostic.VALIDATION_MAXIMUM_QUANTITY.format(key));
             }
 
             if (noErrorsInSalvageable(reason)) {
@@ -153,12 +153,12 @@ public class SalvageConfig extends ConfigLoader {
 
     private boolean noErrorsInSalvageable(List<String> issues) {
         if (!issues.isEmpty()) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Errors", fileName));
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Issues"));
+            plugin.getLogger().warning(Diagnostic.CONFIG_ERRORS.format(fileName));
+            plugin.getLogger().warning(Diagnostic.CONFIG_ISSUES.text());
         }
 
         for (String issue : issues) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Issue", fileName + " - " + issue));
+            plugin.getLogger().warning(Diagnostic.CONFIG_ISSUE.format(fileName + " - " + issue));
         }
 
         return issues.isEmpty();

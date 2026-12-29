@@ -6,7 +6,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import com.gmail.nossr50.config.AutoUpdateConfigLoader;
 import com.gmail.nossr50.datatypes.skills.SkillType;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.util.StringUtils;
 
 public class ChildConfig extends AutoUpdateConfigLoader {
@@ -34,7 +34,7 @@ public class ChildConfig extends AutoUpdateConfigLoader {
                     parentSkills.add(parentSkill);
                 }
                 catch (IllegalArgumentException ex) {
-                    plugin.getLogger().warning(LocaleLoader.getString("Console.Config.InvalidParent", name));
+                    plugin.getLogger().warning(Diagnostic.CONFIG_INVALID_PARENT.format(name));
                     useDefaults = true;
                     break;
                 }

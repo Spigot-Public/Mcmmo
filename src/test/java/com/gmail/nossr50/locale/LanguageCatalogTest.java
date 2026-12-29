@@ -29,7 +29,7 @@ public class LanguageCatalogTest {
 
     @Test public void everyEnglishEntrySurvivesYaml() {
         Map<String,String> messages = english();
-        assertTrue(messages.size() > 900);
+        assertEquals(755, messages.size());
         assertTrue(messages.containsKey("Commands.Stats"));
         assertTrue(messages.containsKey("Commands.Stats.Self"));
         String yaml = LanguageFile.render(messages, "en_US");
@@ -203,10 +203,16 @@ public class LanguageCatalogTest {
             ResourceBundle b = ResourceBundle.getBundle("com.gmail.nossr50.locale.locale",locale);
             Map<String,String> expected = LanguageCatalog.defaults(b);
             String rendered = LanguageFile.render(expected, name);
-            assertTrue(name, rendered.startsWith("# MCMMO | lang.yml | format 5"));
+            assertTrue(name, rendered.startsWith("# MCMMO | lang.yml | format 6"));
             assertTrue(name, rendered.contains("\nMCMMO:\n  Prefix:"));
             assertEquals(name, rendered, LanguageUpgrade.normalizeBrand(rendered));
             assertFalse(name, rendered.contains("Vault:"));
+            assertFalse(name, rendered.contains("\nConsole:"));
+            assertFalse(name, rendered.contains("\nValidation:"));
+            assertFalse(name, rendered.contains("\nUpdateChecker:"));
+            assertFalse(name, rendered.contains("AdminFailureNotice:"));
+            assertTrue(name, expected.containsKey("Profile.Loading.Failure"));
+            assertTrue(name, expected.containsKey("Profile.Loading.Success"));
             assertFalse(name, expected.keySet().stream().anyMatch(key -> key.startsWith("Holiday.")
                     || key.equals("MCMMO.Description") || key.contains("mchud") || key.contains("xplock")
                     || key.equals("Commands.ModDescription") || key.equals("Commands.Description.mmoupdate")));
@@ -340,7 +346,7 @@ public class LanguageCatalogTest {
         assertEquals("§bMCMMO v{0}", catalog.display("MOTD.Version"));
         assertEquals(LocaleLoader.getString("MCMMO.InGameOnly"), LocaleLoader.getString("mcMMO.InGameOnly"));
         byte[] upgraded = Files.readAllBytes(file);
-        assertTrue(new String(upgraded, StandardCharsets.UTF_8).startsWith("# MCMMO | lang.yml | format 5"));
+        assertTrue(new String(upgraded, StandardCharsets.UTF_8).startsWith("# MCMMO | lang.yml | format 6"));
         new LanguageCatalog(Locale.US, null, file, warnings::add);
         assertArrayEquals(upgraded, Files.readAllBytes(file));
         try (java.util.stream.Stream<Path> paths = Files.list(file.getParent().resolve("recovery"))) {
@@ -351,20 +357,35 @@ public class LanguageCatalogTest {
         assertTrue(warnings.toString(), warnings.isEmpty());
     }
 
-    @Test public void retireOnlyVaultNoticesEvenInAnOtherwiseCurrentLanguageFile() throws Exception {
+    @Test public void retireDiagnosticsAndUpdaterWithoutLosingPlayerText() throws Exception {
         Path file = dir.newFile("lang.yml").toPath();
-        String previous = new String(Files.readAllBytes(Paths.get("docs", "lang.yml")), StandardCharsets.UTF_8)
-                .replace("Console:\n", "Console:\n  Vault:\n    Connected: 'Old connection {0}'\n    LookupFailed: 'Old failure'\n")
-                .replace("&cInsufficient permissions", "&eServer denial");
+        String custom = new String(Files.readAllBytes(Paths.get("docs", "lang.yml")), StandardCharsets.UTF_8)
+                .replace("&cInsufficient permissions", "&eServer denial")
+                .replace("&aYour MCMMO profile has been loaded.", "&aReady")
+                .replace("*Console*", "Staff Console");
+        String previous = custom.replace("format 6", "format 5")
+                .replace("Profile:\n  Loading:\n", "Profile:\n  Loading:\n    AdminFailureNotice: 'Old notice {0}'\n")
+                + "\n# Server notices and warnings. Keep the numbered values for troubleshooting.\n"
+                + "Console:\n  Vault:\n    Connected: 'Old connection {0}'\n    LookupFailed: 'Old failure'\n"
+                + "  Updater:\n    InvalidKey: 'Old key'\n  Plugin:\n    EnableFailed: 'Overridden'\n"
+                + "Validation:\n  Positive: 'Overridden'\nUpdateChecker:\n  Outdated: 'Overridden'\n";
         Files.write(file, previous.getBytes(StandardCharsets.UTF_8));
         LanguageCatalog catalog = new LanguageCatalog(Locale.US, null, file, warnings::add);
-        assertNull(catalog.text("Console.Vault.Connected"));
-        assertNull(catalog.text("Console.Vault.LookupFailed"));
-        assertEquals("§eServer denial", catalog.text("MCMMO.NoPermission"));
-        assertFalse(new String(Files.readAllBytes(file), StandardCharsets.UTF_8).contains("Vault:"));
+        for (String key : Arrays.asList("Console.Vault.Connected", "Console.Vault.LookupFailed",
+                "Console.Plugin.EnableFailed", "Validation.Positive", "UpdateChecker.Outdated",
+                "Console.Updater.InvalidKey", "Profile.Loading.AdminFailureNotice")) {
+            assertNull(key, catalog.text(key));
+        }
+        assertEquals("§eServer denial", catalog.display("MCMMO.NoPermission"));
+        assertEquals("§aReady", catalog.text("Profile.Loading.Success"));
+        assertEquals("Staff Console", catalog.text("Commands.Chat.Console"));
+        assertEquals(custom, new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
+        new LanguageCatalog(Locale.US, null, file, warnings::add);
         assertTrue(warnings.toString(), warnings.isEmpty());
         try (java.util.stream.Stream<Path> paths = Files.list(file.getParent().resolve("recovery"))) {
-            assertArrayEquals(previous.getBytes(StandardCharsets.UTF_8), Files.readAllBytes(paths.findFirst().get()));
+            Path[] backups = paths.toArray(Path[]::new);
+            assertEquals(1, backups.length);
+            assertArrayEquals(previous.getBytes(StandardCharsets.UTF_8), Files.readAllBytes(backups[0]));
         }
     }
 

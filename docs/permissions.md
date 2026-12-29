@@ -2,7 +2,7 @@
 
 [Command guide](../README.md#commands) · [Skill unlocks](../README.md#skill-unlocks) · [Permission definitions](../src/main/resources/plugin.yml)
 
-This reference lists all 473 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides and skill unlocks still apply.
+This reference lists all 470 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides and skill unlocks still apply.
 
 Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#shared-permission). Legacy command nodes remain listed for compatibility. Individual action nodes can restrict specific subcommands.
 
@@ -509,7 +509,7 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.admin` | Off | Grants the mcconvert.all and xprate.all command groups only. |
 | `mcmmo.all` | Off | Broad MCMMO access, including admin commands, perks, skills and bypasses. Skill unlocks are separate. |
 | `mcmmo.defaults` | Everyone | Base player group for commands, skills, mob health and the login message. |
-| `mcmmo.defaultsop` | OP | Operator group for admin chat, commands, items and tools. |
+| `mcmmo.defaultsop` | OP | Operator group for admin chat, commands and items. |
 | `mcmmo.item.*` | Off | Implies all `mcmmo.item` permissions. |
 | `mcmmo.item.all` | OP | Implies all `mcmmo.item` permissions. |
 | `mcmmo.item.chimaerawing` | OP | Allows use of Chimaera Wing item. |
@@ -517,9 +517,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.motd` | Everyone | Allows access to the motd. |
 | `mcmmo.showversion` | Everyone | Display the version in the login message. |
 | `mcmmo.skillreset` | Off | Grants the skill reset group and explicitly denies the group for resetting other players. |
-| `mcmmo.tools.*` | Off | Implies all `mcmmo.tools` permissions. |
-| `mcmmo.tools.all` | OP | Implies all `mcmmo.tools` permissions. |
-| `mcmmo.tools.updatecheck` | OP | Notifies admins if there is a new version of MCMMO available. |
 
 ## Additional checks
 

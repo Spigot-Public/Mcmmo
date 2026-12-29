@@ -15,7 +15,7 @@ import org.bukkit.entity.NPC;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.events.items.McMMOItemSpawnEvent;
@@ -143,7 +143,7 @@ public final class Misc {
 
     public static void printProgress(int convertedUsers, int progressInterval, long startMillis) {
         if ((convertedUsers % progressInterval) == 0) {
-            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.ConversionProgress", String.valueOf(convertedUsers), String.format("%.2f", convertedUsers / (double) ((System.currentTimeMillis() - startMillis) / TIME_CONVERSION_FACTOR))));
+            MCMMO.p.getLogger().info(Diagnostic.DATABASE_CONVERSION_PROGRESS.format(String.valueOf(convertedUsers), String.format("%.2f", convertedUsers / (double) ((System.currentTimeMillis() - startMillis) / TIME_CONVERSION_FACTOR))));
         }
     }
 

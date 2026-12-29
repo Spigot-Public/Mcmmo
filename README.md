@@ -4,7 +4,7 @@
 
 Players earn XP by mining, fishing, brewing potions and using other skills. They can compare their skill levels and overall rankings on the leaderboards. Server owners can offer skill purchases through GuiRedeemMCMMO or let everyone train skills from the start.
 
-[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [Combat skills](#combat-skills) · [All 473 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
+[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [Combat skills](#combat-skills) · [All 470 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
 
 ## Installation
 
@@ -137,7 +137,7 @@ The server stores its active files under `plugins/MCMMO/`. Restart after making 
 | File | What to edit |
 | --- | --- |
 | [config.yml](src/main/resources/config.yml) | Skill caps, storage, unlocks, sounds and optional head rewards. |
-| [lang.yml](docs/lang.yml) | Editable messages, labels and console notices. The plugin updates older generated files on startup. Edit `MCMMO.NoPermission` for denials and `Commands.Help` for help text. |
+| [lang.yml](docs/lang.yml) | Player messages, item labels and command replies. The plugin updates older generated files on startup. Edit `MCMMO.NoPermission` for denials and `Commands.Help` for help text. |
 | [advanced.yml](src/main/resources/advanced.yml) | Ability mechanics and skill-specific settings. |
 | [experience.yml](src/main/resources/experience.yml) | XP values and progression. |
 | [potions.yml](src/main/resources/potions.yml) | Alchemy recipes, potion strength and duration. |
@@ -147,6 +147,8 @@ The server stores its active files under `plugins/MCMMO/`. Restart after making 
 | [salvage.vanilla.yml](src/main/resources/salvage.vanilla.yml) | Salvage materials and requirements under `Salvageables`. |
 
 ### Updating messages
+
+MCMMO keeps server diagnostics, configuration validation and the staff alert for a failed profile load in the plugin. Players still receive the editable messages in `Profile.Loading.Success` and `Profile.Loading.Failure`. The staff alert uses your shared prefix. Both the online version check and its notifications have been removed.
 
 Edit `plugins/MCMMO/lang.yml` and restart the server. Keep its two header lines. When the message list changes, MCMMO saves the original under `plugins/MCMMO/recovery/`, adds missing entries and removes retired ones. Custom translations stay in place. The upgrade can regroup entries and move comments to the top of their section. With `General.Config_Update_Overwrite` set to `false`, review `lang.yml.new` instead.
 

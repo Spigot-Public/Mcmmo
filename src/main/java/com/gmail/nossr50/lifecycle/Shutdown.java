@@ -2,7 +2,7 @@ package com.gmail.nossr50.lifecycle;
 
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.database.DatabaseManager;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.runnables.database.DatabaseConversionTask;
@@ -25,8 +25,8 @@ public final class Shutdown {
     public void stop(HeadRewards rewards) {
         DatabaseManager database = MCMMO.getDatabaseManager();
         try {
-            finish("Profiles", DatabaseConversionTask::finishBeforeShutdown);
-            if (rewards != null) finish("Players", rewards::close);
+            finish(Diagnostic.SHUTDOWN_PROFILES.text(), DatabaseConversionTask::finishBeforeShutdown);
+            if (rewards != null) finish(Diagnostic.SHUTDOWN_PLAYERS.text(), rewards::close);
             plugin.getServer().getScheduler().cancelTasks(plugin);
             HandlerList.unregisterAll(plugin);
             if (database != null && MCMMO.getFormulaManager() != null && MCMMO.getPlaceStore() != null) {
@@ -39,21 +39,21 @@ public final class Shutdown {
 
     private void flush() {
         // A failure in one subsystem must not skip the remaining saves.
-        finish("Brewing", Alchemy::finishAllBrews);
-        finish("Profiles", UserManager::saveAll);
-        finish("Players", UserManager::clearAll);
-        finish("Scoreboards", ScoreboardManager::teardownAll);
-        finish("Formula", MCMMO.getFormulaManager()::saveFormula);
-        finish("Blocks", MCMMO.getPlaceStore()::saveAll);
-        finish("Cleanup", MCMMO.getPlaceStore()::cleanUp);
+        finish(Diagnostic.SHUTDOWN_BREWING.text(), Alchemy::finishAllBrews);
+        finish(Diagnostic.SHUTDOWN_PROFILES.text(), UserManager::saveAll);
+        finish(Diagnostic.SHUTDOWN_PLAYERS.text(), UserManager::clearAll);
+        finish(Diagnostic.SHUTDOWN_SCOREBOARDS.text(), ScoreboardManager::teardownAll);
+        finish(Diagnostic.SHUTDOWN_FORMULA.text(), MCMMO.getFormulaManager()::saveFormula);
+        finish(Diagnostic.SHUTDOWN_BLOCKS.text(), MCMMO.getPlaceStore()::saveAll);
+        finish(Diagnostic.SHUTDOWN_CLEANUP.text(), MCMMO.getPlaceStore()::cleanUp);
 
         if (Config.getInstance().getBackupsEnabled()) {
             try {
                 ZipLibrary.mcMMOBackup();
             }
             catch (IOException | RuntimeException | LinkageError e) {
-                plugin.getLogger().log(java.util.logging.Level.SEVERE, LocaleLoader.getString("Console.Plugin.BackupMissing"), e);
-                if (e instanceof NoClassDefFoundError) plugin.getLogger().info(LocaleLoader.getString("Console.Plugin.JarWarning"));
+                plugin.getLogger().log(java.util.logging.Level.SEVERE, Diagnostic.PLUGIN_BACKUP_MISSING.text(), e);
+                if (e instanceof NoClassDefFoundError) plugin.getLogger().info(Diagnostic.PLUGIN_JAR_WARNING.text());
             }
         }
     }
@@ -62,7 +62,7 @@ public final class Shutdown {
         try {
             task.run();
         } catch (RuntimeException e) {
-            plugin.getLogger().log(java.util.logging.Level.SEVERE, LocaleLoader.getString("Console.Plugin.ShutdownFailed", LocaleLoader.getString("Console.Shutdown." + action)), e);
+            plugin.getLogger().log(java.util.logging.Level.SEVERE, Diagnostic.PLUGIN_SHUTDOWN_FAILED.format(action), e);
         }
     }
 

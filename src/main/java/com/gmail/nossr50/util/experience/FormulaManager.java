@@ -17,7 +17,7 @@ import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.datatypes.experience.FormulaType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 
 public class FormulaManager {
     private final Path formulaFile;
@@ -193,7 +193,7 @@ public class FormulaManager {
             saved = previousFormula;
             return true;
         } catch (IOException e) {
-            MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Formula.SaveFailed", formulaFile, e.getMessage()));
+            MCMMO.p.getLogger().severe(Diagnostic.FORMULA_SAVE_FAILED.format(formulaFile, e.getMessage()));
             return false;
         }
     }

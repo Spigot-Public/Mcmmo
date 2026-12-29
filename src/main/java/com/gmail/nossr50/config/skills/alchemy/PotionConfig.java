@@ -16,7 +16,7 @@ import org.bukkit.potion.PotionEffectType;
 
 import com.gmail.nossr50.config.ConfigLoader;
 import com.gmail.nossr50.datatypes.skills.alchemy.AlchemyPotion;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 
 public class PotionConfig extends ConfigLoader {
     private static final String[] TIERS = { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight" };
@@ -62,12 +62,12 @@ public class PotionConfig extends ConfigLoader {
             String path = "Concoctions.Tier_" + tier + "_Ingredients";
             List<ItemStack> items = new ArrayList<ItemStack>();
             if (!config.isList(path)) {
-                warn(path, LocaleLoader.getString("Console.Alchemy.IngredientList"));
+                warn(path, Diagnostic.ALCHEMY_INGREDIENT_LIST.text());
             }
 
             for (Object ingredient : config.getList(path, Collections.emptyList())) {
                 if (!(ingredient instanceof String)) {
-                    warn(path, LocaleLoader.getString("Console.Alchemy.NonTextIngredient", String.valueOf(ingredient)));
+                    warn(path, Diagnostic.ALCHEMY_NON_TEXT_INGREDIENT.format(String.valueOf(ingredient)));
                     continue;
                 }
 
@@ -75,7 +75,7 @@ public class PotionConfig extends ConfigLoader {
                     items.add(loadIngredient((String) ingredient));
                 }
                 catch (IllegalArgumentException e) {
-                    warn(path, LocaleLoader.getString("Console.Alchemy.InvalidIngredient", ingredient, e.getMessage()));
+                    warn(path, Diagnostic.ALCHEMY_INVALID_INGREDIENT.format(ingredient, e.getMessage()));
                 }
             }
 
@@ -90,7 +90,7 @@ public class PotionConfig extends ConfigLoader {
         potionMap.clear();
         ConfigurationSection potions = config.getConfigurationSection("Potions");
         if (potions == null) {
-            warn("Potions", LocaleLoader.getString("Console.Alchemy.Definitions"));
+            warn("Potions", Diagnostic.ALCHEMY_DEFINITIONS.text());
             return;
         }
 
@@ -108,7 +108,7 @@ public class PotionConfig extends ConfigLoader {
                 identifiers.put(key, value);
             }
             catch (IllegalArgumentException e) {
-                warn("Potions." + key, LocaleLoader.getString("Console.Alchemy.InvalidPotion", e.getMessage()));
+                warn("Potions." + key, Diagnostic.ALCHEMY_INVALID_POTION.format(e.getMessage()));
             }
         }
 
@@ -187,7 +187,7 @@ public class PotionConfig extends ConfigLoader {
                 potion.getChildren().put(ingredient, value);
             }
             catch (IllegalArgumentException e) {
-                warn(children.getCurrentPath() + "." + key, LocaleLoader.getString("Console.Alchemy.InvalidRecipe", e.getMessage()));
+                warn(children.getCurrentPath() + "." + key, Diagnostic.ALCHEMY_INVALID_RECIPE.format(e.getMessage()));
             }
         }
     }
@@ -207,6 +207,6 @@ public class PotionConfig extends ConfigLoader {
     }
 
     private void warn(String path, String reason) {
-        plugin.getLogger().warning(LocaleLoader.getString("Console.Config.PotionWarning", fileName, path, reason));
+        plugin.getLogger().warning(Diagnostic.CONFIG_POTION_WARNING.format(fileName, path, reason));
     }
 }

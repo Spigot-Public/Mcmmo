@@ -16,7 +16,7 @@ import java.util.UUID;
 
 import org.bukkit.OfflinePlayer;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.MobHealthbarType;
@@ -66,7 +66,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     }
 
     private void purge(boolean byAge) {
-        MCMMO.p.getLogger().info(LocaleLoader.getString(byAge ? "Console.Database.PurgeOld" : "Console.Database.PurgePowerless"));
+        MCMMO.p.getLogger().info(byAge ? Diagnostic.DATABASE_PURGE_OLD.text() : Diagnostic.DATABASE_PURGE_POWERLESS.text());
         long now = System.currentTimeMillis();
         int[] removed = {0};
         PurgeProtection protectedUsers = PurgeProtection.snapshot();
@@ -100,11 +100,11 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
             }
         }
         if (removed[0] > 0) lastUpdate = 0;
-        MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Purged", String.valueOf(removed[0])));
+        MCMMO.p.getLogger().info(Diagnostic.DATABASE_PURGED.format(String.valueOf(removed[0])));
     }
 
     private void reportFailure(Exception e) {
-        MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.ReadFailed", MCMMO.getUsersFilePath(), e.toString()));
+        MCMMO.p.getLogger().severe(Diagnostic.DATABASE_READ_FAILED.format(MCMMO.getUsersFilePath(), e.toString()));
     }
 
     public boolean removeUser(String playerName) {
@@ -151,10 +151,10 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                     found[0] = true;
                     return replacement;
                 }, null, false);
-                if (!found[0]) MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.UserMissing", playerName));
+                if (!found[0]) MCMMO.p.getLogger().warning(Diagnostic.DATABASE_USER_MISSING.format(playerName));
                 return found[0];
             } catch (Exception e) {
-                MCMMO.p.getLogger().log(java.util.logging.Level.SEVERE, LocaleLoader.getString("Console.Database.SaveFailed", playerName), e);
+                MCMMO.p.getLogger().log(java.util.logging.Level.SEVERE, Diagnostic.DATABASE_SAVE_FAILED.format(playerName), e);
                 return false;
             }
         }
@@ -390,7 +390,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                     records.identity(fields, number);
                     return line;
                 }, null, true);
-                if (!single) MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.BatchSaved", String.valueOf(count[0])));
+                if (!single) MCMMO.p.getLogger().info(Diagnostic.DATABASE_BATCH_SAVED.format(String.valueOf(count[0])));
                 return !single || count[0] == 1;
             } catch (IOException e) {
                 reportFailure(e);
@@ -456,7 +456,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                 }
             }
             catch (Exception e) {
-                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.UserReadFailed", usersFilePath, playerName, e.toString()));
+                MCMMO.p.getLogger().severe(Diagnostic.DATABASE_USER_READ_FAILED.format(usersFilePath, playerName, e.toString()));
                 return;
             }
             finally {
@@ -499,7 +499,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                     int index = getSkillIndex(skill);
                     int cap = config.getLevelCap(skill);
                     if (Integer.parseInt(fields[index]) > cap) {
-                        MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.LimitSkill", skill.getName(), fields[USERNAME]));
+                        MCMMO.p.getLogger().warning(Diagnostic.DATABASE_LIMIT_SKILL.format(skill.getName(), fields[USERNAME]));
                         fields[index] = Integer.toString(cap);
                     }
                 }

@@ -9,7 +9,7 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.plugin.MCMMO;
 
@@ -81,7 +81,7 @@ public abstract class ConfigLoader {
 
     protected boolean noErrorsInConfig(List<String> issues) {
         for (String issue : issues) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Issue", issue));
+            plugin.getLogger().warning(Diagnostic.CONFIG_ISSUE.format(issue));
         }
 
         return issues.isEmpty();
@@ -92,7 +92,7 @@ public abstract class ConfigLoader {
             plugin.debug("No errors found in " + fileName + "!");
         }
         else {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Disabled", fileName));
+            plugin.getLogger().warning(Diagnostic.CONFIG_DISABLED.format(fileName));
             plugin.getServer().getPluginManager().disablePlugin(plugin);
             plugin.noErrorsInConfigFiles = false;
         }
@@ -103,8 +103,8 @@ public abstract class ConfigLoader {
     }
 
     public void backup() {
-        plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Outdated", fileName));
-        plugin.getLogger().warning(LocaleLoader.getString("Console.Config.BackedUp", fileName));
+        plugin.getLogger().warning(Diagnostic.CONFIG_OUTDATED.format(fileName));
+        plugin.getLogger().warning(Diagnostic.CONFIG_BACKED_UP.format(fileName));
 
         try {
             java.nio.file.Files.move(configFile.toPath(), new File(configFile.getPath() + ".old").toPath());
@@ -116,7 +116,7 @@ public abstract class ConfigLoader {
             plugin.saveResource(fileName, true);
         }
 
-        plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Reloading", fileName));
+        plugin.getLogger().warning(Diagnostic.CONFIG_RELOADING.format(fileName));
         loadFile();
         loadKeys();
     }

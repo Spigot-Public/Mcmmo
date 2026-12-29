@@ -16,9 +16,6 @@ General:
     Save_Interval: 10
     # Allow MCMMO to report on basic anonymous usage
     Stats_Tracking: true
-    # Allow MCMMO to check if a new version is available
-    Update_Check: false
-    Prefer_Beta: false
     Power_Level_Cap: 0
     # Should MCMMO truncate levels if you lower your max level cap for a skillname
     TruncateSkills: false

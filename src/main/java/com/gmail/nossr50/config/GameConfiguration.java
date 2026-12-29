@@ -8,7 +8,7 @@ import com.gmail.nossr50.config.skills.alchemy.PotionConfig;
 import com.gmail.nossr50.config.skills.repair.RepairConfigManager;
 import com.gmail.nossr50.config.skills.salvage.SalvageConfigManager;
 import com.gmail.nossr50.config.treasure.TreasureConfig;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.skills.child.ChildConfig;
@@ -73,23 +73,23 @@ public final class GameConfiguration {
 
     public static void checkModConfigs(mcMMO plugin) {
         if (!Config.getInstance().getToolModsEnabled()) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.Disabled", "tool"));
-            plugin.getLogger().info(LocaleLoader.getString("Console.Mods.Enable", "Mods.Tool_Mods_Enabled"));
+            plugin.getLogger().warning(Diagnostic.MODS_DISABLED.format("tool"));
+            plugin.getLogger().info(Diagnostic.MODS_ENABLE.format("Mods.Tool_Mods_Enabled"));
         }
 
         if (!Config.getInstance().getArmorModsEnabled()) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.Disabled", "armor"));
-            plugin.getLogger().info(LocaleLoader.getString("Console.Mods.Enable", "Mods.Armor_Mods_Enabled"));
+            plugin.getLogger().warning(Diagnostic.MODS_DISABLED.format("armor"));
+            plugin.getLogger().info(Diagnostic.MODS_ENABLE.format("Mods.Armor_Mods_Enabled"));
         }
 
         if (!Config.getInstance().getBlockModsEnabled()) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.Disabled", "block"));
-            plugin.getLogger().info(LocaleLoader.getString("Console.Mods.Enable", "Mods.Block_Mods_Enabled"));
+            plugin.getLogger().warning(Diagnostic.MODS_DISABLED.format("block"));
+            plugin.getLogger().info(Diagnostic.MODS_ENABLE.format("Mods.Block_Mods_Enabled"));
         }
 
         if (!Config.getInstance().getEntityModsEnabled()) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.Disabled", "entity"));
-            plugin.getLogger().info(LocaleLoader.getString("Console.Mods.Enable", "Mods.Entity_Mods_Enabled"));
+            plugin.getLogger().warning(Diagnostic.MODS_DISABLED.format("entity"));
+            plugin.getLogger().info(Diagnostic.MODS_ENABLE.format("Mods.Entity_Mods_Enabled"));
         }
     }
 }

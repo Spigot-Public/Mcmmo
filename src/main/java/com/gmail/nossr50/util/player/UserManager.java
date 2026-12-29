@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.metadata.MetadataValue;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.player.PendingProfileSaves;
@@ -87,8 +87,7 @@ public final class UserManager {
                 if (tracked == null || !tracked.getProfile().saveChecked()) complete = false;
             } catch (RuntimeException ex) {
                 complete = false;
-                MCMMO.p.getLogger().log(Level.SEVERE, LocaleLoader.getString(
-                        "Console.Profile.SaveFailed", player.getName(), player.getUniqueId()), ex);
+                MCMMO.p.getLogger().log(Level.SEVERE, Diagnostic.PROFILE_SAVE_FAILED.format(player.getName(), player.getUniqueId()), ex);
             }
         }
         // Bukkit may cancel queued tasks as soon as the plugin is disabled.
@@ -147,7 +146,7 @@ public final class UserManager {
 
         if (player == null) {
             if (!offlineValid) {
-                MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Profile.Missing", playerName));
+                MCMMO.p.getLogger().warning(Diagnostic.PROFILE_MISSING.format(playerName));
             }
 
             return null;

@@ -7,7 +7,7 @@ import org.bukkit.material.MaterialData;
 
 import com.gmail.nossr50.config.ConfigLoader;
 import com.gmail.nossr50.datatypes.mods.CustomEntity;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 
 import org.apache.commons.lang.ClassUtils;
 
@@ -35,8 +35,8 @@ public class CustomEntityConfig extends ConfigLoader {
                 clazz = ClassUtils.getClass(className);
             }
             catch (ClassNotFoundException e) {
-                plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.InvalidClass", className, entityName));
-                plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.EntityWarning"));
+                plugin.getLogger().warning(Diagnostic.MODS_INVALID_CLASS.format(className, entityName));
+                plugin.getLogger().warning(Diagnostic.MODS_ENTITY_WARNING.text());
             }
 
             String entityTypeName = entityName.replace("_", ".");
@@ -51,7 +51,7 @@ public class CustomEntityConfig extends ConfigLoader {
             int callOfTheWildAmount = config.getInt(entityName + ".COTW_Material_Amount");
 
             if (canBeSummoned && (callOfTheWildMaterial == null || callOfTheWildAmount == 0)) {
-                plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.CallOfWild"));
+                plugin.getLogger().warning(Diagnostic.MODS_CALL_OF_WILD.text());
                 canBeSummoned = false;
             }
 

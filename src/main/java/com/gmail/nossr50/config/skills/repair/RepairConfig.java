@@ -11,7 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import com.gmail.nossr50.config.ConfigLoader;
 import com.gmail.nossr50.datatypes.skills.ItemType;
 import com.gmail.nossr50.datatypes.skills.MaterialType;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.skills.repair.repairables.Repairable;
 import com.gmail.nossr50.skills.repair.repairables.RepairableFactory;
 import com.gmail.nossr50.util.ItemUtils;
@@ -45,7 +45,7 @@ public class RepairConfig extends ConfigLoader {
             Material itemMaterial = Material.matchMaterial(key);
 
             if (itemMaterial == null) {
-                reason.add(LocaleLoader.getString("Validation.Material", key));
+                reason.add(Diagnostic.VALIDATION_MATERIAL.format(key));
             }
 
             // Repair Material Type
@@ -82,7 +82,7 @@ public class RepairConfig extends ConfigLoader {
                     repairMaterialType = MaterialType.valueOf(repairMaterialTypeString);
                 }
                 catch (IllegalArgumentException ex) {
-                    reason.add(LocaleLoader.getString("Validation.MaterialType", key, repairMaterialTypeString));
+                    reason.add(Diagnostic.VALIDATION_MATERIAL_TYPE.format(key, repairMaterialTypeString));
                 }
             }
 
@@ -91,7 +91,7 @@ public class RepairConfig extends ConfigLoader {
             Material repairMaterial = (repairMaterialName == null ? repairMaterialType.getDefaultMaterial() : Material.matchMaterial(repairMaterialName));
 
             if (repairMaterial == null) {
-                reason.add(LocaleLoader.getString("Validation.RepairMaterial", key, repairMaterialName));
+                reason.add(Diagnostic.VALIDATION_REPAIR_MATERIAL.format(key, repairMaterialName));
             }
 
             // Maximum Durability
@@ -102,7 +102,7 @@ public class RepairConfig extends ConfigLoader {
             }
 
             if (maximumDurability <= 0) {
-                reason.add(LocaleLoader.getString("Validation.MaximumDurability", key));
+                reason.add(Diagnostic.VALIDATION_MAXIMUM_DURABILITY.format(key));
             }
 
             // Item Type
@@ -124,7 +124,7 @@ public class RepairConfig extends ConfigLoader {
                     repairItemType = ItemType.valueOf(repairItemTypeString);
                 }
                 catch (IllegalArgumentException ex) {
-                    reason.add(LocaleLoader.getString("Validation.ItemType", key, repairItemTypeString));
+                    reason.add(Diagnostic.VALIDATION_ITEM_TYPE.format(key, repairItemTypeString));
                 }
             }
 
@@ -133,7 +133,7 @@ public class RepairConfig extends ConfigLoader {
             double xpMultiplier = config.getDouble("Repairables." + key + ".XpMultiplier", 1);
 
             if (minimumLevel < 0) {
-                reason.add(LocaleLoader.getString("Validation.MinimumLevel", key, String.valueOf(minimumLevel)));
+                reason.add(Diagnostic.VALIDATION_MINIMUM_LEVEL.format(key, String.valueOf(minimumLevel)));
             }
 
             // Minimum Quantity
@@ -144,7 +144,7 @@ public class RepairConfig extends ConfigLoader {
             }
 
             if (minimumQuantity <= 0) {
-                reason.add(LocaleLoader.getString("Validation.MinimumQuantity", key));
+                reason.add(Diagnostic.VALIDATION_MINIMUM_QUANTITY.format(key));
             }
 
             if (noErrorsInRepairable(reason)) {
@@ -160,7 +160,7 @@ public class RepairConfig extends ConfigLoader {
 
     private boolean noErrorsInRepairable(List<String> issues) {
         for (String issue : issues) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Config.Issue", fileName + " - " + issue));
+            plugin.getLogger().warning(Diagnostic.CONFIG_ISSUE.format(fileName + " - " + issue));
         }
 
         return issues.isEmpty();

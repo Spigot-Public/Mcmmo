@@ -7,7 +7,7 @@ import com.gmail.nossr50.listeners.InventoryListener;
 import com.gmail.nossr50.listeners.PlayerListener;
 import com.gmail.nossr50.listeners.SelfListener;
 import com.gmail.nossr50.listeners.WorldListener;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.skills.heads.HeadRewards;
@@ -28,10 +28,10 @@ public final class ServerBindings {
 
     public void reportIntegrations(boolean healthBar) {
         PluginManager plugins = plugin.getServer().getPluginManager();
-        if (healthBar) plugin.getLogger().info(LocaleLoader.getString("Console.Plugin.HealthBar"));
+        if (healthBar) plugin.getLogger().info(Diagnostic.PLUGIN_HEALTH_BAR.text());
         if (plugins.getPlugin("NoCheatPlus") != null && plugins.getPlugin("CompatNoCheatPlus") == null) {
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Plugin.CompatMissing"));
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Plugin.CompatWarning"));
+            plugin.getLogger().warning(Diagnostic.PLUGIN_COMPAT_MISSING.text());
+            plugin.getLogger().warning(Diagnostic.PLUGIN_COMPAT_WARNING.text());
         }
     }
 

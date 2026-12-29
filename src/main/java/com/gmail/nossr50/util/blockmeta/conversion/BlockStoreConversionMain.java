@@ -4,7 +4,7 @@ import java.io.File;
 
 import org.bukkit.scheduler.BukkitScheduler;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.HiddenConfig;
 
@@ -82,7 +82,7 @@ public class BlockStoreConversionMain implements Runnable {
             return;
         }
 
-        MCMMO.p.getLogger().info(LocaleLoader.getString("Console.BlockStorage.Converted", world.getName()));
+        MCMMO.p.getLogger().info(Diagnostic.BLOCK_STORAGE_CONVERTED.format(world.getName()));
 
         this.dataDir = null;
         this.xDirs = null;

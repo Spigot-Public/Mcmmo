@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.DelayQueue;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
@@ -119,7 +119,7 @@ public class PlayerProfile {
                 if (!changed) PendingProfileSaves.complete(this);
             }
             if (!saved) {
-                MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Profile.SaveFailed", playerName, uuid));
+                MCMMO.p.getLogger().warning(Diagnostic.PROFILE_SAVE_FAILED.format(playerName, uuid));
             }
         }
     }

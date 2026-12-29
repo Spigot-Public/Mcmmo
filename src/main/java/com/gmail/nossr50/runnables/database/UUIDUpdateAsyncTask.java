@@ -8,7 +8,7 @@ import java.util.logging.Level;
 
 import org.bukkit.scheduler.BukkitRunnable;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.HiddenConfig;
@@ -41,7 +41,7 @@ public class UUIDUpdateAsyncTask extends BukkitRunnable {
     public void run() {
         size = userNames.size();
 
-        plugin.getLogger().info(LocaleLoader.getString("Console.Database.UUIDStart", String.valueOf(size)));
+        plugin.getLogger().info(Diagnostic.DATABASE_UUIDSTART.format(String.valueOf(size)));
 
         List<String> userNamesSection;
         Map<String, UUID> fetchedUUIDs = new HashMap<String, UUID>();
@@ -82,7 +82,7 @@ public class UUIDUpdateAsyncTask extends BukkitRunnable {
                     continue;
                 }
 
-                plugin.getLogger().log(Level.SEVERE, LocaleLoader.getString("Console.Database.UUIDFetchFailed"), e);
+                plugin.getLogger().log(Level.SEVERE, Diagnostic.DATABASE_UUIDFETCH_FAILED.text(), e);
                 return;
             }
 
@@ -99,7 +99,7 @@ public class UUIDUpdateAsyncTask extends BukkitRunnable {
 
         if (fetchedUUIDs.size() == 0 || MCMMO.getDatabaseManager().saveUserUUIDs(fetchedUUIDs)) {
             MCMMO.getUpgradeManager().setUpgradeCompleted(UpgradeType.ADD_UUIDS);
-            plugin.getLogger().info(LocaleLoader.getString("Console.Database.UUIDComplete"));
+            plugin.getLogger().info(Diagnostic.DATABASE_UUIDCOMPLETE.text());
         }
     }
 }

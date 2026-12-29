@@ -15,7 +15,7 @@ import com.gmail.nossr50.datatypes.experience.FormulaType;
 import com.gmail.nossr50.datatypes.skills.MaterialType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.datatypes.skills.alchemy.PotionStage;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.util.StringUtils;
 
 public class ExperienceConfig extends AutoUpdateConfigLoader {
@@ -47,40 +47,40 @@ public class ExperienceConfig extends AutoUpdateConfigLoader {
 
         /* Curve values */
         if (getMultiplier(FormulaType.EXPONENTIAL) <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Experience_Formula.Exponential_Values.multiplier", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Experience_Formula.Exponential_Values.multiplier", "0"));
         }
 
         if (getMultiplier(FormulaType.LINEAR) <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Experience_Formula.Linear_Values.multiplier", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Experience_Formula.Linear_Values.multiplier", "0"));
         }
 
         if (getExponent(FormulaType.EXPONENTIAL) <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Experience_Formula.Exponential_Values.exponent", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Experience_Formula.Exponential_Values.exponent", "0"));
         }
 
         /* Global modifier */
         if (getExperienceGainsGlobalMultiplier() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Experience_Formula.Multiplier.Global", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Experience_Formula.Multiplier.Global", "0"));
         }
 
         /* PVP modifier */
         if (getPlayerVersusPlayerXP() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Experience_Formula.Multiplier.PVP", "0"));
+            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Experience_Formula.Multiplier.PVP", "0"));
         }
 
         /* Spawned Mob modifier */
         if (getSpawnedMobXpMultiplier() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Experience_Formula.Mobspawners.Multiplier", "0"));
+            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Experience_Formula.Mobspawners.Multiplier", "0"));
         }
 
         /* Bred Mob modifier */
         if (getBredMobXpMultiplier() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Experience_Formula.Breeding.Multiplier", "0"));
+            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Experience_Formula.Breeding.Multiplier", "0"));
         }
 
         /* Conversion */
         if (getExpModifier() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Conversion.Exp_Modifier", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Conversion.Exp_Modifier", "0"));
         }
 
         /*
@@ -90,55 +90,55 @@ public class ExperienceConfig extends AutoUpdateConfigLoader {
         /* Alchemy */
         for (PotionStage potionStage : PotionStage.values()) {
             if (getPotionXP(potionStage) < 0) {
-                reason.add(LocaleLoader.getString("Validation.AtLeast", "Experience.Alchemy.Potion_Stage_" + potionStage.toNumerical(), "0"));
+                reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Experience.Alchemy.Potion_Stage_" + potionStage.toNumerical(), "0"));
             }
         }
 
         /* Archery */
         if (getArcheryDistanceMultiplier() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Experience.Archery.Distance_Multiplier", "0"));
+            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Experience.Archery.Distance_Multiplier", "0"));
         }
 
         /* Combat XP Multipliers */
         if (getAnimalsXP() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Experience.Combat.Multiplier.Animals", "0"));
+            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Experience.Combat.Multiplier.Animals", "0"));
         }
 
         if (getWitherSkeletonXP() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Experience.Combat.Multiplier.Wither_Skeleton", "0"));
+            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Experience.Combat.Multiplier.Wither_Skeleton", "0"));
         }
 
         if (getDodgeXPModifier() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Skills.Acrobatics.Dodge_XP_Modifier", "0"));
+            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Acrobatics.Dodge_XP_Modifier", "0"));
         }
 
         if (getRollXPModifier() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Skills.Acrobatics.Roll_XP_Modifier", "0"));
+            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Acrobatics.Roll_XP_Modifier", "0"));
         }
 
         if (getFallXPModifier() < 0) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Skills.Acrobatics.Fall_XP_Modifier", "0"));
+            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Acrobatics.Fall_XP_Modifier", "0"));
         }
 
         /* Fishing */
         // TODO: Add validation for each fish type once enum is available.
 
         if (getFishingShakeXP() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Experience.Fishing.Shake", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Experience.Fishing.Shake", "0"));
         }
 
         /* Repair */
         if (getRepairXPBase() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Experience.Repair.Base", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Experience.Repair.Base", "0"));
         }
 
         /* Taming */
         if (getTamingXPWolf() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Experience.Taming.Animal_Taming.Wolf", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Experience.Taming.Animal_Taming.Wolf", "0"));
         }
 
         if (getTamingXPOcelot() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Experience.Taming.Animal_Taming.Ocelot", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Experience.Taming.Animal_Taming.Ocelot", "0"));
         }
 
         /* Woodcutting */
@@ -146,16 +146,16 @@ public class ExperienceConfig extends AutoUpdateConfigLoader {
             String key = "Experience.Woodcutting." + StringUtils.getPrettyTreeSpeciesString(species).replace(" ", "_");
 
             if (config.getInt(key) <= 0) {
-                reason.add(LocaleLoader.getString("Validation.GreaterThan", key, "0"));
+                reason.add(Diagnostic.VALIDATION_GREATER_THAN.format(key, "0"));
             }
         }
 
         if (getWoodcuttingXPHugeBrownMushroom() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Experience.Woodcutting.Huge_Mushroom_Brown", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Experience.Woodcutting.Huge_Mushroom_Brown", "0"));
         }
 
         if (getWoodcuttingXPHugeRedMushroom() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Experience.Woodcutting.Huge_Mushroom_Red", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Experience.Woodcutting.Huge_Mushroom_Red", "0"));
         }
 
         return noErrorsInConfig(reason);

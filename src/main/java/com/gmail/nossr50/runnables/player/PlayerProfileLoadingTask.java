@@ -11,6 +11,7 @@ import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.runnables.commands.McScoreboardKeepTask;
 import com.gmail.nossr50.util.Misc;
@@ -62,7 +63,7 @@ public class PlayerProfileLoadingTask extends BukkitRunnable {
         if (!current()) return;
         Server server = MCMMO.p.getServer();
         if (!player.isOnline() || server.getPlayer(uuid) != player) {
-            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Profile.LoggedOut", name));
+            MCMMO.p.getLogger().info(Diagnostic.PROFILE_LOGGED_OUT.format(name));
             return;
         }
         // A delayed retry must never replace a profile that is already in use.
@@ -92,8 +93,8 @@ public class PlayerProfileLoadingTask extends BukkitRunnable {
 
     private void retry(Server server) {
         if (attempt >= MAX_TRIES) {
-            MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Profile.LoadFailed", name));
-            server.broadcast(LocaleLoader.getString("Profile.Loading.AdminFailureNotice", name), Server.BROADCAST_CHANNEL_ADMINISTRATIVE);
+            MCMMO.p.getLogger().severe(Diagnostic.PROFILE_LOAD_FAILED.format(name));
+            server.broadcast(LocaleLoader.adminProfileFailure(name), Server.BROADCAST_CHANNEL_ADMINISTRATIVE);
             player.sendMessage(LocaleLoader.getString("Profile.Loading.Failure").split("\n"));
             return;
         }

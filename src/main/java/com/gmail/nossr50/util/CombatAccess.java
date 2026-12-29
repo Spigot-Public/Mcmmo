@@ -9,6 +9,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
 import com.gmail.nossr50.plugin.MCMMO;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.locale.LocaleLoader;
 
 /** Read the optional MineageCombat service on demand, including after a plugin restart. */
@@ -35,7 +36,7 @@ public final class CombatAccess {
         catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             if (!warned) {
                 warned = true;
-                MCMMO.p.getLogger().log(Level.WARNING, LocaleLoader.getString("Console.MineageCombat.Unavailable"), failure);
+                MCMMO.p.getLogger().log(Level.WARNING, Diagnostic.MINEAGE_COMBAT_UNAVAILABLE.text(), failure);
             }
         }
 

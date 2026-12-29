@@ -132,7 +132,7 @@ final class LanguageCatalog {
             String original = map.get(key);
             if (original == null || original.equals(value) || valid(key, original, value)) map.put(key, value);
         }
-        for (String name : Arrays.asList("commands", "gameplay", "console", "validation", "core")) {
+        for (String name : Arrays.asList("commands", "gameplay", "core")) {
             String file = "locale_extra_" + name + ".properties";
             try (InputStream input = LanguageCatalog.class.getResourceAsStream(file)) {
                 if (input == null) throw new IllegalStateException("Missing packaged resource " + file);

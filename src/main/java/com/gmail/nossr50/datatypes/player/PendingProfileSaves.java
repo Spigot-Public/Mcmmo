@@ -7,7 +7,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.plugin.MCMMO;
 
 /**
@@ -60,8 +60,7 @@ public final class PendingProfileSaves {
                 if (!profile.saveChecked()) success = false;
             } catch (RuntimeException failure) {
                 success = false;
-                MCMMO.p.getLogger().log(Level.SEVERE, LocaleLoader.getString(
-                        "Console.Profile.SaveFailed", profile.getPlayerName(), profile.getUniqueId()), failure);
+                MCMMO.p.getLogger().log(Level.SEVERE, Diagnostic.PROFILE_SAVE_FAILED.format(profile.getPlayerName(), profile.getUniqueId()), failure);
             }
         }
         return success;

@@ -15,13 +15,36 @@ final class MessageStyle {
     }
 
     String display(String key, String value) {
-        if (!notification(key) || value.isEmpty()) return value;
+        return notification(key) ? withPrefix(value) : value;
+    }
+
+    String withPrefix(String value) {
+        if (value.isEmpty()) return value;
         String body = OLD_PREFIX.matcher(value.trim()).replaceFirst("");
         if (body.isEmpty() || visiblePrefix.isEmpty()) return body;
         if (body.startsWith(prefix + " ")) body = body.substring(prefix.length()).trim();
         else if (ChatColor.stripColor(body).startsWith(visiblePrefix + " ")) return body;
         if (body.isEmpty()) return "";
         return prefix + " " + (body.charAt(0) == ChatColor.COLOR_CHAR ? "" : ChatColor.WHITE.toString()) + body;
+    }
+
+    /** Only the shared prefix is configurable for this staff-only alert. */
+    static String adminProfileFailure(String prefix, String language, String playerName) {
+        String pattern;
+        switch (language) {
+            case "fr":
+                pattern = "&4[A]&c MCMMO a été incapable de charger les données du joueur &e{0}&c. "
+                        + "&dVeuillez inspecter votre installation de la base de données.";
+                break;
+            case "ko":
+                pattern = "&4[A]&c MCMMO는 &e{0}&c 플레이어 데이터 읽기가 불가능합니다. "
+                        + "&d당신의 데이터베이스 설치를 검사해주세요.";
+                break;
+            default:
+                pattern = "&4[A]&c MCMMO was unable to load the player data for &e{0}&c. "
+                        + "&dPlease inspect your database setup.";
+        }
+        return new MessageStyle(prefix).withPrefix(LocaleLoader.formatString(pattern, playerName));
     }
 
     // Prefer explicit message families. Adding a label to lang.yml cannot change an item's identity.

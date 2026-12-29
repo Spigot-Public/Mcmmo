@@ -42,7 +42,7 @@ Sounds:
 ```
 
 Use `0.0` to mute MCMMO effects or `0.5` for half volume. Individual sound
-switches still apply. The upstream update check defaults to off for new installs.
+switches still apply.
 
 ## Editing messages
 
@@ -85,9 +85,13 @@ their section. Files that already match require no writes. Set
   still use defaults in memory. Move a file aside to regenerate all entries.
 - Use `Commands.Database` for the storage names displayed by `/mmoshowdb`.
   Editing usage text and display labels does not change command syntax.
-- `Console` groups server notices, including MineageCombat and database
-  messages. Vault connection and lookup diagnostics are built into the plugin.
-  Language loading errors can still appear when the file is unreadable.
+- The plugin supplies server diagnostics, configuration validation errors
+  and the staff alert for failed profile loads. The player messages under
+  `Profile.Loading` remain editable. `Commands.Chat.Console` names the chat
+  sender when the console uses admin chat.
+- The plugin no longer checks for online updates or sends update notices.
+  Older configuration files can retain unused update settings. The server
+  can keep its shared Updater folder for other plugins.
 - Messages sent by other plugins remain in their own files. Keep potion recipes,
   treasure item definitions and gameplay settings in their existing files.
   Internal debug traces and exception details stay in the server log.

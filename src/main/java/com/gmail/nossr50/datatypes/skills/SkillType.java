@@ -17,6 +17,7 @@ import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.skills.SkillManager;
 import com.gmail.nossr50.skills.child.FamilyTree;
@@ -192,7 +193,7 @@ public enum SkillType {
         }
 
         if (!skillName.equalsIgnoreCase("all")) {
-            MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Profile.InvalidSkill", skillName));
+            MCMMO.p.getLogger().warning(Diagnostic.PROFILE_INVALID_SKILL.format(skillName));
         }
 
         return null;

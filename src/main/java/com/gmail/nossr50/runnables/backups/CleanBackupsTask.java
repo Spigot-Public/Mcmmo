@@ -1,7 +1,7 @@
 package com.gmail.nossr50.runnables.backups;
 
 import com.gmail.nossr50.config.Config;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.plugin.MCMMO;
 import java.io.File;
 import java.nio.file.Files;
@@ -29,7 +29,7 @@ public class CleanBackupsTask extends BukkitRunnable {
         Config config = Config.getInstance();
         int[] counts = rotate(new File(MCMMO.getMainDirectory(), "backup"), LocalDateTime.now(),
                 config.getKeepLast24Hours(), config.getKeepDailyLastWeek(), config.getKeepWeeklyPastMonth());
-        if (counts[0] > 0) MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Backup.Cleaned",
+        if (counts[0] > 0) MCMMO.p.getLogger().info(Diagnostic.BACKUP_CLEANED.format(
                 Integer.toString(counts[0]), Integer.toString(counts[1])));
     }
 

@@ -1,5 +1,6 @@
 package com.gmail.nossr50.config;
 
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.locale.LocaleLoader;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,168 +49,168 @@ public class Config extends AutoUpdateConfigLoader {
         List<String> reason = new ArrayList<String>();
 
         if (config.contains("Skill_Unlocks.Enabled") && !config.isBoolean("Skill_Unlocks.Enabled")) {
-            reason.add(LocaleLoader.getString("Validation.Boolean", "Skill_Unlocks.Enabled"));
+            reason.add(Diagnostic.VALIDATION_BOOLEAN.format("Skill_Unlocks.Enabled"));
         }
         for (String key : invalidCombatFlags) {
-            reason.add(LocaleLoader.getString("Validation.Boolean", key));
+            reason.add(Diagnostic.VALIDATION_BOOLEAN.format(key));
         }
 
         /* General Settings */
         if (getSaveInterval() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "General.Save_Interval", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("General.Save_Interval", "0"));
         }
 
         /* MySQL Settings */
         for (PoolIdentifier identifier : PoolIdentifier.values()) {
             if (getMySQLMaxConnections(identifier) <= 0) {
-                reason.add(LocaleLoader.getString("Validation.GreaterThan", "MySQL.Database.MaxConnections." + StringUtils.getCapitalized(identifier.toString()), "0"));
+                reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("MySQL.Database.MaxConnections." + StringUtils.getCapitalized(identifier.toString()), "0"));
             }
             if (getMySQLMaxPoolSize(identifier) <= 0) {
-                reason.add(LocaleLoader.getString("Validation.GreaterThan", "MySQL.Database.MaxPoolSize." + StringUtils.getCapitalized(identifier.toString()), "0"));
+                reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("MySQL.Database.MaxPoolSize." + StringUtils.getCapitalized(identifier.toString()), "0"));
             }
         }
 
         /* Mob Healthbar */
         if (getMobHealthbarTime() == 0) {
-            reason.add(LocaleLoader.getString("Validation.DisplayTime", "Mob_Healthbar.Display_Time"));
+            reason.add(Diagnostic.VALIDATION_DISPLAY_TIME.format("Mob_Healthbar.Display_Time"));
         }
 
         /* Scoreboards */
         if (getRankScoreboardTime() != -1 && getRankScoreboardTime() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.AboveOrDisabled", "Scoreboard.Types.Rank.Display_Time"));
+            reason.add(Diagnostic.VALIDATION_ABOVE_OR_DISABLED.format("Scoreboard.Types.Rank.Display_Time"));
         }
 
         if (getStatsScoreboardTime() != -1 && getStatsScoreboardTime() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.AboveOrDisabled", "Scoreboard.Types.Stats.Display_Time"));
+            reason.add(Diagnostic.VALIDATION_ABOVE_OR_DISABLED.format("Scoreboard.Types.Stats.Display_Time"));
         }
 
         if (getTopScoreboardTime() != -1 && getTopScoreboardTime() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.AboveOrDisabled", "Scoreboard.Types.Top.Display_Time"));
+            reason.add(Diagnostic.VALIDATION_ABOVE_OR_DISABLED.format("Scoreboard.Types.Top.Display_Time"));
         }
 
         if (getInspectScoreboardTime() != -1 && getInspectScoreboardTime() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.AboveOrDisabled", "Scoreboard.Types.Inspect.Display_Time"));
+            reason.add(Diagnostic.VALIDATION_ABOVE_OR_DISABLED.format("Scoreboard.Types.Inspect.Display_Time"));
         }
 
         if (getSkillScoreboardTime() != -1 && getSkillScoreboardTime() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.AboveOrDisabled", "Scoreboard.Types.Skill.Display_Time"));
+            reason.add(Diagnostic.VALIDATION_ABOVE_OR_DISABLED.format("Scoreboard.Types.Skill.Display_Time"));
         }
 
         if (getSkillLevelUpTime() != -1 && getSkillScoreboardTime() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.AboveOrDisabled", "Scoreboard.Types.Skill.Display_Time"));
+            reason.add(Diagnostic.VALIDATION_ABOVE_OR_DISABLED.format("Scoreboard.Types.Skill.Display_Time"));
         }
 
         if (!(getRankUseChat() || getRankUseBoard())) {
-            reason.add(LocaleLoader.getString("Validation.ScoreboardOutput", "Scoreboard.Types.Rank"));
+            reason.add(Diagnostic.VALIDATION_SCOREBOARD_OUTPUT.format("Scoreboard.Types.Rank"));
         }
 
         if (!(getTopUseChat() || getTopUseBoard())) {
-            reason.add(LocaleLoader.getString("Validation.ScoreboardOutput", "Scoreboard.Types.Top"));
+            reason.add(Diagnostic.VALIDATION_SCOREBOARD_OUTPUT.format("Scoreboard.Types.Top"));
         }
 
         if (!(getStatsUseChat() || getStatsUseBoard())) {
-            reason.add(LocaleLoader.getString("Validation.ScoreboardOutput", "Scoreboard.Types.Stats"));
+            reason.add(Diagnostic.VALIDATION_SCOREBOARD_OUTPUT.format("Scoreboard.Types.Stats"));
         }
 
         if (!(getInspectUseChat() || getInspectUseBoard())) {
-            reason.add(LocaleLoader.getString("Validation.ScoreboardOutput", "Scoreboard.Types.Inspect"));
+            reason.add(Diagnostic.VALIDATION_SCOREBOARD_OUTPUT.format("Scoreboard.Types.Inspect"));
         }
 
         /* Database Purging */
         if (getPurgeInterval() < -1) {
-            reason.add(LocaleLoader.getString("Validation.MinimumInterval", "Database_Purging.Purge_Interval", "-1"));
+            reason.add(Diagnostic.VALIDATION_MINIMUM_INTERVAL.format("Database_Purging.Purge_Interval", "-1"));
         }
 
         if (getOldUsersCutoff() != -1 && getOldUsersCutoff() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.AboveOrDisabledCutoff", "Database_Purging.Old_User_Cutoff"));
+            reason.add(Diagnostic.VALIDATION_ABOVE_OR_DISABLED_CUTOFF.format("Database_Purging.Old_User_Cutoff"));
         }
 
         /* Hardcore Mode */
         if (getHardcoreDeathStatPenaltyPercentage() < 0.01 || getHardcoreDeathStatPenaltyPercentage() > 100) {
-            reason.add(LocaleLoader.getString("Validation.Range", "Hardcore.Death_Stat_Loss.Penalty_Percentage", "0.01", "100"));
+            reason.add(Diagnostic.VALIDATION_RANGE.format("Hardcore.Death_Stat_Loss.Penalty_Percentage", "0.01", "100"));
         }
 
         if (getHardcoreVampirismStatLeechPercentage() < 0.01 || getHardcoreVampirismStatLeechPercentage() > 100) {
-            reason.add(LocaleLoader.getString("Validation.Range", "Hardcore.Vampirism.Leech_Percentage", "0.01", "100"));
+            reason.add(Diagnostic.VALIDATION_RANGE.format("Hardcore.Vampirism.Leech_Percentage", "0.01", "100"));
         }
 
         /* Items */
         if (getChimaeraUseCost() < 1 || getChimaeraUseCost() > 64) {
-            reason.add(LocaleLoader.getString("Validation.Range", "Items.Chimaera_Wing.Use_Cost", "1", "64"));
+            reason.add(Diagnostic.VALIDATION_RANGE.format("Items.Chimaera_Wing.Use_Cost", "1", "64"));
         }
 
         if (getChimaeraRecipeCost() < 1 || getChimaeraRecipeCost() > 9) {
-            reason.add(LocaleLoader.getString("Validation.Range", "Items.Chimaera_Wing.Recipe_Cost", "1", "9"));
+            reason.add(Diagnostic.VALIDATION_RANGE.format("Items.Chimaera_Wing.Recipe_Cost", "1", "9"));
         }
 
         if (getChimaeraItem() == null) {
-            reason.add(LocaleLoader.getString("Validation.Invalid", "Items.Chimaera_Wing.Item_Name"));
+            reason.add(Diagnostic.VALIDATION_INVALID.format("Items.Chimaera_Wing.Item_Name"));
         }
 
         /* Particles */
         if (getLevelUpEffectsTier() < 1) {
-            reason.add(LocaleLoader.getString("Validation.AtLeast", "Particles.LevelUp_Tier", "1"));
+            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Particles.LevelUp_Tier", "1"));
         }
 
         /* Inspect command distance */
         if (getInspectDistance() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Commands.inspect.Max_Distance", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Commands.inspect.Max_Distance", "0"));
         }
 
         if (getTreeFellerThreshold() <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Abilities.Limits.Tree_Feller_Threshold", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Abilities.Limits.Tree_Feller_Threshold", "0"));
         }
 
         if (getDetonatorItem() == null) {
-            reason.add(LocaleLoader.getString("Validation.Invalid", "Skills.Mining.Detonator_Item"));
+            reason.add(Diagnostic.VALIDATION_INVALID.format("Skills.Mining.Detonator_Item"));
         }
 
         if (getRepairAnvilMaterial() == null) {
-            reason.add(LocaleLoader.getString("Validation.InvalidMaterialSetting", "Skills.Repair.Anvil_Type"));
+            reason.add(Diagnostic.VALIDATION_INVALID_MATERIAL_SETTING.format("Skills.Repair.Anvil_Type"));
         }
 
         if (getSalvageAnvilMaterial() == null) {
-            reason.add(LocaleLoader.getString("Validation.Invalid", "Skills.Repair.Salvage_Anvil_Type"));
+            reason.add(Diagnostic.VALIDATION_INVALID.format("Skills.Repair.Salvage_Anvil_Type"));
         }
 
         if (getRepairAnvilMaterial() == getSalvageAnvilMaterial()) {
-            reason.add(LocaleLoader.getString("Validation.DuplicateAnvil"));
+            reason.add(Diagnostic.VALIDATION_DUPLICATE_ANVIL.text());
         }
 
         if (getTamingCOTWMaterial(EntityType.WOLF) == null) {
-            reason.add(LocaleLoader.getString("Validation.InvalidMaterialSetting", "Skills.Taming.Call_Of_The_Wild.Wolf.Item_Material"));
+            reason.add(Diagnostic.VALIDATION_INVALID_MATERIAL_SETTING.format("Skills.Taming.Call_Of_The_Wild.Wolf.Item_Material"));
         }
 
         if (getTamingCOTWMaterial(EntityType.OCELOT) == null) {
-            reason.add(LocaleLoader.getString("Validation.InvalidMaterialSetting", "Skills.Taming.Call_Of_The_Wild.Ocelot.Item_Material"));
+            reason.add(Diagnostic.VALIDATION_INVALID_MATERIAL_SETTING.format("Skills.Taming.Call_Of_The_Wild.Ocelot.Item_Material"));
         }
 
         if (getTamingCOTWMaterial(EntityType.HORSE) == null) {
-            reason.add(LocaleLoader.getString("Validation.InvalidMaterialSetting", "Skills.Taming.Call_Of_The_Wild.Horse.Item_Material"));
+            reason.add(Diagnostic.VALIDATION_INVALID_MATERIAL_SETTING.format("Skills.Taming.Call_Of_The_Wild.Horse.Item_Material"));
         }
 
         if (getTamingCOTWCost(EntityType.WOLF) <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Skills.Taming.Call_Of_The_Wild.Wolf.Item_Amount", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Skills.Taming.Call_Of_The_Wild.Wolf.Item_Amount", "0"));
         }
 
         if (getTamingCOTWCost(EntityType.OCELOT) <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Skills.Taming.Call_Of_The_Wild.Ocelot.Item_Amount", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Skills.Taming.Call_Of_The_Wild.Ocelot.Item_Amount", "0"));
         }
 
         if (getTamingCOTWCost(EntityType.HORSE) <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Skills.Taming.Call_Of_The_Wild.Horse.Item_Amount", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Skills.Taming.Call_Of_The_Wild.Horse.Item_Amount", "0"));
         }
 
         if (getTamingCOTWAmount(EntityType.WOLF) <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Skills.Taming.Call_Of_The_Wild.Wolf.Summon_Amount", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Skills.Taming.Call_Of_The_Wild.Wolf.Summon_Amount", "0"));
         }
 
         if (getTamingCOTWAmount(EntityType.OCELOT) <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Skills.Taming.Call_Of_The_Wild.Ocelot.Summon_Amount", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Skills.Taming.Call_Of_The_Wild.Ocelot.Summon_Amount", "0"));
         }
 
         if (getTamingCOTWAmount(EntityType.HORSE) <= 0) {
-            reason.add(LocaleLoader.getString("Validation.GreaterThan", "Skills.Taming.Call_Of_The_Wild.Horse.Summon_Amount", "0"));
+            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Skills.Taming.Call_Of_The_Wild.Horse.Summon_Amount", "0"));
         }
 
         return noErrorsInConfig(reason);
@@ -229,8 +230,6 @@ public class Config extends AutoUpdateConfigLoader {
     public boolean getDonateMessageEnabled() { return config.getBoolean("Commands.mcmmo.Donate_Message", true); }
     public int getSaveInterval() { return config.getInt("General.Save_Interval", 10); }
     public boolean getStatsTrackingEnabled() { return config.getBoolean("General.Stats_Tracking", true); }
-    public boolean getUpdateCheckEnabled() { return config.getBoolean("General.Update_Check", true); }
-    public boolean getPreferBeta() { return config.getBoolean("General.Prefer_Beta", false); }
     public boolean getVerboseLoggingEnabled() { return config.getBoolean("General.Verbose_Logging", false); }
 
     public String getAdminChatPrefix() { return LocaleLoader.getString("Chat.AdminPrefix"); }

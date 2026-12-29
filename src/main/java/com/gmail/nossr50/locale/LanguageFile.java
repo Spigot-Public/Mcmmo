@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -35,7 +36,7 @@ final class LanguageFile {
             "MCMMO.PlayerNotFound", "MCMMO.IncorrectUsage", "MCMMO.NoSkillNote");
     private static final List<String> FIRST = Arrays.asList("MCMMO", "MOTD", "Head_Rewards", "Chat",
             "Commands", "Inspect", "Teleport", "Stats", "Scoreboard", "Profile");
-    private static final List<String> LAST = Arrays.asList("Guides", "Console", "Validation");
+    private static final List<String> LAST = Collections.singletonList("Guides");
     static final int MAX_BYTES = 4 * 1024 * 1024;
     private static final String HEADER = "# MCMMO | lang.yml";
     private static final String ORIGIN = "# Generated from locale ";
@@ -55,7 +56,7 @@ final class LanguageFile {
 
     static String render(Map<String, String> defaults, String locale) {
         StringBuilder out = new StringBuilder(96000);
-        out.append(HEADER).append(" | format 5\n").append(ORIGIN).append(locale).append('\n')
+        out.append(HEADER).append(" | format 6\n").append(ORIGIN).append(locale).append('\n')
             .append("# Edit the text on the right. Keep the keys and their capitalization.\n")
             .append("# Use & color codes. Keep {0}, {1}, etc. where you want the values to appear.\n")
             .append("# The version line is under MOTD.Version. Permission denials use MCMMO.NoPermission.\n")
@@ -78,8 +79,6 @@ final class LanguageFile {
                     out.append("# {0} is the sender's display name.\n");
                 } else if (section.equals("Scoreboard")) {
                     out.append("# Keep scoreboard labels short for Minecraft 1.8.8.\n");
-                } else if (section.equals("Console")) {
-                    out.append("# Server notices and warnings. Keep the numbered values for troubleshooting.\n");
                 }
                 if (!section.isEmpty()) out.append(keyText(section)).append(":\n");
             }
@@ -137,6 +136,7 @@ final class LanguageFile {
         if (first.equals(HEADER + " | format 3")) return 3;
         if (first.equals(HEADER + " | format 4")) return 4;
         if (first.equals(HEADER + " | format 5")) return 5;
+        if (first.equals(HEADER + " | format 6")) return 6;
         return 0;
     }
 

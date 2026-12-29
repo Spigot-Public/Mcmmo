@@ -21,7 +21,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.datatypes.skills.ModConfigType;
 import com.gmail.nossr50.util.Misc;
@@ -58,7 +58,7 @@ public class McImportCommand implements CommandExecutor {
         Path directory = new File(MCMMO.getModDirectory()).toPath();
         Path input = directory.resolve("import").resolve("import.log");
         Path output = directory.resolve("output");
-        MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Import.Starting"));
+        MCMMO.p.getLogger().info(Diagnostic.IMPORT_STARTING.text());
         fileAmount = 0;
         Map<ModConfigType, Set<String>> materials = new EnumMap<>(ModConfigType.class);
         try (BufferedReader reader = Files.newBufferedReader(input, StandardCharsets.UTF_8)) {
@@ -69,8 +69,8 @@ public class McImportCommand implements CommandExecutor {
                 materials.computeIfAbsent(ModConfigType.getModConfigType(material), key -> new LinkedHashSet<>()).add(material);
             }
         } catch (NoSuchFileException e) {
-            MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Import.MissingFile", input));
-            MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Import.CopyLog", input.getParent()));
+            MCMMO.p.getLogger().warning(Diagnostic.IMPORT_MISSING_FILE.format(input));
+            MCMMO.p.getLogger().warning(Diagnostic.IMPORT_COPY_LOG.format(input.getParent()));
             return false;
         } catch (IOException e) {
             MCMMO.p.getLogger().log(Level.SEVERE, e.getMessage(), e);
@@ -81,7 +81,7 @@ public class McImportCommand implements CommandExecutor {
             Files.createDirectories(output);
             if (Files.isSymbolicLink(output)) throw new IOException(output.toString());
         } catch (IOException e) {
-            MCMMO.p.getLogger().log(Level.SEVERE, LocaleLoader.getString("Console.Import.CreateFolder", output), e);
+            MCMMO.p.getLogger().log(Level.SEVERE, Diagnostic.IMPORT_CREATE_FOLDER.format(output), e);
             return false;
         }
 
@@ -92,7 +92,7 @@ public class McImportCommand implements CommandExecutor {
             }
             if (!createOutput(output, entry.getKey(), byMod)) return false;
         }
-        MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Import.Complete", String.valueOf(fileAmount)));
+        MCMMO.p.getLogger().info(Diagnostic.IMPORT_COMPLETE.format(String.valueOf(fileAmount)));
         return true;
     }
 
@@ -100,9 +100,9 @@ public class McImportCommand implements CommandExecutor {
         String type = modConfigType.name().toLowerCase(java.util.Locale.ROOT);
         for (String modName : materialNames.keySet()) {
             Path output = directory.resolve(modName + "." + type + ".yml");
-            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Import.Creating", output.getFileName()));
+            MCMMO.p.getLogger().info(Diagnostic.IMPORT_CREATING.format(output.getFileName()));
             if (!directory.equals(output.getParent()) || Files.isSymbolicLink(output)) {
-                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Import.DeleteFile", output));
+                MCMMO.p.getLogger().severe(Diagnostic.IMPORT_DELETE_FILE.format(output));
                 return false;
             }
             try {
@@ -111,7 +111,7 @@ public class McImportCommand implements CommandExecutor {
                 HashMap<String, ArrayList<String>> configSections = getConfigSections(modConfigType, modName, materialNames);
 
                 if (configSections == null) {
-                    MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Import.UnknownType", type));
+                    MCMMO.p.getLogger().severe(Diagnostic.IMPORT_UNKNOWN_TYPE.format(type));
                     return false;
                 }
 
@@ -130,7 +130,7 @@ public class McImportCommand implements CommandExecutor {
                 SafeFiles.writeIfUnchanged(output, original, writer.toString().getBytes(StandardCharsets.UTF_8));
                 fileAmount++;
             } catch (IOException e) {
-                MCMMO.p.getLogger().log(Level.SEVERE, LocaleLoader.getString("Console.Import.CreateFile", output), e);
+                MCMMO.p.getLogger().log(Level.SEVERE, Diagnostic.IMPORT_CREATE_FILE.format(output), e);
                 return false;
             }
         }

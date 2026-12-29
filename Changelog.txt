@@ -9,6 +9,14 @@ Key:
 
 MCMMO 1.0.0 for Minecraft 1.8.8
 
+Server diagnostics
+ - Removed the upstream online version check, notification permissions,
+   configuration options, update notices and downloader.
+ ! Moved server logs, configuration errors and the staff profile failure
+   alert into Java. Player profile messages remain editable.
+ ! Upgrade generated language files to format 6 and save the previous
+   version in recovery before removing obsolete entries.
+
 Plugin name
  ! Standardized the plugin name, JAR, data folder, language section, command
    descriptions, scoreboards and notifications on MCMMO.

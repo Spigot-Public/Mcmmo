@@ -73,6 +73,10 @@ public final class LocaleLoader {
         return original == null ? '!' + key + '!' : original;
     }
 
+    public static String adminProfileFailure(String playerName) {
+        return MessageStyle.adminProfileFailure(getString("MCMMO.Prefix"), getCurrentLocale().getLanguage(), playerName);
+    }
+
     public static String[] getLines(String key) {
         String text = getString(key);
         return text.isEmpty() ? new String[0] : text.split("\n", -1);
@@ -93,7 +97,7 @@ public final class LocaleLoader {
         }
     }
 
-    private static String render(String text, Object[] args) {
+    static String render(String text, Object[] args) {
         if (args == null || args.length == 0 || text.indexOf('{') == -1) return text;
         return new MessageFormat(text.replace("'", "''"), Locale.US).format(args);
     }

@@ -5,7 +5,6 @@ import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.runnables.SaveTimerTask;
-import com.gmail.nossr50.runnables.UpdaterResultAsyncTask;
 import com.gmail.nossr50.runnables.backups.CleanBackupsTask;
 import com.gmail.nossr50.runnables.database.UserPurgeTask;
 import com.gmail.nossr50.runnables.player.ClearRegisteredXPGainTask;
@@ -46,6 +45,5 @@ public final class PluginTasks {
         if (plugin.getServer().getPluginManager().getPlugin("Vault") != null) {
             plugin.getServer().getScheduler().runTask(plugin, plugin.getEconomy()::logConnection);
         }
-        if (config.getUpdateCheckEnabled()) new UpdaterResultAsyncTask(plugin).runTaskAsynchronously(plugin);
     }
 }

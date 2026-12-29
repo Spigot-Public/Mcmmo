@@ -1,6 +1,6 @@
 package com.gmail.nossr50.config;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -79,7 +79,7 @@ public abstract class AutoUpdateConfigLoader extends ConfigLoader {
             }
         }
         catch (IOException | InvalidConfigurationException | YAMLException e) {
-            plugin.getLogger().log(Level.WARNING, LocaleLoader.getString("Console.Config.UpdateFailed", getFile()), e);
+            plugin.getLogger().log(Level.WARNING, Diagnostic.CONFIG_UPDATE_FAILED.format(getFile()), e);
         }
     }
 

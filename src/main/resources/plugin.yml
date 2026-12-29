@@ -1145,7 +1145,6 @@ permissions:
             mcmmo.chat.adminchat: true
             mcmmo.commands.defaultsop: true
             mcmmo.item.all: true
-            mcmmo.tools.all: true
     mcmmo.item.*:
         default: false
         description: Implies all mcmmo.item permissions
@@ -1898,16 +1897,3 @@ permissions:
     mcmmo.showversion:
         default: true
         description: Show the MCMMO version in the login message.
-    mcmmo.tools.*:
-        default: false
-        description: Implies all mcmmo.tools permissions.
-        children:
-            mcmmo.tools.all: true 
-    mcmmo.tools.all:
-        default: false
-        description: Implies all mcmmo.tools permissions.
-        children:
-            mcmmo.tools.updatecheck: true
-    mcmmo.tools.updatecheck:
-        default: false
-        description: Notifies admins if there is a new version of MCMMO available

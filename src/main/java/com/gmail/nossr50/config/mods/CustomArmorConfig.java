@@ -11,7 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import com.gmail.nossr50.config.ConfigLoader;
 import com.gmail.nossr50.datatypes.skills.ItemType;
 import com.gmail.nossr50.datatypes.skills.MaterialType;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.skills.repair.repairables.Repairable;
 import com.gmail.nossr50.skills.repair.repairables.RepairableFactory;
 import com.gmail.nossr50.util.skills.SkillUtils;
@@ -66,7 +66,7 @@ public class CustomArmorConfig extends ConfigLoader {
             Material armorMaterial = Material.matchMaterial(armorName);
 
             if (armorMaterial == null) {
-                plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.InvalidMaterial", armorName));
+                plugin.getLogger().warning(Diagnostic.MODS_INVALID_MATERIAL.format(armorName));
                 continue;
             }
 
@@ -74,7 +74,7 @@ public class CustomArmorConfig extends ConfigLoader {
             Material repairMaterial = Material.matchMaterial(config.getString(armorType + "." + armorName + ".Repair_Material", ""));
 
             if (repairable && (repairMaterial == null)) {
-                plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.IncompleteRepair", armorName));
+                plugin.getLogger().warning(Diagnostic.MODS_INCOMPLETE_REPAIR.format(armorName));
                 repairable = false;
             }
 

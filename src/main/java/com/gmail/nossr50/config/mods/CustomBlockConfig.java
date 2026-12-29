@@ -11,7 +11,7 @@ import org.bukkit.material.MaterialData;
 
 import com.gmail.nossr50.config.ConfigLoader;
 import com.gmail.nossr50.datatypes.mods.CustomBlock;
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 
 public class CustomBlockConfig extends ConfigLoader {
     private boolean needsUpdate = false;
@@ -69,7 +69,7 @@ public class CustomBlockConfig extends ConfigLoader {
             Material blockMaterial = Material.matchMaterial(blockInfo[0]);
 
             if (blockMaterial == null) {
-                plugin.getLogger().warning(LocaleLoader.getString("Console.Mods.InvalidMaterial", blockInfo[0]));
+                plugin.getLogger().warning(Diagnostic.MODS_INVALID_MATERIAL.format(blockInfo[0]));
                 continue;
             }
 

@@ -13,7 +13,7 @@ import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.event.world.WorldInitEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.util.blockmeta.conversion.BlockStoreConversionMain;
@@ -54,7 +54,7 @@ public class WorldListener implements Listener {
             return;
         }
 
-        plugin.getLogger().info(LocaleLoader.getString("Console.BlockStorage.Converting", world.getName()));
+        plugin.getLogger().info(Diagnostic.BLOCK_STORAGE_CONVERTING.format(world.getName()));
 
         new BlockStoreConversionMain(world).run();
     }

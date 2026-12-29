@@ -1,6 +1,6 @@
 package com.gmail.nossr50.database;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.DirectoryNotEmptyException;
@@ -47,7 +47,7 @@ public final class LegacyDataMigration {
                 requireDirectory(recovery);
                 Path archive = recovery.resolve("legacy-data-" + UUID.randomUUID());
                 Files.move(old, archive, StandardCopyOption.ATOMIC_MOVE);
-                log.accept(LocaleLoader.getString("Console.Database.Migrated", old, archive));
+                log.accept(Diagnostic.DATABASE_MIGRATED.format(old, archive));
             }
         }
     }

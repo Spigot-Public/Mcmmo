@@ -12,7 +12,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.plugin.Plugin;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.util.player.UserManager;
 
@@ -62,7 +62,7 @@ public final class WolfProtection {
             long now = System.nanoTime();
             if (lastWarning == 0 || now - lastWarning > 60_000_000_000L) {
                 lastWarning = now;
-                MCMMO.p.getLogger().log(Level.WARNING, LocaleLoader.getString("Console.Taming.ProtectionFailed"), failure);
+                MCMMO.p.getLogger().log(Level.WARNING, Diagnostic.TAMING_PROTECTION_FAILED.text(), failure);
             }
             return false;
         }

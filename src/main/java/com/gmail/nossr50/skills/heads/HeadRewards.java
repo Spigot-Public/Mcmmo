@@ -38,6 +38,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.SkillType;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.player.UserManager;
@@ -74,7 +75,7 @@ public final class HeadRewards implements Listener {
             plugin.getServer().getPluginManager().registerEvents(this, plugin);
         }
         catch (IOException | GeneralSecurityException | IllegalArgumentException e) {
-            plugin.getLogger().log(Level.SEVERE, LocaleLoader.getString("Console.Heads.EnableFailed"), e);
+            plugin.getLogger().log(Level.SEVERE, Diagnostic.HEADS_ENABLE_FAILED.text(), e);
         }
     }
 
@@ -168,7 +169,7 @@ public final class HeadRewards implements Listener {
             event.getDrops().add(item);
         }
         catch (IOException e) {
-            plugin.getLogger().log(Level.WARNING, LocaleLoader.getString("Console.Heads.CooldownFailed"), e);
+            plugin.getLogger().log(Level.WARNING, Diagnostic.HEADS_COOLDOWN_FAILED.text(), e);
         }
     }
 
@@ -250,7 +251,7 @@ public final class HeadRewards implements Listener {
                 }
             }
             catch (ReflectiveOperationException | LinkageError e) {
-                plugin.getLogger().log(Level.WARNING, LocaleLoader.getString("Console.Heads.RedeemFailed", voucher.id), e);
+                plugin.getLogger().log(Level.WARNING, Diagnostic.HEADS_REDEEM_FAILED.format(voucher.id), e);
             }
         }
         message(player, "Unavailable", owner, voucher.credits);
@@ -292,7 +293,7 @@ public final class HeadRewards implements Listener {
         }
         if (!warned) {
             warned = true;
-            plugin.getLogger().warning(LocaleLoader.getString("Console.Heads.MissingProvider"));
+            plugin.getLogger().warning(Diagnostic.HEADS_MISSING_PROVIDER.text());
         }
         return null;
     }

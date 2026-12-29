@@ -19,7 +19,7 @@ import java.util.concurrent.locks.ReentrantLock;
 
 import org.bukkit.scheduler.BukkitRunnable;
 
-import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.MobHealthbarType;
@@ -132,8 +132,8 @@ public final class SQLDatabaseManager implements DatabaseManager {
         massUpdateLock.lock();
         try (Connection connection = getConnection(PoolIdentifier.MISC)) {
             MCMMO.p.getLogger().info(byAge
-                    ? LocaleLoader.getString("Console.Database.PurgeInactive", String.valueOf(PURGE_TIME / 2630000000L))
-                    : LocaleLoader.getString("Console.Database.PurgePowerless"));
+                    ? Diagnostic.DATABASE_PURGE_INACTIVE.format(String.valueOf(PURGE_TIME / 2630000000L))
+                    : Diagnostic.DATABASE_PURGE_POWERLESS.text());
             PurgeProtection protectedUsers = PurgeProtection.snapshot();
             String condition = byAge ? "((UNIX_TIMESTAMP() - u.lastlogin) > " + PURGE_TIME + ")"
                     : "s.taming = 0 AND s.mining = 0 AND s.woodcutting = 0 AND s.repair = 0 "
@@ -150,7 +150,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 protectedUsers.bind(statement);
                 // The joined primary keys ensure exactly five affected rows per deleted account.
                 int purged = statement.executeUpdate() / 5;
-                MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Purged", String.valueOf(purged)));
+                MCMMO.p.getLogger().info(Diagnostic.DATABASE_PURGED.format(String.valueOf(purged)));
             }
         } catch (SQLException ex) {
             printErrors(ex);
@@ -216,7 +216,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             if (id == -1) {
                 id = newUser(connection, profile.getPlayerName(), profile.getUniqueId());
                 if (id == -1) {
-                    MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.CreateFailed", profile.getPlayerName()));
+                    MCMMO.p.getLogger().severe(Diagnostic.SQL_CREATE_FAILED.format(profile.getPlayerName()));
                     return false;
                 }
             }
@@ -228,7 +228,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             success &= (statement.executeUpdate() != 0);
             statement.close();
             if (!success) {
-                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.LoginFailed", profile.getPlayerName()));
+                MCMMO.p.getLogger().severe(Diagnostic.SQL_LOGIN_FAILED.format(profile.getPlayerName()));
                 return false;
             }
 
@@ -250,7 +250,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             success = (statement.executeUpdate() != 0);
             statement.close();
             if (!success) {
-                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.CooldownsFailed", profile.getPlayerName()));
+                MCMMO.p.getLogger().severe(Diagnostic.SQL_COOLDOWNS_FAILED.format(profile.getPlayerName()));
                 return false;
             }
 
@@ -261,7 +261,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             success = (statement.executeUpdate() != 0);
             statement.close();
             if (!success) {
-                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.DisplayFailed", profile.getPlayerName()));
+                MCMMO.p.getLogger().severe(Diagnostic.SQL_DISPLAY_FAILED.format(profile.getPlayerName()));
                 return false;
             }
         }
@@ -298,7 +298,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             success &= (statement.executeUpdate() != 0);
             statement.close();
             if (!success) {
-                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.SkillsFailed", profile.getPlayerName()));
+                MCMMO.p.getLogger().severe(Diagnostic.SQL_SKILLS_FAILED.format(profile.getPlayerName()));
                 return false;
             }
 
@@ -324,7 +324,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             success &= (statement.executeUpdate() != 0);
             statement.close();
             if (!success) {
-                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.ExperienceFailed", profile.getPlayerName()));
+                MCMMO.p.getLogger().severe(Diagnostic.SQL_EXPERIENCE_FAILED.format(profile.getPlayerName()));
                 return false;
             }
             return true;
@@ -416,7 +416,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             resultSet = statement.getGeneratedKeys();
 
             if (!resultSet.next()) {
-                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.AccountFailed"));
+                MCMMO.p.getLogger().severe(Diagnostic.SQL_ACCOUNT_FAILED.text());
                 return -1;
             }
 
@@ -799,7 +799,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 }
             }
 
-            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.Orphans"));
+            MCMMO.p.getLogger().info(Diagnostic.SQL_ORPHANS.text());
             createStatement = connection.createStatement();
             createStatement.executeUpdate("DELETE FROM `" + tablePrefix + "experience` WHERE NOT EXISTS (SELECT * FROM `" + tablePrefix + "users` `u` WHERE `" + tablePrefix + "experience`.`user_id` = `u`.`id`)");
             createStatement.executeUpdate("DELETE FROM `" + tablePrefix + "huds` WHERE NOT EXISTS (SELECT * FROM `" + tablePrefix + "users` `u` WHERE `" + tablePrefix + "huds`.`user_id` = `u`.`id`)");
@@ -1021,10 +1021,10 @@ public final class SQLDatabaseManager implements DatabaseManager {
 
     private void printErrors(SQLException ex) {
         StackTraceElement element = ex.getStackTrace()[0];
-        MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.Location", element.getClassName(), element.getMethodName(), String.valueOf(element.getLineNumber())));
-        MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.Exception", ex.getMessage()));
-        MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.State", ex.getSQLState()));
-        MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.VendorError", String.valueOf(ex.getErrorCode())));
+        MCMMO.p.getLogger().severe(Diagnostic.SQL_LOCATION.format(element.getClassName(), element.getMethodName(), String.valueOf(element.getLineNumber())));
+        MCMMO.p.getLogger().severe(Diagnostic.SQL_EXCEPTION.format(ex.getMessage()));
+        MCMMO.p.getLogger().severe(Diagnostic.SQL_STATE.format(ex.getSQLState()));
+        MCMMO.p.getLogger().severe(Diagnostic.SQL_VENDOR_ERROR.format(String.valueOf(ex.getErrorCode())));
     }
 
     public DatabaseType getDatabaseType() {
@@ -1042,7 +1042,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 return;
             }
             resultSet.close();
-            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.DropUniqueness"));
+            MCMMO.p.getLogger().info(Diagnostic.SQL_DROP_UNIQUENESS.text());
             statement.execute("ALTER TABLE `" + tablePrefix + "users` " 
                     + "DROP INDEX `user`,"
                     + "ADD INDEX `user` (`user`(20) ASC)");
@@ -1057,7 +1057,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             statement.executeQuery("SELECT `alchemy` FROM `" + tablePrefix + "skills` LIMIT 1");
         }
         catch (SQLException ex) {
-            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.Alchemy"));
+            MCMMO.p.getLogger().info(Diagnostic.SQL_ALCHEMY.text());
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "skills` ADD `alchemy` int(10) NOT NULL DEFAULT '0'");
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "experience` ADD `alchemy` int(10) NOT NULL DEFAULT '0'");
         }
@@ -1068,7 +1068,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             statement.executeQuery("SELECT `blast_mining` FROM `" + tablePrefix + "cooldowns` LIMIT 1");
         }
         catch (SQLException ex) {
-            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.BlastMining"));
+            MCMMO.p.getLogger().info(Diagnostic.SQL_BLAST_MINING.text());
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "cooldowns` ADD `blast_mining` int(32) NOT NULL DEFAULT '0'");
         }
     }
@@ -1078,7 +1078,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             statement.executeQuery("SELECT `fishing` FROM `" + tablePrefix + "skills` LIMIT 1");
         }
         catch (SQLException ex) {
-            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.Fishing"));
+            MCMMO.p.getLogger().info(Diagnostic.SQL_FISHING.text());
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "skills` ADD `fishing` int(10) NOT NULL DEFAULT '0'");
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "experience` ADD `fishing` int(10) NOT NULL DEFAULT '0'");
         }
@@ -1089,7 +1089,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             statement.executeQuery("SELECT `mobhealthbar` FROM `" + tablePrefix + "huds` LIMIT 1");
         }
         catch (SQLException ex) {
-            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.HealthBars"));
+            MCMMO.p.getLogger().info(Diagnostic.SQL_HEALTH_BARS.text());
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "huds` ADD `mobhealthbar` varchar(50) NOT NULL DEFAULT '" + Config.getInstance().getMobHealthbarDefault() + "'");
         }
     }
@@ -1099,7 +1099,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             statement.executeQuery("SELECT `scoreboardtips` FROM `" + tablePrefix + "huds` LIMIT 1");
         }
         catch (SQLException ex) {
-            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.ScoreboardTips"));
+            MCMMO.p.getLogger().info(Diagnostic.SQL_SCOREBOARD_TIPS.text());
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "huds` ADD `scoreboardtips` int(10) NOT NULL DEFAULT '0' ;");
         }
     }
@@ -1112,7 +1112,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             resultSet.last();
 
             if (resultSet.getRow() != SkillType.NON_CHILD_SKILLS.size()) {
-                MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.IndexTables"));
+                MCMMO.p.getLogger().info(Diagnostic.SQL_INDEX_TABLES.text());
 
                 for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
                     String skill_name = skill.name().toLowerCase(java.util.Locale.ROOT);
@@ -1151,7 +1151,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             }
 
             if (!column_exists) {
-                MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.AddUUIDs"));
+                MCMMO.p.getLogger().info(Diagnostic.SQL_ADD_UUIDS.text());
                 statement.executeUpdate("ALTER TABLE `" + tablePrefix + "users` ADD `uuid` varchar(36) NULL DEFAULT NULL");
                 statement.executeUpdate("ALTER TABLE `" + tablePrefix + "users` ADD UNIQUE INDEX `uuid` (`uuid`) USING BTREE");
             }
@@ -1216,7 +1216,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             }
 
             if (column_exists) {
-                MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.RemoveHud"));
+                MCMMO.p.getLogger().info(Diagnostic.SQL_REMOVE_HUD.text());
                 statement.executeUpdate("ALTER TABLE `" + tablePrefix + "huds` DROP COLUMN `hudtype`");
             }
         }
