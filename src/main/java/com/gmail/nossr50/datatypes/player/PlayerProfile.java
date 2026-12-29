@@ -31,6 +31,9 @@ public class PlayerProfile {
     /* HUDs */
     private MobHealthbarType mobHealthbarType;
     private int scoreboardTipsShown;
+    // Unset preferences follow the server defaults until the player chooses a value.
+    private volatile Boolean notificationPreference;
+    private volatile Boolean abilityPreference;
 
     /* Skill Data */
     private final Map<SkillType, Integer>   skills     = new HashMap<SkillType, Integer>();   // Skill & Level
@@ -75,10 +78,18 @@ public class PlayerProfile {
     }
 
     public PlayerProfile(String playerName, UUID uuid, Map<SkillType, Integer> levelData, Map<SkillType, Float> xpData, Map<AbilityType, Integer> cooldownData, MobHealthbarType mobHealthbarType, int scoreboardTipsShown) {
+        this(playerName, uuid, levelData, xpData, cooldownData, mobHealthbarType, scoreboardTipsShown, null, null);
+    }
+
+    public PlayerProfile(String playerName, UUID uuid, Map<SkillType, Integer> levelData, Map<SkillType, Float> xpData,
+                         Map<AbilityType, Integer> cooldownData, MobHealthbarType mobHealthbarType, int scoreboardTipsShown,
+                         Boolean notificationPreference, Boolean abilityPreference) {
         this.playerName = playerName;
         this.uuid = uuid;
         this.mobHealthbarType = mobHealthbarType;
         this.scoreboardTipsShown = scoreboardTipsShown;
+        this.notificationPreference = notificationPreference;
+        this.abilityPreference = abilityPreference;
 
         skills.putAll(levelData);
         skillsXp.putAll(xpData);
@@ -106,7 +117,8 @@ public class PlayerProfile {
                 return loaded;
             }
             // The constructor copies all three maps while the player state is stable.
-            snapshot = new PlayerProfile(playerName, uuid, skills, skillsXp, abilityDATS, mobHealthbarType, scoreboardTipsShown);
+            snapshot = new PlayerProfile(playerName, uuid, skills, skillsXp, abilityDATS, mobHealthbarType,
+                    scoreboardTipsShown, notificationPreference, abilityPreference);
             changed = false;
         }
         boolean saved = false;
@@ -141,6 +153,28 @@ public class PlayerProfile {
 
     public boolean isLoaded() {
         return loaded;
+    }
+
+    public Boolean getNotificationPreference() {
+        return notificationPreference;
+    }
+
+    public void setNotificationPreference(Boolean enabled) {
+        synchronized (state) {
+            notificationPreference = enabled;
+            changed = true;
+        }
+    }
+
+    public Boolean getAbilityPreference() {
+        return abilityPreference;
+    }
+
+    public void setAbilityPreference(Boolean enabled) {
+        synchronized (state) {
+            abilityPreference = enabled;
+            changed = true;
+        }
     }
 
     /*

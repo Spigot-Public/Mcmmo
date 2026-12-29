@@ -21,6 +21,7 @@ import com.gmail.nossr50.util.StringUtils;
 public class Config extends AutoUpdateConfigLoader {
     private static Config instance;
     private final boolean skillUnlocksEnabled;
+    private final boolean abilityNotificationsDefault;
     private final List<String> invalidCombatFlags = new ArrayList<>();
     private final CombatSkillModes combatSkillModes;
 
@@ -31,6 +32,7 @@ public class Config extends AutoUpdateConfigLoader {
     private Config() {
         super("config.yml");
         skillUnlocksEnabled = config.getBoolean("Skill_Unlocks.Enabled", false);
+        abilityNotificationsDefault = config.getBoolean("Abilities.Notifications", true);
         combatSkillModes = new CombatSkillModes(config, invalidCombatFlags);
         validate();
     }
@@ -50,6 +52,9 @@ public class Config extends AutoUpdateConfigLoader {
 
         if (config.contains("Skill_Unlocks.Enabled") && !config.isBoolean("Skill_Unlocks.Enabled")) {
             reason.add(Diagnostic.VALIDATION_BOOLEAN.format("Skill_Unlocks.Enabled"));
+        }
+        if (config.contains("Abilities.Notifications") && !config.isBoolean("Abilities.Notifications")) {
+            reason.add(Diagnostic.VALIDATION_BOOLEAN.format("Abilities.Notifications"));
         }
         for (String key : invalidCombatFlags) {
             reason.add(Diagnostic.VALIDATION_BOOLEAN.format(key));
@@ -389,6 +394,7 @@ public class Config extends AutoUpdateConfigLoader {
 
     /* General Settings */
     public boolean getAbilityMessagesEnabled() { return config.getBoolean("Abilities.Messages", true); }
+    public boolean getAbilityNotificationsDefault() { return abilityNotificationsDefault; }
     public boolean getAbilitiesEnabled() { return config.getBoolean("Abilities.Enabled", true); }
     public boolean getAbilitiesOnlyActivateWhenSneaking() { return config.getBoolean("Abilities.Activation.Only_Activate_When_Sneaking", false); }
 

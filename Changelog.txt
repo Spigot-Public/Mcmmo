@@ -9,6 +9,11 @@ Key:
 
 MCMMO 1.0.0 for Minecraft 1.8.8
 
+Player preferences
+ = Save /mcnotify and /mcability choices across reconnects, restarts and reloads.
+ + Added Abilities.Notifications, enabled by default for players who have
+   never toggled notifications. Existing personal choices take priority.
+
 Server diagnostics
  - Removed the upstream online version check, notification permissions,
    configuration options, update notices and downloader.

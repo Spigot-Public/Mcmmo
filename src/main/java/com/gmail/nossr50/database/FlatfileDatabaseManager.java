@@ -211,7 +211,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
         writer.append((int) profile.getAbilityDATS(AbilityType.SERRATED_STRIKES)).append(":");
         writer.append((int) profile.getAbilityDATS(AbilityType.SKULL_SPLITTER)).append(":");
         writer.append((int) profile.getAbilityDATS(AbilityType.SUPER_BREAKER)).append(":");
-        writer.append(":");
+        writer.append(FlatfilePreferences.encode(profile.getNotificationPreference(), profile.getAbilityPreference())).append(":");
         writer.append(profile.getSkillLevel(SkillType.FISHING)).append(":");
         writer.append(profile.getSkillXpLevel(SkillType.FISHING)).append(":");
         writer.append((int) profile.getAbilityDATS(AbilityType.BLAST_MINING)).append(":");
@@ -268,7 +268,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
         String[] empty = new String[SCOREBOARD_TIPS + 1];
         Arrays.fill(empty, "0");
         empty[USERNAME] = name;
-        empty[2] = empty[3] = empty[23] = empty[33] = "";
+        empty[2] = empty[3] = empty[23] = empty[FlatfilePreferences.COLUMN] = "";
         empty[LAST_LOGIN] = Long.toString(System.currentTimeMillis() / Misc.TIME_CONVERSION_FACTOR);
         empty[HEALTHBAR] = Config.getInstance().getMobHealthbarDefault().toString();
         empty[UUID_INDEX] = uuid == null ? "NULL" : uuid.toString();
@@ -352,7 +352,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                 change.accept(profile);
                 String[] converted = serializeProfile(profile).split(":");
                 for (int i = 1; i < fields.length; i++) {
-                    if (i == 2 || i == 3 || i == 23 || i == 33 || i == 36 || i == LAST_LOGIN || i == HEALTHBAR
+                    if (i == 2 || i == 3 || i == 23 || i == FlatfilePreferences.COLUMN || i == 36 || i == LAST_LOGIN || i == HEALTHBAR
                             || i == UUID_INDEX || i == SCOREBOARD_TIPS || (i >= 26 && i <= 32)) continue;
                     fields[i] = converted[i];
                 }
@@ -602,7 +602,9 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
             scoreboardTipsShown = 0;
         }
 
-        return new PlayerProfile(character[USERNAME], uuid, skills, skillsXp, skillsDATS, mobHealthbarType, scoreboardTipsShown);
+        FlatfilePreferences preferences = FlatfilePreferences.decode(character[FlatfilePreferences.COLUMN]);
+        return new PlayerProfile(character[USERNAME], uuid, skills, skillsXp, skillsDATS, mobHealthbarType,
+                scoreboardTipsShown, preferences.notifications, preferences.abilities);
     }
 
     private Map<SkillType, Integer> getSkillMapFromLine(String[] character) {

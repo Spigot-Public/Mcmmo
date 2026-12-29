@@ -41,10 +41,61 @@ public class UserFileTest {
             String[] original = row();
             String[] fields = new UserRecords("HEARTS").parse(UserRecords.serialize(Arrays.copyOf(original, size)), 1);
             assertEquals(43, fields.length);
+            assertEquals("", fields[FlatfilePreferences.COLUMN]);
             assertEquals("714", fields[1]);
             assertEquals("2189", fields[4]);
             assertEquals(size > 38 ? "BAR" : "HEARTS", fields[38]);
             assertEquals(size > 41 ? original[41] : "NULL", fields[41]);
+        }
+    }
+
+    @Test public void preferencesSurviveValidationWithAllOtherFieldsIntact() throws Exception {
+        Boolean[] settings = {null, false, true};
+        for (Boolean notifications : settings) {
+            for (Boolean abilities : settings) {
+                String[] original = row();
+                original[32] = "12345678";
+                original[34] = "317";
+                original[42] = "4";
+                original[FlatfilePreferences.COLUMN] = FlatfilePreferences.encode(notifications, abilities);
+                String[] loaded = new UserRecords("BAR").parse(UserRecords.serialize(original), 1);
+                assertArrayEquals(original, loaded);
+                FlatfilePreferences preferences = FlatfilePreferences.decode(loaded[FlatfilePreferences.COLUMN]);
+                assertEquals(notifications, preferences.notifications);
+                assertEquals(abilities, preferences.abilities);
+            }
+        }
+    }
+
+    @Test public void oldHudNamesNeverSelectAPlayerPreference() throws Exception {
+        for (String hud : new String[]{"", "0", "1", "STANDARD", "RETRO", "DISABLED"}) {
+            String[] original = row();
+            original[33] = hud;
+            String[] loaded = new UserRecords("HEARTS").parse(UserRecords.serialize(original), 2);
+            assertEquals("", loaded[33]);
+            assertNull(FlatfilePreferences.decode(loaded[33]).notifications);
+            assertNull(FlatfilePreferences.decode(loaded[33]).abilities);
+        }
+    }
+
+    @Test public void invalidPreferenceCannotPublishAPartialUpgrade() throws Exception {
+        Path file = path();
+        String[] damaged = row();
+        damaged[0] = "Broken";
+        for (String value : new String[]{"prefs=", "prefs=1", "prefs=10-", "prefs=2-", "prefs=-x"}) {
+            damaged[33] = value;
+            byte[] before = (UserRecords.serialize(Arrays.copyOf(row(), 33)) + "\n"
+                    + UserRecords.serialize(damaged) + "\n").getBytes(StandardCharsets.UTF_8);
+            Files.write(file, before);
+            UserRecords checks = new UserRecords("BAR");
+            try {
+                new UserFile(file).rewrite((line, index) -> UserRecords.serialize(checks.parse(line, index)), null, true);
+                fail("Accepted invalid preferences " + value);
+            } catch (IOException expected) {
+                assertTrue(expected.getMessage().contains("line 2"));
+                assertTrue(expected.getMessage().contains("preferences"));
+            }
+            assertArrayEquals(before, Files.readAllBytes(file));
         }
     }
 

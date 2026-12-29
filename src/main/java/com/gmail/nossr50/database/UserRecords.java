@@ -55,11 +55,16 @@ final class UserRecords {
             if (count <= 38) fields[38] = healthbar;
             if (count <= 41) fields[41] = "NULL";
         }
-        fields[33] = ""; // obsolete HUD column
+        try {
+            FlatfilePreferences preferences = FlatfilePreferences.decode(fields[FlatfilePreferences.COLUMN]);
+            fields[FlatfilePreferences.COLUMN] = FlatfilePreferences.encode(preferences.notifications, preferences.abilities);
+        } catch (IllegalArgumentException ex) {
+            throw invalid(row, "invalid player preferences in column " + (FlatfilePreferences.COLUMN + 1));
+        }
         if (fields[41].isEmpty() || fields[41].equalsIgnoreCase("NULL")) fields[41] = "NULL";
 
         for (int i = 1; i < fields.length; i++) {
-            if (i == 2 || i == 3 || i == 23 || i == 33 || i == 41) continue;
+            if (i == 2 || i == 3 || i == 23 || i == FlatfilePreferences.COLUMN || i == 41) continue;
             try {
                 if (i == 38) MobHealthbarType.valueOf(fields[i]);
                 else if (i == 37) Long.parseLong(fields[i]);

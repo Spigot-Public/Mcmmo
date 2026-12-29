@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -37,6 +38,8 @@ import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
 
 public final class SQLDatabaseManager implements DatabaseManager {
+    private static final String NOTIFY_COLUMN = "`mcnotify` TINYINT NULL DEFAULT NULL";
+    private static final String ABILITY_COLUMN = "`mcability` TINYINT NULL DEFAULT NULL";
     private final String powerQuery = buildPowerQuery();
 
     private static String buildPowerQuery() {
@@ -117,7 +120,12 @@ public final class SQLDatabaseManager implements DatabaseManager {
         poolProperties.setValidationInterval(30000);
         loadPool = new DataSource(poolProperties);
 
-        checkStructure();
+        try {
+            checkStructure();
+        } catch (RuntimeException failure) {
+            onDisable();
+            throw failure;
+        }
     }
 
     public void purgePowerlessUsers() {
@@ -254,10 +262,12 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 return false;
             }
 
-            statement = connection.prepareStatement("UPDATE " + tablePrefix + "huds SET mobhealthbar = ?, scoreboardtips = ? WHERE user_id = ?");
+            statement = connection.prepareStatement("UPDATE " + tablePrefix + "huds SET mobhealthbar = ?, scoreboardtips = ?, mcnotify = ?, mcability = ? WHERE user_id = ?");
             statement.setString(1, profile.getMobHealthbarType() == null ? Config.getInstance().getMobHealthbarDefault().name() : profile.getMobHealthbarType().name());
             statement.setInt(2, profile.getScoreboardTipsShown());
-            statement.setInt(3, id);
+            bindPreference(statement, 3, profile.getNotificationPreference());
+            bindPreference(statement, 4, profile.getAbilityPreference());
+            statement.setInt(5, id);
             success = (statement.executeUpdate() != 0);
             statement.close();
             if (!success) {
@@ -517,7 +527,8 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 + "s.taming, s.mining, s.repair, s.woodcutting, s.unarmed, s.herbalism, s.excavation, s.archery, s.swords, s.axes, s.acrobatics, s.fishing, s.alchemy, "
                 + "e.taming, e.mining, e.repair, e.woodcutting, e.unarmed, e.herbalism, e.excavation, e.archery, e.swords, e.axes, e.acrobatics, e.fishing, e.alchemy, "
                 + "c.taming, c.mining, c.repair, c.woodcutting, c.unarmed, c.herbalism, c.excavation, c.archery, c.swords, c.axes, c.acrobatics, c.blast_mining, "
-                + "h.mobhealthbar, h.scoreboardtips, u.uuid, u.user, u.id, s.user_id, e.user_id, c.user_id, h.user_id "
+                + "h.mobhealthbar, h.scoreboardtips, u.uuid, u.user, u.id, s.user_id, e.user_id, c.user_id, h.user_id, "
+                + "h.mcnotify, h.mcability "
                 + "FROM " + tablePrefix + "users u "
                 + join + tablePrefix + "skills s ON (u.id = s.user_id) "
                 + join + tablePrefix + "experience e ON (u.id = e.user_id) "
@@ -703,6 +714,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                         + "`user_id` int(10) unsigned NOT NULL,"
                         + "`mobhealthbar` varchar(50) NOT NULL DEFAULT '" + Config.getInstance().getMobHealthbarDefault() + "',"
                         + "`scoreboardtips` int(10) NOT NULL DEFAULT '0',"
+                        + NOTIFY_COLUMN + "," + ABILITY_COLUMN + ","
                         + "PRIMARY KEY (`user_id`)) "
                         + "DEFAULT CHARSET=latin1;");
                 tryClose(createStatement);
@@ -783,6 +795,13 @@ public final class SQLDatabaseManager implements DatabaseManager {
             }
             tryClose(resultSet);
             tryClose(statement);
+
+            // A server can switch to a different SQL database or prefix without resetting upgrade markers.
+            try (Statement schema = connection.createStatement()) {
+                ensurePreferenceColumns(schema, tablePrefix);
+            } catch (SQLException failure) {
+                throw new IllegalStateException("Could not prepare MCMMO preferences in " + tablePrefix + "huds", failure);
+            }
 
             for (UpgradeType updateType : UpgradeType.values()) {
                 checkDatabaseStructure(connection, updateType);
@@ -1016,7 +1035,46 @@ public final class SQLDatabaseManager implements DatabaseManager {
             throw new SQLException("Invalid MCMMO player UUID for " + playerName, error);
         }
 
-        return new PlayerProfile(playerName, uuid, skills, skillsXp, skillsDATS, mobHealthbarType, scoreboardTipsShown);
+        return new PlayerProfile(playerName, uuid, skills, skillsXp, skillsDATS, mobHealthbarType, scoreboardTipsShown,
+                readPreference(result, "mcnotify"), readPreference(result, "mcability"));
+    }
+
+    // A NULL means the player has never made a choice. In particular it is distinct from an explicit false.
+    static void bindPreference(PreparedStatement statement, int index, Boolean choice) throws SQLException {
+        if (choice == null) statement.setNull(index, Types.TINYINT);
+        else statement.setInt(index, choice ? 1 : 0);
+    }
+
+    static Boolean readPreference(ResultSet result, String column) throws SQLException {
+        int value = result.getInt(column);
+        if (result.wasNull()) return null;
+        if (value != 0 && value != 1) throw new SQLException("Invalid MCMMO preference in " + column);
+        return value == 1;
+    }
+
+    static void ensurePreferenceColumns(Statement statement, String prefix) throws SQLException {
+        String table = "`" + prefix + "huds`";
+        boolean notifications = false, abilities = false;
+        try (ResultSet columns = statement.executeQuery("SELECT * FROM " + table + " LIMIT 0")) {
+            ResultSetMetaData meta = columns.getMetaData();
+            for (int i = 1; i <= meta.getColumnCount(); i++) {
+                String name = meta.getColumnName(i);
+                if ("mcnotify".equalsIgnoreCase(name)) notifications = true;
+                if ("mcability".equalsIgnoreCase(name)) abilities = true;
+            }
+        }
+        if (notifications && abilities) return;
+
+        StringJoiner additions = new StringJoiner(", ", "ALTER TABLE " + table + " ADD (", ")");
+        if (!notifications) additions.add(NOTIFY_COLUMN);
+        if (!abilities) additions.add(ABILITY_COLUMN);
+        try {
+            statement.executeUpdate(additions.toString());
+        } catch (SQLException failure) {
+            if (failure.getErrorCode() != 1060) throw failure;
+            // A second server can finish the same migration first. Confirm both columns now exist.
+            statement.executeQuery("SELECT mcnotify, mcability FROM " + table + " LIMIT 0").close();
+        }
     }
 
     private void printErrors(SQLException ex) {

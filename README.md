@@ -32,6 +32,12 @@ Players can use these commands without a permission grant.
 | `/mcnotify` | `/notify` | Toggle ability notifications. |
 | `/mcability` | — | Toggle whether right-clicking prepares your abilities. |
 
+MCMMO saves both choices in the player's profile across reconnects, restarts and reloads. `/notify` shares the same preference as `/mcnotify`. Staff changes made with `/mcability <player>` also persist.
+
+- `Abilities.Notifications` defaults to `true`. It controls ability alerts for players who have never used `/mcnotify`. Changing it preserves each player's explicit choice.
+- `Abilities.Messages` controls the separate messages for preparing and lowering tools.
+- Ability preparation starts enabled for each player. `Abilities.Enabled` still controls whether the server allows abilities. Skill unlocks and permissions still apply.
+
 ### Shared permission
 
 Grant **`mcmmo.commands.player`** to unlock all seven commands below. Operators have it by default.
@@ -174,6 +180,8 @@ See the [configuration and compatibility guide](BACKPORT.md) for migration detai
 ### Data and recovery
 
 Local player records live in `plugins/MCMMO/mcmmo.users`. The plugin stores the previous XP formula in `plugins/MCMMO/formula.yml`. Keep both files and `upgrades.yml` under plugin control.
+
+The two preferences use a previously retired field in the local player record. Back up `mcmmo.users` before downgrading because older builds clear that field. MySQL servers store the preferences in the existing `huds` table. On the first upgrade, the database account needs `ALTER` permission to add the `mcnotify` and `mcability` columns.
 
 On the first start after an upgrade, MCMMO copies the player records and formula from `flatfile/` or `FlatFileStuff/` into the main folder and verifies the copies. It moves the original directory, including any other old files, into `recovery/legacy-data-<id>/`. Empty old folders are removed. If copies disagree, startup stops before overwriting any data. Use a matching set of player data and formula files before restarting.
 

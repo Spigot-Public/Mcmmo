@@ -64,10 +64,8 @@ public class McMMOPlayer {
     private final Map<SkillType, SkillManager> skillManagers = new EnumMap<>(SkillType.class);
 
     private boolean adminChatMode;
-    private boolean displaySkillNotifications = true;
 
     private final SkillTasks skillTasks = new SkillTasks();
-    private boolean abilityUse = true;
     private boolean godMode;
 
     private final Map<AbilityType, Boolean> abilityMode     = new EnumMap<>(AbilityType.class);
@@ -238,11 +236,11 @@ public class McMMOPlayer {
     }
 
     public boolean getAbilityUse() {
-        return abilityUse;
+        return !Boolean.FALSE.equals(profile.getAbilityPreference());
     }
 
     public void toggleAbilityUse() {
-        abilityUse = !abilityUse;
+        profile.setAbilityPreference(!getAbilityUse());
     }
 
     /*
@@ -358,11 +356,12 @@ public class McMMOPlayer {
      */
 
     public boolean useChatNotifications() {
-        return displaySkillNotifications;
+        Boolean preference = profile.getNotificationPreference();
+        return preference != null ? preference : Config.getInstance().getAbilityNotificationsDefault();
     }
 
     public void toggleChatNotifications() {
-        displaySkillNotifications = !displaySkillNotifications;
+        profile.setNotificationPreference(!useChatNotifications());
     }
 
     /**

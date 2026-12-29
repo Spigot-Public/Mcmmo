@@ -82,6 +82,19 @@ public class BackportTest {
         assertEquals(output, ConfigUpdater.update(output, template, expected));
     }
 
+    @Test public void addNotificationDefaultWithoutChangingOtherAbilitySettings() throws Exception {
+        String original = "Abilities:\n  Enabled: false\n  Messages: false # keep this\n  Cooldowns:\n    Super_Breaker: 53\n";
+        String template = "Abilities:\n    Enabled: true\n    Messages: true\n    Notifications: true\n    Cooldowns:\n        Super_Breaker: 300\n";
+        YamlConfiguration expected = new YamlConfiguration();
+        expected.loadFromString(original);
+        expected.set("Abilities.Notifications", true);
+        String upgraded = ConfigUpdater.update(original, template, expected);
+        assertEquals(original + "  Notifications: true\n", upgraded);
+        String disabled = upgraded.replace("Notifications: true", "Notifications: false");
+        expected.set("Abilities.Notifications", false);
+        assertEquals(disabled, ConfigUpdater.update(disabled, template, expected));
+    }
+
     @Test(expected = InvalidConfigurationException.class)
     public void rejectOverwritingSettings() throws Exception {
         YamlConfiguration expected = new YamlConfiguration();
