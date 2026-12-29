@@ -2,7 +2,7 @@ package com.gmail.nossr50.config;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 
 public class HiddenConfig {
     private static HiddenConfig instance;
@@ -29,8 +29,8 @@ public class HiddenConfig {
     }
 
     public void load() {
-        if (mcMMO.p.getResource(fileName) != null) {
-            config = YamlConfiguration.loadConfiguration(mcMMO.p.getResource(fileName));
+        if (MCMMO.p.getResource(fileName) != null) {
+            config = YamlConfiguration.loadConfiguration(MCMMO.p.getResource(fileName));
             chunkletsEnabled = config.getBoolean("Options.Chunklets", true);
             conversionRate = config.getInt("Options.ConversionRate", 1);
             useEnchantmentBuffs = config.getBoolean("Options.EnchantmentBuffs", true);

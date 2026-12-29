@@ -30,7 +30,8 @@ public abstract class ChatManager {
 
         senderName = event.getSender();
         displayName = useDisplayNames ? event.getDisplayName() : senderName;
-        message = LocaleLoader.formatString(chatPrefix, displayName) + " " + event.getMessage();
+        message = LocaleLoader.formatString(chatPrefix, displayName)
+                + LocaleLoader.getString("Chat.AdminSeparator") + event.getMessage();
 
         sendMessage();
     }

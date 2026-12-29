@@ -24,7 +24,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.projectiles.ProjectileSource;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.SkillType;
@@ -52,13 +52,12 @@ public final class CombatUtils {
     private CombatUtils() {}
 
     private static void processSwordCombat(LivingEntity target, Player player, EntityDamageByEntityEvent event) {
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-        SwordsManager swordsManager = mcMMOPlayer.getSwordsManager();
+        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
+        SwordsManager swordsManager = skillPlayer.getSwordsManager();
         double initialDamage = event.getDamage();
-        Map<DamageModifier, Double> modifiers = getModifiers(event);
 
         if (swordsManager.canActivateAbility()) {
-            mcMMOPlayer.checkAbilityActivation(SkillType.SWORDS);
+            skillPlayer.checkAbilityActivation(SkillType.SWORDS);
         }
 
         if (swordsManager.canUseBleed()) {
@@ -66,22 +65,21 @@ public final class CombatUtils {
         }
 
         if (swordsManager.canUseSerratedStrike()) {
-            swordsManager.serratedStrikes(target, initialDamage, modifiers);
+            swordsManager.serratedStrikes(target, initialDamage, getModifiers(event));
         }
 
-        startGainXp(mcMMOPlayer, target, SkillType.SWORDS);
+        startGainXp(skillPlayer, target, SkillType.SWORDS, 1.0, event);
     }
 
     private static void processAxeCombat(LivingEntity target, Player player, EntityDamageByEntityEvent event) {
         double initialDamage = event.getDamage();
         double finalDamage = initialDamage;
-        Map<DamageModifier, Double> modifiers = getModifiers(event);
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-        AxesManager axesManager = mcMMOPlayer.getAxesManager();
+        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
+        AxesManager axesManager = skillPlayer.getAxesManager();
 
         if (axesManager.canActivateAbility()) {
-            mcMMOPlayer.checkAbilityActivation(SkillType.AXES);
+            skillPlayer.checkAbilityActivation(SkillType.AXES);
         }
 
         if (axesManager.canUseAxeMastery()) {
@@ -100,22 +98,22 @@ public final class CombatUtils {
         }
 
         if (axesManager.canUseSkullSplitter(target)) {
-            axesManager.skullSplitterCheck(target, initialDamage, modifiers);
+            axesManager.skullSplitterCheck(target, initialDamage, getModifiers(event));
         }
 
         applyScaledModifiers(initialDamage, finalDamage, event);
-        startGainXp(mcMMOPlayer, target, SkillType.AXES);
+        startGainXp(skillPlayer, target, SkillType.AXES, 1.0, event);
     }
 
     private static void processUnarmedCombat(LivingEntity target, Player player, EntityDamageByEntityEvent event) {
         double initialDamage = event.getDamage();
         double finalDamage = initialDamage;
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-        UnarmedManager unarmedManager = mcMMOPlayer.getUnarmedManager();
+        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
+        UnarmedManager unarmedManager = skillPlayer.getUnarmedManager();
 
         if (unarmedManager.canActivateAbility()) {
-            mcMMOPlayer.checkAbilityActivation(SkillType.UNARMED);
+            skillPlayer.checkAbilityActivation(SkillType.UNARMED);
         }
 
         if (unarmedManager.canUseIronArm()) {
@@ -131,15 +129,15 @@ public final class CombatUtils {
         }
 
         applyScaledModifiers(initialDamage, finalDamage, event);
-        startGainXp(mcMMOPlayer, target, SkillType.UNARMED);
+        startGainXp(skillPlayer, target, SkillType.UNARMED, 1.0, event);
     }
 
     private static void processTamingCombat(LivingEntity target, Player master, Wolf wolf, EntityDamageByEntityEvent event) {
         double initialDamage = event.getDamage();
         double finalDamage = initialDamage;
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(master);
-        TamingManager tamingManager = mcMMOPlayer.getTamingManager();
+        McMMOPlayer skillPlayer = UserManager.getPlayer(master);
+        TamingManager tamingManager = skillPlayer.getTamingManager();
 
         if (tamingManager.canUseFastFoodService()) {
             tamingManager.fastFoodService(wolf, event.getDamage());
@@ -156,15 +154,15 @@ public final class CombatUtils {
         }
 
         applyScaledModifiers(initialDamage, finalDamage, event);
-        startGainXp(mcMMOPlayer, target, SkillType.TAMING);
+        startGainXp(skillPlayer, target, SkillType.TAMING, 1.0, event);
     }
 
     private static void processArcheryCombat(LivingEntity target, Player player, EntityDamageByEntityEvent event, Arrow arrow) {
         double initialDamage = event.getDamage();
         double finalDamage = initialDamage;
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-        ArcheryManager archeryManager = mcMMOPlayer.getArcheryManager();
+        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
+        ArcheryManager archeryManager = skillPlayer.getArcheryManager();
 
         if (archeryManager.canSkillShot()) {
             finalDamage += archeryManager.skillShot(initialDamage);
@@ -174,15 +172,15 @@ public final class CombatUtils {
             finalDamage += archeryManager.daze((Player) target);
         }
 
-        if (!arrow.hasMetadata(mcMMO.infiniteArrowKey) && archeryManager.canRetrieveArrows()) {
+        if (!arrow.hasMetadata(MCMMO.infiniteArrowKey) && archeryManager.canRetrieveArrows()) {
             archeryManager.retrieveArrows(target);
         }
 
         archeryManager.distanceXpBonus(target, arrow);
 
         applyScaledModifiers(initialDamage, finalDamage, event);
-        if (arrow.hasMetadata(mcMMO.bowForceKey)) {
-            startGainXp(mcMMOPlayer, target, SkillType.ARCHERY, arrow.getMetadata(mcMMO.bowForceKey).get(0).asDouble());
+        if (arrow.hasMetadata(MCMMO.bowForceKey)) {
+            startGainXp(skillPlayer, target, SkillType.ARCHERY, arrow.getMetadata(MCMMO.bowForceKey).get(0).asDouble(), event);
         }
     }
 
@@ -280,8 +278,8 @@ public final class CombatUtils {
 
                 if (target.getType() != EntityType.CREEPER && !Misc.isNPCEntity(player)
                         && SkillType.TAMING.shouldProcess(target) && SkillType.TAMING.getPermissions(player)) {
-                    McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-                    TamingManager tamingManager = mcMMOPlayer.getTamingManager();
+                    McMMOPlayer skillPlayer = UserManager.getPlayer(player);
+                    TamingManager tamingManager = skillPlayer.getTamingManager();
                     tamingManager.attackTarget(target);
                 }
             }
@@ -296,8 +294,8 @@ public final class CombatUtils {
             if (!UserManager.hasPlayerDataKey(player)) {
                 return;
             }
-            McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-            AcrobaticsManager acrobaticsManager = mcMMOPlayer.getAcrobaticsManager();
+            McMMOPlayer skillPlayer = UserManager.getPlayer(player);
+            AcrobaticsManager acrobaticsManager = skillPlayer.getAcrobaticsManager();
 
             if (SkillType.ACROBATICS.getPermissions(player) && acrobaticsManager.canDodge(attacker)) {
                 event.setDamage(acrobaticsManager.dodgeCheck(event.getDamage()));
@@ -308,7 +306,7 @@ public final class CombatUtils {
                     return;
                 }
 
-                SwordsManager swordsManager = mcMMOPlayer.getSwordsManager();
+                SwordsManager swordsManager = skillPlayer.getSwordsManager();
 
                 if (swordsManager.canUseCounterAttack(damager)) {
                     swordsManager.counterAttackChecks((LivingEntity) damager, event.getDamage());
@@ -404,6 +402,12 @@ public final class CombatUtils {
             }
 
             LivingEntity livingEntity = (LivingEntity) entity;
+            if (livingEntity.isDead()) continue;
+
+            // Probe the actual amount once. A cancelled hit must not apply
+            // bleeding, display a hit, or consume a slot in the target limit.
+            double allowed = callFakeDamageEvent(attacker, livingEntity, DamageCause.ENTITY_ATTACK, damageAmount);
+            if (!(allowed > 0) || !Double.isFinite(allowed) || livingEntity.isDead()) continue;
             EventUtils.callFakeArmSwingEvent(attacker);
 
             switch (type) {
@@ -426,23 +430,23 @@ public final class CombatUtils {
                     break;
             }
 
-            dealDamage(livingEntity, damageAmount, attacker);
+            livingEntity.damage(allowed);
             numberOfTargets--;
         }
     }
 
-    public static void startGainXp(McMMOPlayer mcMMOPlayer, LivingEntity target, SkillType skillType) {
-        startGainXp(mcMMOPlayer, target, skillType, 1.0);
+    public static void startGainXp(McMMOPlayer skillPlayer, LivingEntity target, SkillType skillType) {
+        startGainXp(skillPlayer, target, skillType, 1.0, null);
     }
 
     /**
      * Start the task that gives combat XP.
      *
-     * @param mcMMOPlayer The attacking player
+     * @param skillPlayer The attacking player
      * @param target The defending entity
      * @param skillType The skill being used
      */
-    private static void startGainXp(McMMOPlayer mcMMOPlayer, LivingEntity target, SkillType skillType, double multiplier) {
+    private static void startGainXp(McMMOPlayer skillPlayer, LivingEntity target, SkillType skillType, double multiplier, EntityDamageEvent hit) {
         if (!skillType.shouldProcess(target)) {
             return;
         }
@@ -459,13 +463,13 @@ public final class CombatUtils {
         if (target instanceof Player) {
             Player defender = (Player) target;
 
-            if (defender.isOnline() && SkillUtils.cooldownExpired(mcMMOPlayer.getRespawnATS(), Misc.PLAYER_RESPAWN_COOLDOWN_SECONDS)) {
+            if (defender.isOnline() && SkillUtils.cooldownExpired(skillPlayer.getRespawnATS(), Misc.PLAYER_RESPAWN_COOLDOWN_SECONDS)) {
                 baseXP = 20 * ExperienceConfig.getInstance().getPlayerVersusPlayerXP();
             }
         }
         else {
-            if (mcMMO.getModManager().isCustomEntity(target)) {
-                baseXP = mcMMO.getModManager().getEntity(target).getXpMultiplier();
+            if (MCMMO.getModManager().isCustomEntity(target)) {
+                baseXP = MCMMO.getModManager().getEntity(target).getXpMultiplier();
             }
             else if (target instanceof Animals) {
                 baseXP = ExperienceConfig.getInstance().getAnimalsXP();
@@ -526,16 +530,16 @@ public final class CombatUtils {
 
                     default:
                         baseXP = 1.0;
-                        mcMMO.getModManager().addCustomEntity(target);
+                        MCMMO.getModManager().addCustomEntity(target);
                         break;
                 }
             }
 
-            if (target.hasMetadata(mcMMO.entityMetadataKey)) {
+            if (target.hasMetadata(MCMMO.entityMetadataKey)) {
                 baseXP *= ExperienceConfig.getInstance().getSpawnedMobXpMultiplier();
             }
 
-            if (target.hasMetadata(mcMMO.bredMetadataKey)) {
+            if (target.hasMetadata(MCMMO.bredMetadataKey)) {
                 baseXP *= ExperienceConfig.getInstance().getBredMobXpMultiplier();
             }
 
@@ -545,7 +549,7 @@ public final class CombatUtils {
         baseXP *= multiplier;
 
         if (baseXP != 0) {
-            new AwardCombatXpTask(mcMMOPlayer, skillType, baseXP, target, xpGainReason).runTaskLater(mcMMO.p, 0);
+            new AwardCombatXpTask(skillPlayer, skillType, baseXP, target, xpGainReason, hit).runTaskLater(MCMMO.p, 0);
         }
     }
 
@@ -570,10 +574,6 @@ public final class CombatUtils {
                 return false;
             }
 
-            // It may seem a bit redundant but we need a check here to prevent bleed from being applied in applyAbilityAoE()
-            if (callFakeDamageEvent(player, entity, 1.0) == 0) {
-                return false;
-            }
         }
         else if (entity instanceof Tameable && isFriendlyPet(player, (Tameable) entity)) {
             return false;
@@ -614,7 +614,7 @@ public final class CombatUtils {
     @Deprecated
     public static double callFakeDamageEvent(Entity attacker, Entity target, DamageCause damageCause, double damage) {
         EntityDamageEvent damageEvent = attacker == null ? new FakeEntityDamageEvent(target, damageCause, damage) : new FakeEntityDamageByEntityEvent(attacker, target, damageCause, damage);
-        mcMMO.p.getServer().getPluginManager().callEvent(damageEvent);
+        MCMMO.p.getServer().getPluginManager().callEvent(damageEvent);
 
         if (damageEvent.isCancelled()) {
             return 0;
@@ -633,7 +633,7 @@ public final class CombatUtils {
 
     public static double callFakeDamageEvent(Entity attacker, Entity target, DamageCause cause, Map<DamageModifier, Double> modifiers) {
         EntityDamageEvent damageEvent = attacker == null ? new FakeEntityDamageEvent(target, cause, modifiers) : new FakeEntityDamageByEntityEvent(attacker, target, cause, modifiers);
-        mcMMO.p.getServer().getPluginManager().callEvent(damageEvent);
+        MCMMO.p.getServer().getPluginManager().callEvent(damageEvent);
 
         if (damageEvent.isCancelled()) {
             return 0;
@@ -667,8 +667,10 @@ public final class CombatUtils {
     }
 
     public static EntityDamageByEntityEvent applyScaledModifiers(double initialDamage, double finalDamage, EntityDamageByEntityEvent event) {
-        // No additional damage
-        if (initialDamage == finalDamage) {
+        // No additional damage. A zero base with custom modifiers has no
+        // meaningful scaling ratio and must not introduce NaN or infinity.
+        if (initialDamage == finalDamage || initialDamage <= 0
+                || !Double.isFinite(initialDamage) || !Double.isFinite(finalDamage)) {
             return event;
         }
 
@@ -712,8 +714,8 @@ public final class CombatUtils {
         else if (ItemUtils.isDiamondTool(inHand)) {
             tier = 4;
         }
-        else if (mcMMO.getModManager().isCustomTool(inHand)) {
-            tier = mcMMO.getModManager().getTool(inHand).getTier();
+        else if (MCMMO.getModManager().isCustomTool(inHand)) {
+            tier = MCMMO.getModManager().getTool(inHand).getTier();
         }
 
         return tier;
@@ -730,7 +732,7 @@ public final class CombatUtils {
             return;
         }
 
-        if (!player.hasMetadata(mcMMO.playerDataKey)) {
+        if (!UserManager.hasPlayerDataKey(player)) {
             return;
         }
 

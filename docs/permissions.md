@@ -1,4 +1,4 @@
-# mcMMO 1.0.0 permissions
+# MCMMO 1.0.0 permissions
 
 [Command guide](../README.md#commands) · [Skill unlocks](../README.md#skill-unlocks) · [Permission definitions](../src/main/resources/plugin.yml)
 
@@ -507,7 +507,7 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | --- | --- | --- |
 | `mcmmo.*` | Off | Grants `mcmmo.all` through the bundled permission tree. Permission managers may expand wildcards separately. |
 | `mcmmo.admin` | Off | Grants the mcconvert.all and xprate.all command groups only. |
-| `mcmmo.all` | Off | Broad mcMMO access, including admin commands, perks, skills and bypasses. Skill unlocks are separate. |
+| `mcmmo.all` | Off | Broad MCMMO access, including admin commands, perks, skills and bypasses. Skill unlocks are separate. |
 | `mcmmo.defaults` | Everyone | Base player group for commands, skills, mob health and the login message. |
 | `mcmmo.defaultsop` | OP | Operator group for admin chat, commands, items and tools. |
 | `mcmmo.item.*` | Off | Implies all `mcmmo.item` permissions. |
@@ -519,7 +519,7 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.skillreset` | Off | Grants the skill reset group and explicitly denies the group for resetting other players. |
 | `mcmmo.tools.*` | Off | Implies all `mcmmo.tools` permissions. |
 | `mcmmo.tools.all` | OP | Implies all `mcmmo.tools` permissions. |
-| `mcmmo.tools.updatecheck` | OP | Notifies admins if there is a new version of mcMMO available. |
+| `mcmmo.tools.updatecheck` | OP | Notifies admins if there is a new version of MCMMO available. |
 
 ## Additional checks
 

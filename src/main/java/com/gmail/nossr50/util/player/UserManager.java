@@ -2,29 +2,46 @@ package com.gmail.nossr50.util.player;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.logging.Level;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.metadata.MetadataValue;
 
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
+import com.gmail.nossr50.datatypes.player.PendingProfileSaves;
 
 import com.google.common.collect.ImmutableList;
 
 public final class UserManager {
 
+    private static final AtomicLong profileGeneration = new AtomicLong();
+
     private UserManager() {}
+
+    /** Tasks tied to an earlier data set cannot install a result after a conversion. */
+    public static long profileGeneration() {
+        return profileGeneration.get();
+    }
+
+    static void invalidateProfileLoads() {
+        profileGeneration.incrementAndGet();
+    }
 
     /**
      * Track a new user.
      *
-     * @param mcMMOPlayer the player profile to start tracking
+     * @param skillPlayer the player profile to start tracking
      */
-    public static void track(McMMOPlayer mcMMOPlayer) {
-        mcMMOPlayer.getPlayer().setMetadata(mcMMO.playerDataKey, new FixedMetadataValue(mcMMO.p, mcMMOPlayer));
+    public static void track(McMMOPlayer skillPlayer) {
+        Player player = skillPlayer.getPlayer();
+        player.setMetadata(MCMMO.playerDataKey, new FixedMetadataValue(MCMMO.p, skillPlayer));
+        PendingProfileSaves.connected(player.getUniqueId(), player.getName());
     }
 
     /**
@@ -33,14 +50,20 @@ public final class UserManager {
      * @param player The Player object
      */
     public static void remove(Player player) {
-        player.removeMetadata(mcMMO.playerDataKey, mcMMO.p);
+        McMMOPlayer tracked = getPlayerIfLoaded(player);
+        if (tracked != null) {
+            tracked.cancelSkillTasks();
+            PendingProfileSaves.disconnected(player.getUniqueId());
+        }
+        player.removeMetadata(MCMMO.playerDataKey, MCMMO.p);
     }
 
     /**
      * Clear all users.
      */
     public static void clearAll() {
-        for (Player player : mcMMO.p.getServer().getOnlinePlayers()) {
+        invalidateProfileLoads();
+        for (Player player : MCMMO.p.getServer().getOnlinePlayers()) {
             remove(player);
         }
     }
@@ -55,22 +78,29 @@ public final class UserManager {
     /** Attempt every loaded profile even if one failed. A conversion requires every save. */
     public static boolean saveAllChecked() {
         boolean complete = true;
-        ImmutableList<Player> onlinePlayers = ImmutableList.copyOf(mcMMO.p.getServer().getOnlinePlayers());
-        mcMMO.p.debug("Saving mcMMOPlayers... (" + onlinePlayers.size() + ")");
+        ImmutableList<Player> onlinePlayers = ImmutableList.copyOf(MCMMO.p.getServer().getOnlinePlayers());
+        MCMMO.p.debug("Saving MCMMO players... (" + onlinePlayers.size() + ")");
 
         for (Player player : onlinePlayers) {
-            if (!hasPlayerDataKey(player) || !getPlayer(player).getProfile().saveChecked()) complete = false;
+            try {
+                McMMOPlayer tracked = getPlayerIfLoaded(player);
+                if (tracked == null || !tracked.getProfile().saveChecked()) complete = false;
+            } catch (RuntimeException ex) {
+                complete = false;
+                MCMMO.p.getLogger().log(Level.SEVERE, LocaleLoader.getString(
+                        "Console.Profile.SaveFailed", player.getName(), player.getUniqueId()), ex);
+            }
         }
-        return complete;
+        // Bukkit may cancel queued tasks as soon as the plugin is disabled.
+        return PendingProfileSaves.flushAll() && complete;
     }
 
     public static Collection<McMMOPlayer> getPlayers() {
         Collection<McMMOPlayer> playerCollection = new ArrayList<McMMOPlayer>();
 
-        for (Player player : mcMMO.p.getServer().getOnlinePlayers()) {
-            if (hasPlayerDataKey(player)) {
-                playerCollection.add(getPlayer(player));
-            }
+        for (Player player : MCMMO.p.getServer().getOnlinePlayers()) {
+            McMMOPlayer tracked = getPlayerIfLoaded(player);
+            if (tracked != null) playerCollection.add(tracked);
         }
 
         return playerCollection;
@@ -87,11 +117,7 @@ public final class UserManager {
     }
 
     public static McMMOPlayer getOfflinePlayer(OfflinePlayer player) {
-        if (player instanceof Player) {
-            return getPlayer((Player) player);
-        }
-
-        return retrieveMcMMOPlayer(player.getName(), true);
+        return player == null ? null : getPlayerIfLoaded(player.getPlayer());
     }
 
     public static McMMOPlayer getOfflinePlayer(String playerName) {
@@ -99,15 +125,29 @@ public final class UserManager {
     }
 
     public static McMMOPlayer getPlayer(Player player) {
-        return (McMMOPlayer) player.getMetadata(mcMMO.playerDataKey).get(0).value();
+        return getPlayerIfLoaded(player);
+    }
+
+    /** Metadata slots are shared across plugins and can outlive a previous connection. */
+    public static McMMOPlayer getPlayerIfLoaded(Player player) {
+        if (player == null) return null;
+        for (MetadataValue slot : player.getMetadata(MCMMO.playerDataKey)) {
+            if (slot.getOwningPlugin() != MCMMO.p) continue;
+            Object value = slot.value();
+            if (value instanceof McMMOPlayer) {
+                McMMOPlayer tracked = (McMMOPlayer) value;
+                if (tracked.getPlayer() == player && tracked.getProfile().isLoaded()) return tracked;
+            }
+        }
+        return null;
     }
 
     private static McMMOPlayer retrieveMcMMOPlayer(String playerName, boolean offlineValid) {
-        Player player = mcMMO.p.getServer().getPlayerExact(playerName);
+        Player player = MCMMO.p.getServer().getPlayerExact(playerName);
 
         if (player == null) {
             if (!offlineValid) {
-                mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Profile.Missing", playerName));
+                MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Profile.Missing", playerName));
             }
 
             return null;
@@ -117,6 +157,6 @@ public final class UserManager {
     }
 
     public static boolean hasPlayerDataKey(Entity entity) {
-        return entity != null && entity.hasMetadata(mcMMO.playerDataKey);
+        return entity instanceof Player && getPlayerIfLoaded((Player) entity) != null;
     }
 }

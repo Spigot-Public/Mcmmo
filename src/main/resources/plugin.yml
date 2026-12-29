@@ -1,19 +1,20 @@
-name: mcMMO
+name: MCMMO
 version: ${project.version}
 description: >
-  The goal of mcMMO is to take core Minecraft game mechanics and expand them into
-  add an extensive and quality RPG experience. Everything in mcMMO has been carefully
-  thought out and is constantly being improved upon. Currently, mcMMO adds thirteen
+  The goal of MCMMO is to take core Minecraft game mechanics and expand them into
+  add an extensive and quality RPG experience. Everything in MCMMO has been carefully
+  thought out and is constantly being improved upon. Currently, MCMMO adds thirteen
   unique skills to train and level in. Each of these skills is highly customizable
-  through our configuration files, allowing server admins to tweak mcMMO to best suit
-  the needs of his or her server. Know that the mcMMO team is dedicated to providing
+  through our configuration files, allowing server admins to tweak MCMMO to best suit
+  the needs of his or her server. Know that the MCMMO team is dedicated to providing
   an ever-evolving experience, and that we carefully read all feedback and bug reports
-  in order to evaluate and balance the mechanics of mcMMO in every update.
+  in order to evaluate and balance the mechanics of MCMMO in every update.
 
 author: nossr50
 authors: [DebuffPvP, GJ, NuclearW, bm01, Glitchfinder, TfT_02, t00thpick1, Riking]
 website: www.spigotmc.org/resources/mcmmo.2445/
-main: com.gmail.nossr50.mcMMO
+main: com.gmail.nossr50.plugin.MCMMO
+loadbefore: [GuiRedeemMCMMO, Duels, KOTH, WildStacker, WildTools]
 softdepend: [MineageCombat, HealthBar, Factions, WorldGuard, Vault]
 load: STARTUP
 
@@ -22,75 +23,75 @@ commands:
         aliases: [mcxprate]
         description: Modify the xp rate or start an event
     mcmmo:
-        description: Reserved for the future redeem menu. Currently sends no message.
+        description: Show available commands with /mcmmo help
     mctop:
         permission: mcmmo.commands.player
-        description: Show mcMMO leader boards
+        description: Show MCMMO leader boards
     mcrank:
         permission: mcmmo.commands.player
-        description: Show mcMMO ranking for a player
+        description: Show MCMMO ranking for a player
     addxp:
-        description: Add mcMMO XP to a user
+        description: Add MCMMO XP to a user
     addlevels:
-        description: Add mcMMO levels to a user
+        description: Add MCMMO levels to a user
     mcability:
         description: Toggle whether or not abilities get readied on right click
     mcrefresh:
-        description: Refresh all cooldowns for mcMMO
+        description: Refresh all cooldowns for MCMMO
     mccooldown:
         permission: mcmmo.commands.player
-        description: Show the cooldowns on all your mcMMO abilities
+        description: Show the cooldowns on all your MCMMO abilities
         aliases: [mccooldowns]
     mcgod:
-        description: Toggle mcMMO god-mode on/off
+        description: Toggle MCMMO god-mode on/off
     mcimport:
         description: Import mod config files
     mcstats:
         aliases: [stats]
-        description: Shows your mcMMO stats and xp
+        description: Shows your MCMMO stats and xp
     mcremove:
         description: Remove a user from the database
     mmoedit:
-        description: Edit the mcMMO skill values for a user
+        description: Edit the MCMMO skill values for a user
     inspect:
         permission: mcmmo.commands.player
-        description: View detailed mcMMO info on another player
+        description: View detailed MCMMO info on another player
     mmoshowdb:
-        description: Show the name of the current database type (for later use with /mmoupdate)
+        description: Show the current database type
     mcconvert:
         description: Convert between different database and formula types
     skillreset:
         description: Reset the level of one or all of your skills
     excavation:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     herbalism:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     mining:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     woodcutting:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     axes:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     archery:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     swords:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     taming:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     unarmed:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     acrobatics:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     repair:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     fishing:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     smelting:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     alchemy:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     salvage:
-        description: Detailed mcMMO skill info
+        description: Detailed MCMMO skill info
     adminchat:
         aliases: [ac, a]
         description: Toggle Admin chat or send admin chat messages
@@ -98,13 +99,13 @@ commands:
         description: Purge users with 0 powerlevel and/or who haven't connected in several months from the server DB.
     hardcore:
         aliases: [mchardcore]
-        description: Modify the mcMMO hardcore percentage or toggle hardcore mode on/off
+        description: Modify the MCMMO hardcore percentage or toggle hardcore mode on/off
     vampirism:
         aliases: [mcvampirism]
-        description: Modify the mcMMO vampirism percentage or toggle vampirism mode on/off
+        description: Modify the MCMMO vampirism percentage or toggle vampirism mode on/off
     mcnotify:
         aliases: [notify]
-        description: Toggle mcMMO abilities chat display notifications on/off
+        description: Toggle MCMMO abilities chat display notifications on/off
     mobhealth:
         permission: mcmmo.commands.player
         aliases: [mcmobhealth]
@@ -112,7 +113,7 @@ commands:
     mcscoreboard:
         permission: mcmmo.commands.player
         aliases: [mcsb]
-        description: Manage your mcMMO Scoreboard
+        description: Manage your MCMMO Scoreboard
 permissions:
     mcmmo.unlock.acrobatics:
         description: Allow Acrobatics without purchasing it in /redeem.
@@ -655,7 +656,7 @@ permissions:
         description: Allows access to Tree Feller ability
     mcmmo.admin:
         default: false
-        description: Implies access to everything in mcMMO
+        description: Implies access to everything in MCMMO
         children:
             mcmmo.commands.mcconvert.all: true
             mcmmo.commands.xprate.all: true
@@ -1896,7 +1897,7 @@ permissions:
             mcmmo.commands.woodcutting: true
     mcmmo.showversion:
         default: true
-        description: Show the mcMMO version in the login message.
+        description: Show the MCMMO version in the login message.
     mcmmo.tools.*:
         default: false
         description: Implies all mcmmo.tools permissions.
@@ -1909,4 +1910,4 @@ permissions:
             mcmmo.tools.updatecheck: true
     mcmmo.tools.updatecheck:
         default: false
-        description: Notifies admins if there is a new version of mcMMO available
+        description: Notifies admins if there is a new version of MCMMO available

@@ -10,6 +10,7 @@ import com.gmail.nossr50.datatypes.skills.XPGainReason;
 import com.gmail.nossr50.util.skills.PerksUtils;
 
 public abstract class SkillManager {
+    // Existing third-party skill managers link this protected field by its exact name.
     protected McMMOPlayer mcMMOPlayer;
     protected int activationChance;
     protected SkillType skill;

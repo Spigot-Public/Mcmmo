@@ -8,7 +8,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.util.StringUtil;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.Permissions;
@@ -33,9 +33,9 @@ public class XprateCommand implements TabExecutor {
                     return true;
                 }
 
-                if (mcMMO.p.isXPEventEnabled()) {
-                    mcMMO.p.getServer().broadcastMessage(LocaleLoader.getString("Commands.xprate.over"));
-                    mcMMO.p.toggleXpEventEnabled();
+                if (MCMMO.p.isXPEventEnabled()) {
+                    MCMMO.p.getServer().broadcastMessage(LocaleLoader.getString("Commands.xprate.over"));
+                    MCMMO.p.toggleXpEventEnabled();
                 }
 
                 ExperienceConfig.getInstance().setExperienceGainsGlobalMultiplier(ORIGINAL_XP_RATE);
@@ -51,22 +51,27 @@ public class XprateCommand implements TabExecutor {
                     return true;
                 }
 
+                int newXpRate = Integer.parseInt(args[0]);
+                if (newXpRate <= 0) {
+                    sender.sendMessage(LocaleLoader.getString("Commands.InvalidInteger"));
+                    return true;
+                }
+
                 if (CommandUtils.shouldDisableToggle(args[1])) {
-                    mcMMO.p.setXPEventEnabled(false);
+                    MCMMO.p.setXPEventEnabled(false);
                 }
                 else if (CommandUtils.shouldEnableToggle(args[1])) {
-                    mcMMO.p.setXPEventEnabled(true);
+                    MCMMO.p.setXPEventEnabled(true);
                 }
                 else {
                     return false;
                 }
 
-                int newXpRate = Integer.parseInt(args[0]);
                 ExperienceConfig.getInstance().setExperienceGainsGlobalMultiplier(newXpRate);
 
-                if (mcMMO.p.isXPEventEnabled()) {
-                    mcMMO.p.getServer().broadcastMessage(LocaleLoader.getString("Commands.xprate.started.0"));
-                    mcMMO.p.getServer().broadcastMessage(LocaleLoader.getString("Commands.xprate.started.1", newXpRate));
+                if (MCMMO.p.isXPEventEnabled()) {
+                    MCMMO.p.getServer().broadcastMessage(LocaleLoader.getString("Commands.xprate.started.0"));
+                    MCMMO.p.getServer().broadcastMessage(LocaleLoader.getString("Commands.xprate.started.1", newXpRate));
                 }
                 else {
                     sender.sendMessage(LocaleLoader.getString("Commands.xprate.modified", newXpRate));
@@ -87,7 +92,7 @@ public class XprateCommand implements TabExecutor {
                     return ImmutableList.of();
                 }
 
-                return StringUtil.copyPartialMatches(args[0], CommandUtils.RESET_OPTIONS, new ArrayList<String>(CommandUtils.RESET_OPTIONS.size()));
+                return StringUtil.copyPartialMatches(args[0], ImmutableList.of("reset"), new ArrayList<String>(1));
             case 2:
                 return StringUtil.copyPartialMatches(args[1], CommandUtils.TRUE_FALSE_OPTIONS, new ArrayList<String>(CommandUtils.TRUE_FALSE_OPTIONS.size()));
             default:

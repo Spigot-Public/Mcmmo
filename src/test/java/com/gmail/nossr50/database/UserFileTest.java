@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -132,5 +134,49 @@ public class UserFileTest {
             assertTrue(e.getMessage().contains("changed on disk"));
         }
         assertArrayEquals(newer, Files.readAllBytes(file));
+    }
+
+    @Test public void conversionReplacesByUuidAndAppendsMissingAccountsOnce() throws Exception {
+        String[] alice = row();
+        String[] bob = row();
+        bob[0] = "Bob";
+        String[] carol = row();
+        carol[0] = "Carol";
+        Path file = path();
+        Files.write(file, Arrays.asList(UserRecords.serialize(alice), UserRecords.serialize(bob)), StandardCharsets.UTF_8);
+        UserFile store = new UserFile(file);
+        alice[0] = "Renamed";
+        alice[1] = "132";
+        Map<String, String> changes = new LinkedHashMap<>();
+        for (String[] data : Arrays.asList(alice, carol)) {
+            String record = UserRecords.serialize(data);
+            changes.put(UserRecords.key(record), record);
+        }
+        store.importRows(changes);
+        assertEquals(Arrays.asList(UserRecords.serialize(alice), UserRecords.serialize(bob),
+                UserRecords.serialize(carol)), Files.readAllLines(file, StandardCharsets.UTF_8));
+    }
+
+    @Test public void rejectedLateImportCannotOverwriteExistingAccounts() throws Exception {
+        String[] first = row();
+        Path file = path();
+        Files.write(file, UserRecords.serialize(first).getBytes(StandardCharsets.UTF_8));
+        UserFile store = new UserFile(file);
+        byte[] before = Files.readAllBytes(file);
+        Map<String, String> changes = new LinkedHashMap<>();
+        first[1] = "1999";
+        String update = UserRecords.serialize(first);
+        changes.put(UserRecords.key(update), update);
+        String[] conflicting = row();
+        conflicting[41] = "NULL";
+        String extra = UserRecords.serialize(conflicting);
+        changes.put(UserRecords.key(extra), extra);
+        try {
+            store.importRows(changes);
+            fail("Expected ambiguous legacy collision");
+        } catch (IOException expected) {
+            assertTrue(expected.getMessage().contains("ambiguous"));
+        }
+        assertArrayEquals(before, Files.readAllBytes(file));
     }
 }

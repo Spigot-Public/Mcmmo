@@ -12,11 +12,12 @@ import java.util.Map;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.datatypes.experience.FormulaType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
+import com.gmail.nossr50.locale.LocaleLoader;
 
 public class FormulaManager {
     private final Path formulaFile;
@@ -30,7 +31,7 @@ public class FormulaManager {
     private FormulaType previousFormula;
 
     public FormulaManager() {
-        this(Paths.get(mcMMO.getMainDirectory(), "formula.yml"));
+        this(Paths.get(MCMMO.getMainDirectory(), "formula.yml"));
     }
 
     FormulaManager(Path file) {
@@ -185,14 +186,14 @@ public class FormulaManager {
         try {
             verifyUnchanged();
             if (original != null && saved == previousFormula) return true;
-            byte[] next = ("# DO NOT MODIFY. Managed by mcMMO for XP conversions.\nPrevious_Formula: "
+            byte[] next = ("# DO NOT MODIFY. Managed by MCMMO for XP conversions.\nPrevious_Formula: "
                     + previousFormula + "\n").getBytes(StandardCharsets.UTF_8);
             SafeFiles.writeIfUnchanged(formulaFile, original, next);
             original = next;
             saved = previousFormula;
             return true;
         } catch (IOException e) {
-            mcMMO.p.getLogger().severe("Could not save " + formulaFile + ". " + e.getMessage());
+            MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Formula.SaveFailed", formulaFile, e.getMessage()));
             return false;
         }
     }

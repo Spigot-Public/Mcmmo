@@ -9,6 +9,7 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.util.StringUtil;
 
 import com.gmail.nossr50.config.Config;
+import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.commands.CommandUtils;
 import com.gmail.nossr50.util.scoreboards.ScoreboardManager;
@@ -22,6 +23,10 @@ public class McscoreboardCommand implements TabExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (CommandUtils.noConsoleUsage(sender)) {
             return true;
+        }
+
+        if (args.length == 0 || (args.length == 1 && (args[0].equalsIgnoreCase("help") || args[0].equals("?")))) {
+            return help(sender);
         }
 
         switch (args.length) {
@@ -48,7 +53,7 @@ public class McscoreboardCommand implements TabExecutor {
                     return true;
                 }
 
-                return help(sender);
+                return false;
 
             case 2:
                 if (args[0].equalsIgnoreCase("time") || args[0].equalsIgnoreCase("timer")) {
@@ -56,17 +61,25 @@ public class McscoreboardCommand implements TabExecutor {
                         return true;
                     }
 
-                    int time = Math.abs(Integer.parseInt(args[1]));
-
+                    long seconds = Math.abs((long) Integer.parseInt(args[1]));
+                    if (seconds > Integer.MAX_VALUE / Misc.TICK_CONVERSION_FACTOR) {
+                        sender.sendMessage(LocaleLoader.getString("Commands.InvalidInteger"));
+                        return true;
+                    }
+                    int time = (int) seconds;
+                    if (!ScoreboardManager.isBoardShown(sender.getName())) {
+                        sender.sendMessage(LocaleLoader.getString("Commands.Scoreboard.NoBoard"));
+                        return true;
+                    }
                     ScoreboardManager.setRevertTimer(sender.getName(), time);
                     sender.sendMessage(LocaleLoader.getString("Commands.Scoreboard.Timer", time));
                     return true;
                 }
 
-                return help(sender);
+                return false;
 
             default:
-                return help(sender);
+                return false;
         }
     }
 

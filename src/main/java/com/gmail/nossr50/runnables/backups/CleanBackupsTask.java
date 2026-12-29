@@ -1,134 +1,61 @@
 package com.gmail.nossr50.runnables.backups;
 
+import com.gmail.nossr50.config.Config;
+import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.plugin.MCMMO;
 import java.io.File;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.time.temporal.TemporalAdjusters;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
-import com.gmail.nossr50.config.Config;
-
+/** Restrict rotation to timestamped files created by ZipLibrary in a local backup directory. */
 public class CleanBackupsTask extends BukkitRunnable {
-    private static final String BACKUP_DIRECTORY = mcMMO.getMainDirectory() + "backup" + File.separator;
-    private static final File BACKUP_DIR = new File(BACKUP_DIRECTORY);
+    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("uuuu-MM-dd HH-mm-ss'.zip'", Locale.ROOT)
+            .withResolverStyle(ResolverStyle.STRICT);
 
-    @Override
-    public void run() {
-        List<Integer> savedDays = new ArrayList<Integer>();
-        HashMap<Integer, List<Integer>> savedYearsWeeks = new HashMap<Integer, List<Integer>>();
-        List<File> toDelete = new ArrayList<File>();
-        int amountTotal = 0;
-        int amountDeleted = 0;
-
-        if (BACKUP_DIR.listFiles() == null) {
-            return;
-        }
-
-        // Check files in backup folder from oldest to newest
-        for (File file : BACKUP_DIR.listFiles()) {
-            if (!file.isFile() || file.isDirectory()) {
-                continue;
-            }
-
-            amountTotal++;
-            String fileName = file.getName();
-
-            Date date = getDate(fileName.split("[.]")[0]);
-
-            if (!fileName.contains(".zip") || date == null) {
-                mcMMO.p.debug("Could not determine date for file: " + fileName);
-                continue;
-            }
-
-            Calendar cal = Calendar.getInstance();
-            cal.setTime(date);
-            int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
-            int weekOfYear = cal.get(Calendar.WEEK_OF_YEAR);
-            int year = cal.get(Calendar.YEAR);
-
-            if (isPast24Hours(date) && Config.getInstance().getKeepLast24Hours()) {
-                // Keep all files from the last 24 hours
-                continue;
-            }
-            else if (isLastWeek(date) && !savedDays.contains(dayOfWeek) && Config.getInstance().getKeepDailyLastWeek()) {
-                // Keep daily backups of the past week
-                savedDays.add(dayOfWeek);
-                continue;
-            }
-            else {
-                List<Integer> savedWeeks = savedYearsWeeks.get(year);
-                if (savedWeeks == null) {
-                    savedWeeks = new ArrayList<Integer>();
-                    savedYearsWeeks.put(year, savedWeeks);
-                }
-
-                if (!savedWeeks.contains(weekOfYear) && Config.getInstance().getKeepWeeklyPastMonth()) {
-                    // Keep one backup of each week
-                    savedWeeks.add(weekOfYear);
-                    continue;
-                }
-            }
-
-            amountDeleted++;
-            toDelete.add(file);
-        }
-
-        if (toDelete.isEmpty()) {
-            return;
-        }
-
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Backup.Cleaned", String.valueOf(amountDeleted), String.valueOf(amountTotal)));
-
-        for (File file : toDelete) {
-            if (file.delete()) {
-                mcMMO.p.debug("Deleted: " + file.getName());
-            }
-        }
+    @Override public void run() {
+        Config config = Config.getInstance();
+        int[] counts = rotate(new File(MCMMO.getMainDirectory(), "backup"), LocalDateTime.now(),
+                config.getKeepLast24Hours(), config.getKeepDailyLastWeek(), config.getKeepWeeklyPastMonth());
+        if (counts[0] > 0) MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Backup.Cleaned",
+                Integer.toString(counts[0]), Integer.toString(counts[1])));
     }
 
-    /**
-     * Check if date is within last 24 hours
-     *
-     * @param date date to check
-     *
-     * @return true is date is within last 24 hours, false if otherwise
-     */
-    private boolean isPast24Hours(Date date) {
-        Date modifiedDate = new Date(System.currentTimeMillis() - TimeUnit.MILLISECONDS.convert(24, TimeUnit.HOURS));
-        return date.after(modifiedDate);
-    }
-
-    /**
-     * Check if date is within the last week
-     *
-     * @param date date to check
-     *
-     * @return true is date is within the last week, false if otherwise
-     */
-    private boolean isLastWeek(Date date) {
-        Date modifiedDate = new Date(System.currentTimeMillis() - TimeUnit.MILLISECONDS.convert(7, TimeUnit.DAYS));
-        return date.after(modifiedDate);
-    }
-
-    private Date getDate(String fileName) {
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH-mm-ss");
-        Date date;
-
-        try {
-            date = dateFormat.parse(fileName);
+    static int[] rotate(File folder, LocalDateTime now, boolean hourly, boolean daily, boolean weekly) {
+        if (!Files.isDirectory(folder.toPath(), LinkOption.NOFOLLOW_LINKS)) return new int[2];
+        File[] files = folder.listFiles();
+        if (files == null) return new int[2];
+        Arrays.sort(files, Comparator.comparing(File::getName).reversed());
+        Set<LocalDate> days = new HashSet<>();
+        Set<LocalDate> weeks = new HashSet<>();
+        int found = 0, removed = 0;
+        for (File file : files) {
+            if (!Files.isRegularFile(file.toPath(), LinkOption.NOFOLLOW_LINKS)) continue;
+            LocalDateTime stamp;
+            try {
+                stamp = LocalDateTime.parse(file.getName(), STAMP);
+            } catch (DateTimeParseException unrelated) {
+                continue;
+            }
+            found++;
+            // Keep one recovery point even if all retention options are disabled.
+            if (stamp.isAfter(now) || hourly && stamp.isAfter(now.minusDays(1))) continue;
+            if (daily && stamp.isAfter(now.minusWeeks(1)) && days.add(stamp.toLocalDate())) continue;
+            if (weekly && weeks.add(stamp.toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)))) continue;
+            if (found > 1 && file.delete()) removed++;
         }
-        catch (ParseException e) {
-            return null;
-        }
-
-        return date;
+        return new int[] { removed, found };
     }
 }

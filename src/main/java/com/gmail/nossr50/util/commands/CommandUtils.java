@@ -7,11 +7,12 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
 import com.gmail.nossr50.datatypes.skills.SkillType;
+import com.gmail.nossr50.locale.CommandMessages;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.StringUtils;
@@ -26,16 +27,9 @@ public final class CommandUtils {
 
     private CommandUtils() {}
 
-    static String permissionMessage() {
-        return LocaleLoader.getString("mcMMO.NoPermission");
-    }
-
     /** Match Bukkit's command denial for permission checks inside an executor. */
     public static void noPermission(CommandSender sender) {
-        String message = permissionMessage();
-        if (!message.isEmpty()) {
-            sender.sendMessage(message);
-        }
+        CommandMessages.noPermission(sender);
     }
 
     public static boolean isChildSkill(CommandSender sender, SkillType skill) {
@@ -73,76 +67,43 @@ public final class CommandUtils {
             return false;
         }
 
-        sender.sendMessage(LocaleLoader.getString("Commands.NoConsole"));
+        CommandMessages.inGameOnly(sender);
         return true;
     }
 
     public static boolean isOffline(CommandSender sender, OfflinePlayer player) {
-        if (player.isOnline()) {
-            return false;
-        }
-
-        sender.sendMessage(LocaleLoader.getString("Commands.Offline"));
+        if (player != null && player.isOnline()) return false;
+        CommandMessages.playerNotFound(sender);
         return true;
     }
 
-    /**
-     * Checks if there is a valid mcMMOPlayer object.
-     *
-     * @param sender CommandSender who used the command
-     * @param playerName name of the target player
-     * @param mcMMOPlayer mcMMOPlayer object of the target player
-     *
-     * @return true if the player is online and a valid mcMMOPlayer object was found
-     */
-    public static boolean checkPlayerExistence(CommandSender sender, String playerName, McMMOPlayer mcMMOPlayer) {
-        if (mcMMOPlayer != null) {
-            if (CommandUtils.hidden(sender, mcMMOPlayer.getPlayer(), false)) {
-                sender.sendMessage(LocaleLoader.getString("Commands.Offline"));
-                return false;
-            }
+    /** Validate an online target without creating a temporary profile for missing users. */
+    public static boolean checkPlayerExistence(CommandSender sender, String playerName, McMMOPlayer target) {
+        if (target != null && target.getPlayer() != null && target.getPlayer().isOnline()
+                && !hidden(sender, target.getPlayer(), false)
+                && target.getProfile() != null && target.getProfile().isLoaded()) {
             return true;
         }
-
-        PlayerProfile profile = new PlayerProfile(playerName, false);
-
-        if (unloadedProfile(sender, profile)) {
-            return false;
-        }
-
-        sender.sendMessage(LocaleLoader.getString("Commands.DoesNotExist"));
+        CommandMessages.playerNotFound(sender);
         return false;
     }
 
     public static boolean unloadedProfile(CommandSender sender, PlayerProfile profile) {
-        if (profile.isLoaded()) {
-            return false;
-        }
-
-        sender.sendMessage(LocaleLoader.getString("Commands.Offline"));
-        return true;
+        return !isLoaded(sender, profile);
     }
 
     public static boolean hasPlayerDataKey(CommandSender sender) {
-        if (sender == null || !(sender instanceof Player)) {
-            return false;
-        }
+        return sender instanceof Player && loadedPlayer(sender, (Player) sender) != null;
+    }
 
-        boolean hasPlayerDataKey = ((Player) sender).hasMetadata(mcMMO.playerDataKey);
-
-        if (!hasPlayerDataKey) {
-            sender.sendMessage(LocaleLoader.getString("Commands.NotLoaded"));
-        }
-
-        return hasPlayerDataKey;
+    public static McMMOPlayer loadedPlayer(CommandSender sender, Player player) {
+        McMMOPlayer user = player == null ? null : UserManager.getPlayerIfLoaded(player);
+        return isLoaded(sender, user == null ? null : user.getProfile()) ? user : null;
     }
 
     public static boolean isLoaded(CommandSender sender, PlayerProfile profile) {
-        if (profile.isLoaded()) {
-            return true;
-        }
-
-        sender.sendMessage(LocaleLoader.getString("Commands.NotLoaded"));
+        if (profile != null && profile.isLoaded()) return true;
+        CommandMessages.playerNotFound(sender);
         return false;
     }
 
@@ -156,7 +117,7 @@ public final class CommandUtils {
     }
 
     public static boolean isInvalidDouble(CommandSender sender, String value) {
-        if (StringUtils.isDouble(value)) {
+        if (StringUtils.isDouble(value) && Double.isFinite(Double.parseDouble(value))) {
             return false;
         }
 
@@ -254,8 +215,8 @@ public final class CommandUtils {
         Player player = sender instanceof Player ? (Player) sender : null;
         List<String> onlinePlayerNames = new ArrayList<String>();
 
-        for (Player onlinePlayer : mcMMO.p.getServer().getOnlinePlayers()) {
-            if (player != null && player.canSee(onlinePlayer)) {
+        for (Player onlinePlayer : MCMMO.p.getServer().getOnlinePlayers()) {
+            if (player == null || player.canSee(onlinePlayer)) {
                 onlinePlayerNames.add(onlinePlayer.getName());
             }
         }
@@ -263,60 +224,28 @@ public final class CommandUtils {
         return onlinePlayerNames;
     }
 
-    /**
-     * Get a matched player name if one was found in the database.
-     *
-     * @param partialName Name to match
-     *
-     * @return Matched name or {@code partialName} if no match was found
-     */
     public static String getMatchedPlayerName(String partialName) {
         if (Config.getInstance().getMatchOfflinePlayers()) {
-            List<String> matches = matchPlayer(partialName);
-
-            if (matches.size() == 1) {
-                partialName = matches.get(0);
-            }
+            return matchPlayer(partialName, MCMMO.p.getServer().getOfflinePlayers());
         }
-        else {
-            Player player = mcMMO.p.getServer().getPlayer(partialName);
-
-            if (player != null) {
-                partialName = player.getName();
-            }
-        }
-
-        return partialName;
+        Player player = MCMMO.p.getServer().getPlayer(partialName);
+        return player == null ? partialName : player.getName();
     }
 
-    /**
-     * Attempts to match any player names with the given name, and returns a list of all possibly matches.
-     *
-     * This list is not sorted in any particular order.
-     * If an exact match is found, the returned list will only contain a single result.
-     *
-     * @param partialName Name to match
-     * @return List of all possible names
-     */
-    private static List<String> matchPlayer(String partialName) {
-        List<String> matchedPlayers = new ArrayList<String>();
-
-        for (OfflinePlayer offlinePlayer : mcMMO.p.getServer().getOfflinePlayers()) {
-            String playerName = offlinePlayer.getName();
-
-            if (partialName.equalsIgnoreCase(playerName)) {
-                // Exact match
-                matchedPlayers.clear();
-                matchedPlayers.add(playerName);
-                break;
-            }
-
-            if (playerName.toLowerCase(java.util.Locale.ROOT).contains(partialName.toLowerCase(java.util.Locale.ROOT))) {
-                // Partial match
-                matchedPlayers.add(playerName);
+    /** One pass, no list of matches. An exact match always wins over a unique substring. */
+    static String matchPlayer(String partialName, OfflinePlayer[] players) {
+        String needle = partialName.toLowerCase(java.util.Locale.ROOT);
+        String match = null;
+        boolean ambiguous = false;
+        for (OfflinePlayer player : players) {
+            String name = player.getName();
+            if (name == null) continue; // UUID-only records have no last-known name.
+            if (name.equalsIgnoreCase(partialName)) return name;
+            if (!ambiguous && name.toLowerCase(java.util.Locale.ROOT).contains(needle)) {
+                if (match != null) ambiguous = true;
+                else match = name;
             }
         }
-
-        return matchedPlayers;
+        return ambiguous || match == null ? partialName : match;
     }
 }

@@ -11,7 +11,7 @@ import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Scoreboard;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.database.PlayerStat;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
@@ -56,14 +56,14 @@ public class ScoreboardWrapper {
             powerObjective.setDisplayName(ScoreboardManager.TAG_POWER_LEVEL);
             powerObjective.setDisplaySlot(DisplaySlot.BELOW_NAME);
 
-            for (McMMOPlayer mcMMOPlayer : UserManager.getPlayers()) {
-                powerObjective.getScore(mcMMOPlayer.getProfile().getPlayerName()).setScore(mcMMOPlayer.getPowerLevel());
+            for (McMMOPlayer skillPlayer : UserManager.getPlayers()) {
+                powerObjective.getScore(skillPlayer.getProfile().getPlayerName()).setScore(skillPlayer.getPowerLevel());
             }
         }
     }
 
     public static ScoreboardWrapper create(Player player) {
-        return new ScoreboardWrapper(player.getName(), mcMMO.p.getServer().getScoreboardManager().getNewScoreboard());
+        return new ScoreboardWrapper(player.getName(), MCMMO.p.getServer().getScoreboardManager().getNewScoreboard());
     }
 
     public BukkitTask updateTask = null;
@@ -71,8 +71,8 @@ public class ScoreboardWrapper {
     private class ScoreboardQuickUpdate extends BukkitRunnable {
         @Override
         public void run() {
-            updateSidebar();
             updateTask = null;
+            updateSidebar();
         }
     }
 
@@ -105,7 +105,7 @@ public class ScoreboardWrapper {
     public void doSidebarUpdateSoon() {
         if (updateTask == null) {
             // To avoid spamming the scheduler, store the instance and run 2 ticks later
-            updateTask = new ScoreboardQuickUpdate().runTaskLater(mcMMO.p, 2L);
+            updateTask = new ScoreboardQuickUpdate().runTaskLater(MCMMO.p, 2L);
         }
     }
 
@@ -113,20 +113,33 @@ public class ScoreboardWrapper {
         if (cooldownTask == null) {
             // Repeat every 5 seconds.
             // Cancels once all cooldowns are done, using stopCooldownUpdating().
-            cooldownTask = new ScoreboardCooldownTask().runTaskTimer(mcMMO.p, 5 * Misc.TICK_CONVERSION_FACTOR, 5 * Misc.TICK_CONVERSION_FACTOR);
+            cooldownTask = new ScoreboardCooldownTask().runTaskTimer(MCMMO.p, 5 * Misc.TICK_CONVERSION_FACTOR, 5 * Misc.TICK_CONVERSION_FACTOR);
         }
     }
 
     private void stopCooldownUpdating() {
-        if (cooldownTask != null) {
-            try {
-                cooldownTask.cancel();
-            }
-            catch (Throwable ignored) {
-            }
+        if (cooldownTask != null) cooldownTask.cancel();
+        cooldownTask = null;
+    }
 
-            cooldownTask = null;
+    private void cancelUpdates() {
+        stopCooldownUpdating();
+        if (updateTask != null) updateTask.cancel();
+        updateTask = null;
+        cancelRevert();
+    }
+
+    void dispose(Player player) {
+        cancelUpdates();
+        if (oldBoard != null && player != null && player.isOnline() && player.getScoreboard() == scoreboard) {
+            player.setScoreboard(oldBoard);
         }
+        oldBoard = null;
+    }
+
+    boolean visible() {
+        Player player = MCMMO.p.getServer().getPlayerExact(playerName);
+        return player != null && player.getScoreboard() == scoreboard;
     }
 
     public boolean isSkillScoreboard() {
@@ -145,7 +158,7 @@ public class ScoreboardWrapper {
      * Set the old scoreboard, for use in reverting.
      */
     public void setOldScoreboard() {
-        Player player = mcMMO.p.getServer().getPlayerExact(playerName);
+        Player player = MCMMO.p.getServer().getPlayerExact(playerName);
 
         if (player == null) {
             ScoreboardManager.cleanup(this);
@@ -157,7 +170,7 @@ public class ScoreboardWrapper {
         if (oldBoard == scoreboard) { // Already displaying it
             if (this.oldBoard == null) {
                 // (Shouldn't happen) Use failsafe value - we're already displaying our board, but we don't have the one we should revert to
-                this.oldBoard = mcMMO.p.getServer().getScoreboardManager().getMainScoreboard();
+                this.oldBoard = MCMMO.p.getServer().getScoreboardManager().getMainScoreboard();
             }
         }
         else {
@@ -166,7 +179,7 @@ public class ScoreboardWrapper {
     }
 
     public void showBoardWithNoRevert() {
-        Player player = mcMMO.p.getServer().getPlayerExact(playerName);
+        Player player = MCMMO.p.getServer().getPlayerExact(playerName);
 
         if (player == null) {
             ScoreboardManager.cleanup(this);
@@ -182,7 +195,11 @@ public class ScoreboardWrapper {
     }
 
     public void showBoardAndScheduleRevert(int ticks) {
-        Player player = mcMMO.p.getServer().getPlayerExact(playerName);
+        showBoardAndScheduleRevert((long) ticks);
+    }
+
+    void showBoardAndScheduleRevert(long ticks) {
+        Player player = MCMMO.p.getServer().getPlayerExact(playerName);
 
         if (player == null) {
             ScoreboardManager.cleanup(this);
@@ -194,12 +211,14 @@ public class ScoreboardWrapper {
         }
 
         player.setScoreboard(scoreboard);
-        revertTask = new ScoreboardChangeTask().runTaskLater(mcMMO.p, ticks);
+        revertTask = new ScoreboardChangeTask().runTaskLater(MCMMO.p, ticks);
 
         // TODO is there any way to do the time that looks acceptable?
         // player.sendMessage(LocaleLoader.getString("Commands.Scoreboard.Timer", StringUtils.capitalize(sidebarType.toString().toLowerCase(java.util.Locale.ROOT)), ticks / 20F));
 
-        PlayerProfile profile = UserManager.getPlayer(player).getProfile();
+        McMMOPlayer owner = UserManager.getPlayer(player);
+        if (owner == null) return;
+        PlayerProfile profile = owner.getProfile();
 
         if (profile.getScoreboardTipsShown() >= Config.getInstance().getTipsAmount()) {
             return;
@@ -217,7 +236,7 @@ public class ScoreboardWrapper {
     }
 
     public void tryRevertBoard() {
-        Player player = mcMMO.p.getServer().getPlayerExact(playerName);
+        Player player = MCMMO.p.getServer().getPlayerExact(playerName);
 
         if (player == null) {
             ScoreboardManager.cleanup(this);
@@ -230,11 +249,12 @@ public class ScoreboardWrapper {
                 oldBoard = null;
             }
             else {
-                mcMMO.p.debug("Not reverting scoreboard for " + playerName + " - scoreboard was changed by another plugin (Consider disabling the mcMMO scoreboards if you don't want them!)");
+                MCMMO.p.debug("Not reverting scoreboard for " + playerName + " - scoreboard was changed by another plugin (Consider disabling the MCMMO scoreboards if you don't want them!)");
             }
         }
 
-        cancelRevert();
+        oldBoard = null;
+        cancelUpdates();
 
         sidebarType = SidebarType.NONE;
         targetPlayer = null;
@@ -244,7 +264,7 @@ public class ScoreboardWrapper {
     }
 
     public boolean isBoardShown() {
-        Player player = mcMMO.p.getServer().getPlayerExact(playerName);
+        Player player = MCMMO.p.getServer().getPlayerExact(playerName);
 
         if (player == null) {
             ScoreboardManager.cleanup(this);
@@ -365,9 +385,9 @@ public class ScoreboardWrapper {
     }
 
     private void loadTopObjective(String label, int page) {
-        int endPosition = page * 15;
+        long first = LeaderboardPage.first(page);
         loadObjective(LocaleLoader.getString("Scoreboard.Header.Leaderboard", label,
-                String.format("%2d", endPosition - 14), String.format("%2d", endPosition)));
+                String.format("%2d", first), String.format("%2d", first + LeaderboardPage.SIZE - 1)));
     }
 
     // Setup for after a board type change
@@ -386,26 +406,22 @@ public class ScoreboardWrapper {
      * Load new values into the sidebar.
      */
     private void updateSidebar() {
-        try {
-            updateTask.cancel();
-        }
-        catch (Throwable ignored) {
-        } // catch NullPointerException and IllegalStateException and any Error; don't care
-
+        if (updateTask != null) updateTask.cancel();
         updateTask = null;
 
         if (sidebarType == SidebarType.NONE) {
             return;
         }
 
-        Player player = mcMMO.p.getServer().getPlayerExact(playerName);
+        Player player = MCMMO.p.getServer().getPlayerExact(playerName);
 
         if (player == null) {
             ScoreboardManager.cleanup(this);
             return;
         }
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
+        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
+        if (skillPlayer == null) return;
 
         switch (sidebarType) {
             case NONE:
@@ -415,18 +431,18 @@ public class ScoreboardWrapper {
                 Validate.notNull(targetSkill);
 
                 if (!targetSkill.isChildSkill()) {
-                    int currentXP = mcMMOPlayer.getSkillXpLevel(targetSkill);
+                    int currentXP = skillPlayer.getSkillXpLevel(targetSkill);
 
                     sidebarObjective.getScore(ScoreboardManager.LABEL_CURRENT_XP).setScore(currentXP);
-                    sidebarObjective.getScore(ScoreboardManager.LABEL_REMAINING_XP).setScore(mcMMOPlayer.getXpToLevel(targetSkill) - currentXP);
+                    sidebarObjective.getScore(ScoreboardManager.LABEL_REMAINING_XP).setScore(skillPlayer.getXpToLevel(targetSkill) - currentXP);
                 }
                 else {
                     for (SkillType parentSkill : FamilyTree.getParents(targetSkill)) {
-                        sidebarObjective.getScore(ScoreboardManager.skillLabels.get(parentSkill)).setScore(mcMMOPlayer.getSkillLevel(parentSkill));
+                        sidebarObjective.getScore(ScoreboardManager.skillLabels.get(parentSkill)).setScore(skillPlayer.getSkillLevel(parentSkill));
                     }
                 }
 
-                sidebarObjective.getScore(ScoreboardManager.LABEL_LEVEL).setScore(mcMMOPlayer.getSkillLevel(targetSkill));
+                sidebarObjective.getScore(ScoreboardManager.LABEL_LEVEL).setScore(skillPlayer.getSkillLevel(targetSkill));
 
                 if (targetSkill.getAbility() != null) {
                     boolean stopUpdating;
@@ -435,8 +451,8 @@ public class ScoreboardWrapper {
                         // Special-Case: Mining has two abilities, both with cooldowns
                         Score cooldownSB = sidebarObjective.getScore(ScoreboardManager.abilityLabelsSkill.get(AbilityType.SUPER_BREAKER));
                         Score cooldownBM = sidebarObjective.getScore(ScoreboardManager.abilityLabelsSkill.get(AbilityType.BLAST_MINING));
-                        int secondsSB = Math.max(mcMMOPlayer.calculateTimeRemaining(AbilityType.SUPER_BREAKER), 0);
-                        int secondsBM = Math.max(mcMMOPlayer.calculateTimeRemaining(AbilityType.BLAST_MINING), 0);
+                        int secondsSB = Math.max(skillPlayer.calculateTimeRemaining(AbilityType.SUPER_BREAKER), 0);
+                        int secondsBM = Math.max(skillPlayer.calculateTimeRemaining(AbilityType.BLAST_MINING), 0);
 
                         cooldownSB.setScore(secondsSB);
                         cooldownBM.setScore(secondsBM);
@@ -446,7 +462,7 @@ public class ScoreboardWrapper {
                     else {
                         AbilityType ability = targetSkill.getAbility();
                         Score cooldown = sidebarObjective.getScore(ScoreboardManager.abilityLabelsSkill.get(ability));
-                        int seconds = Math.max(mcMMOPlayer.calculateTimeRemaining(ability), 0);
+                        int seconds = Math.max(skillPlayer.calculateTimeRemaining(ability), 0);
 
                         cooldown.setScore(seconds);
 
@@ -469,7 +485,7 @@ public class ScoreboardWrapper {
                     if (!ability.getPermissions(player)) {
                         continue;
                     }
-                    int seconds = Math.max(mcMMOPlayer.calculateTimeRemaining(ability), 0);
+                    int seconds = Math.max(skillPlayer.calculateTimeRemaining(ability), 0);
 
                     if (seconds != 0) {
                         anyCooldownsActive = true;
@@ -494,14 +510,16 @@ public class ScoreboardWrapper {
                     newProfile = targetProfile; // offline
                 }
                 else if (targetPlayer == null) {
-                    newProfile = mcMMOPlayer.getProfile(); // self
+                    newProfile = skillPlayer.getProfile(); // self
                 }
                 else {
-                    newProfile = UserManager.getPlayer(targetPlayer).getProfile(); // online
+                    McMMOPlayer target = UserManager.getPlayer(targetPlayer);
+                    if (target == null) return;
+                    newProfile = target.getProfile();
                 }
 
                 // Use the inspected profile's permissions rather than the viewer's.
-                Player subject = mcMMO.p.getServer().getPlayerExact(newProfile.getPlayerName());
+                Player subject = MCMMO.p.getServer().getPlayerExact(newProfile.getPlayerName());
                 int powerLevel = 0;
                 for (SkillType skill : SkillType.NON_CHILD_SKILLS) { // Don't include child skills, makes the list too long
                     if (subject == null ? !skill.isAvailable() : !skill.getPermissions(subject)) {
@@ -530,10 +548,10 @@ public class ScoreboardWrapper {
 
     public void acceptRankData(Map<SkillType, Integer> rankData) {
         Integer rank;
-        Player player = mcMMO.p.getServer().getPlayerExact(playerName);
+        Player player = MCMMO.p.getServer().getPlayerExact(playerName);
 
         if (targetPlayer != null) {
-            player = mcMMO.p.getServer().getPlayerExact(targetPlayer);
+            player = MCMMO.p.getServer().getPlayerExact(targetPlayer);
         }
         for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
             if (player == null ? !skill.isAvailable() : !skill.getPermissions(player)) {

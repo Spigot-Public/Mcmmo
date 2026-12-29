@@ -1,9 +1,8 @@
 package com.gmail.nossr50.runnables.skills;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
@@ -19,7 +18,7 @@ import com.gmail.nossr50.util.skills.ParticleEffectUtils;
 
 public class BleedTimerTask extends BukkitRunnable {
     private final static int MAX_BLEED_TICKS = 10;
-    private static Map<LivingEntity, Integer> bleedList = new HashMap<LivingEntity, Integer>();
+    private static final Map<LivingEntity, Integer> bleedList = new HashMap<>();
     private static final Map<UUID, UUID> goreOwners = new HashMap<UUID, UUID>();
 
     private static boolean goreAllowed(LivingEntity entity) {
@@ -32,52 +31,32 @@ public class BleedTimerTask extends BukkitRunnable {
 
     @Override
     public void run() {
-        for (Iterator<Entry<LivingEntity, Integer>> bleedIterator = bleedList.entrySet().iterator(); bleedIterator.hasNext(); ) {
-            Entry<LivingEntity, Integer> entry = bleedIterator.next();
-            LivingEntity entity = entry.getKey();
-
-            if (entry.getValue() <= 0 || !entity.isValid() || !goreAllowed(entity)) {
-                bleedIterator.remove();
-                goreOwners.remove(entity.getUniqueId());
+        if (bleedList.isEmpty()) return;
+        // Damage can synchronously trigger death, logout or another plugin's
+        // bleed changes. Never hold a live map iterator across these callbacks.
+        for (LivingEntity entity : new ArrayList<>(bleedList.keySet())) {
+            if (!entity.isValid() || (entity instanceof Player && !((Player) entity).isOnline()) || !goreAllowed(entity)) {
+                remove(entity);
                 continue;
             }
+            Integer ticks = bleedList.get(entity);
+            if (ticks == null) continue;
 
-            double damage;
+            boolean player = entity instanceof Player;
+            double damage = player ? AdvancedConfig.getInstance().getBleedDamagePlayer()
+                    : AdvancedConfig.getInstance().getBleedDamageMobs();
+            boolean lethal = entity.getHealth() - damage <= 0;
 
-            if (entity instanceof Player) {
-                damage = AdvancedConfig.getInstance().getBleedDamagePlayer();
-                Player player = (Player) entity;
+            if (ticks <= 1 || (!player && lethal)) remove(entity);
+            else bleedList.put(entity, ticks - 1);
 
-                if (!player.isOnline()) {
-                    continue;
-                }
-
-                // Never kill with Bleeding
-                if (player.getHealth() - damage > 0) {
-                    CombatUtils.dealDamage(player, damage);
-                    ParticleEffectUtils.playBleedEffect(entity);
-                }
-
-                entry.setValue(entry.getValue() - 1);
-
-                if (entry.getValue() <= 0) {
-                    goreOwners.remove(entity.getUniqueId());
-                    player.sendMessage(LocaleLoader.getString("Swords.Combat.Bleeding.Stopped"));
-                }
-            }
-            else {
-                damage = AdvancedConfig.getInstance().getBleedDamageMobs();
-
-                // Anticipate the entity's death to prevent CME because of our EntityDeathEvent listener
-                if (entity.getHealth() - damage > 0) {
-                    entry.setValue(entry.getValue() - 1);
-                }
-                else {
-                    bleedIterator.remove();
-                }
-
+            // Never kill a player with bleeding.
+            if (!player || !lethal) {
                 CombatUtils.dealDamage(entity, damage);
                 ParticleEffectUtils.playBleedEffect(entity);
+            }
+            if (player && ticks <= 1 && !isBleeding(entity)) {
+                ((Player) entity).sendMessage(LocaleLoader.getString("Swords.Combat.Bleeding.Stopped"));
             }
         }
     }
@@ -109,6 +88,7 @@ public class BleedTimerTask extends BukkitRunnable {
     }
 
     public static void addGore(LivingEntity target, int ticks, Player owner) {
+        if (ticks <= 0) return;
         if (target instanceof Player) {
             goreOwners.put(target.getUniqueId(), owner.getUniqueId());
         }
@@ -122,15 +102,9 @@ public class BleedTimerTask extends BukkitRunnable {
      * @param ticks Number of bleeding ticks
      */
     public static void add(LivingEntity entity, int ticks) {
-        int newTicks = ticks;
-
-        if (bleedList.containsKey(entity)) {
-            newTicks += bleedList.get(entity);
-            bleedList.put(entity, Math.min(newTicks, MAX_BLEED_TICKS));
-        }
-        else {
-            bleedList.put(entity, Math.min(newTicks, MAX_BLEED_TICKS));
-        }
+        if (ticks <= 0) return;
+        int current = bleedList.getOrDefault(entity, 0);
+        bleedList.put(entity, current + Math.min(ticks, MAX_BLEED_TICKS - current));
     }
 
     public static boolean isBleeding(LivingEntity entity) {

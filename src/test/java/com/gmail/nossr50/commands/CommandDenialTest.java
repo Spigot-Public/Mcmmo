@@ -1,6 +1,13 @@
 package com.gmail.nossr50.commands;
 
 import com.gmail.nossr50.commands.hardcore.HardcoreCommand;
+import com.gmail.nossr50.commands.experience.AddlevelsCommand;
+import com.gmail.nossr50.commands.experience.AddxpCommand;
+import com.gmail.nossr50.commands.experience.MmoeditCommand;
+import com.gmail.nossr50.commands.experience.SkillresetCommand;
+import com.gmail.nossr50.commands.player.MccooldownCommand;
+import com.gmail.nossr50.commands.player.McstatsCommand;
+import com.gmail.nossr50.locale.CommandMessages;
 import com.gmail.nossr50.commands.hardcore.VampirismCommand;
 import com.gmail.nossr50.commands.player.McrankCommand;
 import com.gmail.nossr50.util.Permissions;
@@ -40,7 +47,7 @@ public class CommandDenialTest {
     private void denied(CommandExecutor executor, String... args) {
         messages.clear();
         assertTrue("A denial must suppress usage output", executor.onCommand(sender, null, "", args));
-        assertEquals(Collections.singletonList("§4Insufficient permissions."), messages);
+        assertEquals(Collections.singletonList("§cInsufficient permissions"), messages);
     }
 
     @Test public void bareMcmmoIsSilentAndSuppressesBukkitUsage() {
@@ -161,6 +168,60 @@ public class CommandDenialTest {
 
     @Test public void offlineDenialDoesNotReadTheProfile() {
         assertTrue(CommandUtils.inspectOffline(sender, null, false));
-        assertEquals(Collections.singletonList("§4Insufficient permissions."), messages);
+        assertEquals(Collections.singletonList("§cInsufficient permissions"), messages);
+    }
+
+    @Test public void playerOnlyCommandsUseOneSharedDenialFromConsole() {
+        for (CommandExecutor executor : Arrays.asList(new McnotifyCommand(), new McabilityCommand(),
+                new McstatsCommand(), new McscoreboardCommand(), new MccooldownCommand(),
+                new McgodCommand(), new McrefreshCommand(), new McrankCommand())) {
+            gameOnly(executor);
+        }
+        gameOnly(new AddxpCommand(), "mining", "1");
+        gameOnly(new AddlevelsCommand(), "all", "1");
+        gameOnly(new MmoeditCommand(), "fishing", "1");
+        gameOnly(new SkillresetCommand(), "all");
+    }
+
+    private void gameOnly(CommandExecutor executor, String... arguments) {
+        messages.clear();
+        assertTrue(executor.onCommand(sender, null, "", arguments));
+        assertEquals(executor.getClass().getName(), Collections.singletonList("§cThat is an in-game only command"), messages);
+    }
+
+    @Test public void missingOrUnloadedPlayersUseTheSameMessageExactlyOncePerFailure() {
+        assertFalse(CommandUtils.checkPlayerExistence(sender, "Missing", null));
+        assertFalse(CommandUtils.isLoaded(sender, null));
+        assertTrue(CommandUtils.unloadedProfile(sender, null));
+        assertTrue(CommandUtils.isOffline(sender, null));
+        assertNull(CommandUtils.loadedPlayer(sender, null));
+        assertEquals(Collections.nCopies(5, "§c§l[!] §cPlayer not found"), messages);
+    }
+
+    @Test public void invalidMcmmoArgumentsTriggerTheSharedUsageButTheBareCommandRemainsSilent() {
+        McmmoCommand command = new McmmoCommand();
+        assertFalse(command.onCommand(sender, null, "mcmmo", new String[]{"typo"}));
+        assertEquals("§cIncorrect Usage: §f/mcmmo help", CommandMessages.usage("mcmmo", "help"));
+        assertTrue(messages.isEmpty());
+    }
+
+    @Test public void invalidPercentagesNeverReachTheConfig() {
+        permissions.add("mcmmo.commands.hardcore.modify");
+        permissions.add("mcmmo.commands.vampirism.modify");
+        for (CommandExecutor executor : Arrays.asList(new HardcoreCommand(), new VampirismCommand())) {
+            for (String bad : Arrays.asList("NaN", "Infinity", "-Infinity", "101", "-0.5", "0", "0.001")) {
+                messages.clear();
+                assertTrue(executor.onCommand(sender, null, "", new String[]{bad}));
+                assertEquals(Collections.singletonList("§8[§3MCMMO§8] §fThat is not a valid percentage."), messages);
+            }
+        }
+    }
+
+    @Test public void importAcceptsMaterialNamesAndIgnoresUnrelatedLogLines() {
+        assertEquals("MOD_GOLD_ORE", McImportCommand.materialFromLine("Loaded material MOD_GOLD_ORE with id 1"));
+        assertEquals("mod-name.tool", McImportCommand.materialFromLine("material mod-name.tool with details"));
+        assertNull(McImportCommand.materialFromLine("material with no name"));
+        assertNull(McImportCommand.materialFromLine("unrelated log line"));
+        assertNull(McImportCommand.materialFromLine("material dir/name with details"));
     }
 }

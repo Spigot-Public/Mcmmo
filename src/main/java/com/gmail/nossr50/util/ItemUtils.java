@@ -10,7 +10,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.material.Coal;
 import org.bukkit.material.Dye;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 
 public final class ItemUtils {
@@ -30,7 +30,7 @@ public final class ItemUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomBow(type);
+                return MCMMO.getModManager().isCustomBow(type);
         }
     }
 
@@ -52,7 +52,7 @@ public final class ItemUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomSword(type);
+                return MCMMO.getModManager().isCustomSword(type);
         }
     }
 
@@ -74,7 +74,7 @@ public final class ItemUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomHoe(type);
+                return MCMMO.getModManager().isCustomHoe(type);
         }
     }
 
@@ -96,7 +96,7 @@ public final class ItemUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomShovel(type);
+                return MCMMO.getModManager().isCustomShovel(type);
         }
     }
 
@@ -118,7 +118,7 @@ public final class ItemUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomAxe(type);
+                return MCMMO.getModManager().isCustomAxe(type);
         }
     }
 
@@ -140,7 +140,7 @@ public final class ItemUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomPickaxe(type);
+                return MCMMO.getModManager().isCustomPickaxe(type);
         }
     }
 
@@ -176,7 +176,7 @@ public final class ItemUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomHelmet(type);
+                return MCMMO.getModManager().isCustomHelmet(type);
         }
     }
 
@@ -198,7 +198,7 @@ public final class ItemUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomChestplate(type);
+                return MCMMO.getModManager().isCustomChestplate(type);
         }
     }
 
@@ -220,7 +220,7 @@ public final class ItemUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomLeggings(type);
+                return MCMMO.getModManager().isCustomLeggings(type);
         }
     }
 
@@ -242,7 +242,7 @@ public final class ItemUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomBoots(type);
+                return MCMMO.getModManager().isCustomBoots(type);
         }
     }
 
@@ -520,7 +520,7 @@ public final class ItemUtils {
             return false;
         }
 
-        for (Recipe recipe : mcMMO.p.getServer().getRecipesFor(item)) {
+        for (Recipe recipe : MCMMO.p.getServer().getRecipesFor(item)) {
             if (recipe instanceof FurnaceRecipe) {
                 return MaterialUtils.isOre(((FurnaceRecipe) recipe).getInput().getData());
             }

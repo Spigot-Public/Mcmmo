@@ -13,7 +13,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.plugin.Plugin;
 
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.util.player.UserManager;
 
 /** Apply the owner's PvP rules to a tamed wolf, which 1.8 plugins can treat as a monster. */
@@ -62,7 +62,7 @@ public final class WolfProtection {
             long now = System.nanoTime();
             if (lastWarning == 0 || now - lastWarning > 60_000_000_000L) {
                 lastWarning = now;
-                mcMMO.p.getLogger().log(Level.WARNING, LocaleLoader.getString("Console.Taming.ProtectionFailed"), failure);
+                MCMMO.p.getLogger().log(Level.WARNING, LocaleLoader.getString("Console.Taming.ProtectionFailed"), failure);
             }
             return false;
         }

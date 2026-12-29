@@ -66,7 +66,7 @@ public final class VaultEconomy {
         }
     }
 
-    /** Isolate Vault types so the rest of mcMMO can load without Vault installed. */
+    /** Isolate Vault types so the rest of MCMMO can load without Vault installed. */
     private static final class Provider {
         private final Economy economy;
 

@@ -16,7 +16,7 @@ import org.bukkit.entity.Tameable;
 import org.bukkit.entity.Wolf;
 import org.bukkit.inventory.ItemStack;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.AdvancedConfig;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
@@ -216,7 +216,7 @@ public class TamingManager extends SkillManager {
         }
         double chance = 10.0 / activationChance;
         SecondaryAbilityWeightedActivationCheckEvent event = new SecondaryAbilityWeightedActivationCheckEvent(getPlayer(), SecondaryAbility.PUMMEL, chance);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
         if (event.isCancelled() || (event.getChance() * activationChance) <= Misc.getRandom().nextInt(activationChance)) {
             return;
         }
@@ -289,13 +289,13 @@ public class TamingManager extends SkillManager {
             LivingEntity entity = (LivingEntity) player.getWorld().spawnEntity(location, type);
 
             FakeEntityTameEvent event = new FakeEntityTameEvent(entity, player);
-            mcMMO.p.getServer().getPluginManager().callEvent(event);
+            MCMMO.p.getServer().getPluginManager().callEvent(event);
 
             if (event.isCancelled()) {
                 continue;
             }
 
-            entity.setMetadata(mcMMO.entityMetadataKey, mcMMO.metadataValue);
+            entity.setMetadata(MCMMO.entityMetadataKey, MCMMO.metadataValue);
             ((Tameable) entity).setOwner(player);
             entity.setRemoveWhenFarAway(false);
 

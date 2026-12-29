@@ -34,6 +34,7 @@ public class SkillGuideCommand implements CommandExecutor {
                 return true;
 
             case 2:
+                if (!args[0].equals("?")) return false;
                 int totalPages = getTotalPageNumber();
 
                 if (!StringUtils.isInt(args[1])) {

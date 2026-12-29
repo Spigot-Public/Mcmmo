@@ -1,12 +1,18 @@
 package com.gmail.nossr50.commands;
 
 import java.io.BufferedReader;
-import java.io.Closeable;
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.util.EnumMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.logging.Level;
+import java.util.regex.Pattern;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -16,9 +22,10 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.datatypes.skills.ModConfigType;
 import com.gmail.nossr50.util.Misc;
+import com.gmail.nossr50.util.SafeFiles;
 
 public class McImportCommand implements CommandExecutor {
     int fileAmount;
@@ -35,162 +42,99 @@ public class McImportCommand implements CommandExecutor {
         }
     }
 
+    private static final Pattern MATERIAL_NAME = Pattern.compile("[A-Za-z0-9_][A-Za-z0-9_.-]*");
+
+    static String materialFromLine(String line) {
+        int marker = line.indexOf("material ");
+        if (marker < 0) return null;
+        int start = marker + "material ".length();
+        int end = line.indexOf(" with", start);
+        if (end <= start) return null;
+        String material = line.substring(start, end).trim();
+        return MATERIAL_NAME.matcher(material).matches() ? material : null;
+    }
+
     public boolean importModConfig() {
-        String importFilePath = mcMMO.getModDirectory() + File.separator + "import";
-        File importFile = new File(importFilePath, "import.log");
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Import.Starting"));
+        Path directory = new File(MCMMO.getModDirectory()).toPath();
+        Path input = directory.resolve("import").resolve("import.log");
+        Path output = directory.resolve("output");
+        MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Import.Starting"));
         fileAmount = 0;
-
-        HashMap<ModConfigType, ArrayList<String>> materialNames = new HashMap<ModConfigType, ArrayList<String>>();
-
-        BufferedReader in = null;
+        Map<ModConfigType, Set<String>> materials = new EnumMap<>(ModConfigType.class);
+        try (BufferedReader reader = Files.newBufferedReader(input, StandardCharsets.UTF_8)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String material = materialFromLine(line);
+                if (material == null) continue;
+                materials.computeIfAbsent(ModConfigType.getModConfigType(material), key -> new LinkedHashSet<>()).add(material);
+            }
+        } catch (NoSuchFileException e) {
+            MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Import.MissingFile", input));
+            MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Import.CopyLog", input.getParent()));
+            return false;
+        } catch (IOException e) {
+            MCMMO.p.getLogger().log(Level.SEVERE, e.getMessage(), e);
+            return false;
+        }
 
         try {
-            // Open the file
-            in = new BufferedReader(new FileReader(importFile));
+            Files.createDirectories(output);
+            if (Files.isSymbolicLink(output)) throw new IOException(output.toString());
+        } catch (IOException e) {
+            MCMMO.p.getLogger().log(Level.SEVERE, LocaleLoader.getString("Console.Import.CreateFolder", output), e);
+            return false;
+        }
 
-            String line;
-            String materialName;
-            String modName;
-
-            // While not at the end of the file
-            while ((line = in.readLine()) != null) {
-                String[] split1 = line.split("material ");
-
-                if (split1.length != 2) {
-                    continue;
-                }
-
-                String[] split2 = split1[1].split(" with");
-
-                if (split2.length != 2) {
-                    continue;
-                }
-
-                materialName = split2[0];
-
-                // Categorise each material under a mod config type
-                ModConfigType type = ModConfigType.getModConfigType(materialName);
-
-                if (!materialNames.containsKey(type)) {
-                    materialNames.put(type, new ArrayList<String>());
-                }
-
-                materialNames.get(type).add(materialName);
-                continue;
+        for (Map.Entry<ModConfigType, Set<String>> entry : materials.entrySet()) {
+            HashMap<String, ArrayList<String>> byMod = new HashMap<>();
+            for (String material : entry.getValue()) {
+                byMod.computeIfAbsent(Misc.getModName(material), key -> new ArrayList<>()).add(material);
             }
+            if (!createOutput(output, entry.getKey(), byMod)) return false;
         }
-        catch (FileNotFoundException e) {
-            mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Import.MissingFile", importFile.getAbsolutePath()));
-            mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Import.CopyLog", importFile.getParentFile().getAbsolutePath()));
-            return false;
-        }
-        catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
-        finally {
-            tryClose(in);
-        }
-
-        createOutput(materialNames);
-
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Import.Complete", String.valueOf(fileAmount)));
+        MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Import.Complete", String.valueOf(fileAmount)));
         return true;
     }
 
-    private void createOutput(HashMap<ModConfigType, ArrayList<String>> materialNames) {
-        for (ModConfigType modConfigType : materialNames.keySet()) {
-            HashMap<String, ArrayList<String>> materialNamesType = new HashMap<String, ArrayList<String>>();
-
-            for (String materialName : materialNames.get(modConfigType)) {
-                String modName = Misc.getModName(materialName);
-
-                if (!materialNamesType.containsKey(modName)) {
-                    materialNamesType.put(modName, new ArrayList<String>());
-                }
-
-                materialNamesType.get(modName).add(materialName);
-            }
-
-            createOutput(modConfigType, materialNamesType);
-        }
-
-    }
-
-    private void tryClose(Closeable c) {
-        if (c == null) {
-            return;
-        }
-        try {
-            c.close();
-        }
-        catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void createOutput(ModConfigType modConfigType, HashMap<String, ArrayList<String>> materialNames) {
-        File outputFilePath = new File(mcMMO.getModDirectory() + File.separator + "output");
-        if (!outputFilePath.exists() && !outputFilePath.mkdirs()) {
-            mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Import.CreateFolder", outputFilePath.getAbsolutePath()));
-        }
-
-        FileWriter out = null;
+    private boolean createOutput(Path directory, ModConfigType modConfigType, HashMap<String, ArrayList<String>> materialNames) {
         String type = modConfigType.name().toLowerCase(java.util.Locale.ROOT);
-
         for (String modName : materialNames.keySet()) {
-            File outputFile = new File(outputFilePath, modName + "." + type + ".yml");
-            mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Import.Creating", outputFile.getName()));
+            Path output = directory.resolve(modName + "." + type + ".yml");
+            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Import.Creating", output.getFileName()));
+            if (!directory.equals(output.getParent()) || Files.isSymbolicLink(output)) {
+                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Import.DeleteFile", output));
+                return false;
+            }
             try {
-                if (outputFile.exists() && !outputFile.delete()) {
-                    mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Import.DeleteFile", outputFile.getAbsolutePath()));
-                }
-
-                if (!outputFile.createNewFile()) {
-                    mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Import.CreateFile", outputFile.getAbsolutePath()));
-                    continue;
-                }
-
+                byte[] original = SafeFiles.readIfExists(output);
                 StringBuilder writer = new StringBuilder();
                 HashMap<String, ArrayList<String>> configSections = getConfigSections(modConfigType, modName, materialNames);
 
                 if (configSections == null) {
-                    mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Import.UnknownType", type));
-                    return;
+                    MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Import.UnknownType", type));
+                    return false;
                 }
 
-                // Write the file, go through each skill and write all the materials
                 for (String configSection : configSections.keySet()) {
                     if (configSection.equals("UNIDENTIFIED")) {
                         writer.append("# This isn't a valid config section and all materials in this category need to be").append("\r\n");
                         writer.append("# copy and pasted to a valid section of this config file.").append("\r\n");
                     }
                     writer.append(configSection).append(":").append("\r\n");
-
                     for (String line : configSections.get(configSection)) {
                         writer.append(line).append("\r\n");
                     }
-
                     writer.append("\r\n");
                 }
 
-                out = new FileWriter(outputFile);
-                out.write(writer.toString());
-            }
-            catch (IOException e) {
-                e.printStackTrace();
-                return;
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-                return;
-            }
-            finally {
-                tryClose(out);
+                SafeFiles.writeIfUnchanged(output, original, writer.toString().getBytes(StandardCharsets.UTF_8));
                 fileAmount++;
+            } catch (IOException e) {
+                MCMMO.p.getLogger().log(Level.SEVERE, LocaleLoader.getString("Console.Import.CreateFile", output), e);
+                return false;
             }
         }
+        return true;
     }
 
     private HashMap<String, ArrayList<String>> getConfigSections(ModConfigType type, String modName, HashMap<String, ArrayList<String>> materialNames) {

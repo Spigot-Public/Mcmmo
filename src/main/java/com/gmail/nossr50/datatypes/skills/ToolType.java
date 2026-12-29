@@ -14,7 +14,7 @@ public enum ToolType {
     SHOVEL("Excavation.Ability.Lower", "Excavation.Ability.Ready"),
     SWORD("Swords.Ability.Lower", "Swords.Ability.Ready");
 
-    // Other plugins can reference SkillType before mcMMO is enabled.
+    // Other plugins can reference SkillType before MCMMO is enabled.
     // Resolve locale keys when sending a message, after configuration loads.
     private final String lowerTool;
     private final String raiseTool;

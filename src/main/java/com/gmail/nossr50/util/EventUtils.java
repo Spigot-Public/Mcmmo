@@ -11,7 +11,7 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
@@ -42,28 +42,28 @@ import com.gmail.nossr50.util.player.UserManager;
 public class EventUtils {
     public static McMMOPlayerAbilityActivateEvent callPlayerAbilityActivateEvent(Player player, SkillType skill) {
         McMMOPlayerAbilityActivateEvent event = new McMMOPlayerAbilityActivateEvent(player, skill);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         return event;
     }
 
     public static SecondaryAbilityEvent callSecondaryAbilityEvent(Player player, SecondaryAbility secondaryAbility) {
         SecondaryAbilityEvent event = new SecondaryAbilityEvent(player, secondaryAbility);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         return event;
     }
 
     public static FakePlayerAnimationEvent callFakeArmSwingEvent(Player player) {
         FakePlayerAnimationEvent event = new FakePlayerAnimationEvent(player);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         return event;
     }
 
     public static boolean handleLevelChangeEvent(Player player, SkillType skill, int levelsChanged, float xpRemoved, boolean isLevelUp, XPGainReason xpGainReason) {
         McMMOPlayerLevelChangeEvent event = isLevelUp ? new McMMOPlayerLevelUpEvent(player, skill, levelsChanged, xpGainReason) : new McMMOPlayerLevelDownEvent(player, skill, levelsChanged, xpGainReason);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         boolean isCancelled = event.isCancelled();
 
@@ -86,7 +86,7 @@ public class EventUtils {
      * @return true if the event wasn't cancelled, false otherwise
      */
     public static boolean simulateBlockBreak(Block block, Player player, boolean shouldArmSwing) {
-        PluginManager pluginManager = mcMMO.p.getServer().getPluginManager();
+        PluginManager pluginManager = MCMMO.p.getServer().getPluginManager();
 
         // Support for NoCheat
         if (shouldArmSwing) {
@@ -104,7 +104,7 @@ public class EventUtils {
 
     public static boolean handleXpGainEvent(Player player, SkillType skill, float xpGained, XPGainReason xpGainReason) {
         McMMOPlayerXpGainEvent event = new McMMOPlayerXpGainEvent(player, skill, xpGained, xpGainReason);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         boolean isCancelled = event.isCancelled();
 
@@ -118,7 +118,7 @@ public class EventUtils {
 
     public static boolean handleStatsLossEvent(Player player, HashMap<String, Integer> levelChanged, HashMap<String, Float> experienceChanged) {
         McMMOPlayerStatLossEvent event = new McMMOPlayerStatLossEvent(player, levelChanged, experienceChanged);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         boolean isCancelled = event.isCancelled();
 
@@ -153,8 +153,8 @@ public class EventUtils {
     public static boolean handleVampirismEvent(Player killer, Player victim, HashMap<String, Integer> levelChanged, HashMap<String, Float> experienceChanged) {
         McMMOPlayerVampirismEvent eventKiller = new McMMOPlayerVampirismEvent(killer, false, levelChanged, experienceChanged);
         McMMOPlayerVampirismEvent eventVictim = new McMMOPlayerVampirismEvent(victim, true, levelChanged, experienceChanged);
-        mcMMO.p.getServer().getPluginManager().callEvent(eventKiller);
-        mcMMO.p.getServer().getPluginManager().callEvent(eventVictim);
+        MCMMO.p.getServer().getPluginManager().callEvent(eventKiller);
+        MCMMO.p.getServer().getPluginManager().callEvent(eventVictim);
 
         boolean isCancelled = eventKiller.isCancelled() || eventVictim.isCancelled();
 
@@ -196,42 +196,42 @@ public class EventUtils {
 
     public static McMMOPlayerAbilityDeactivateEvent callAbilityDeactivateEvent(Player player, AbilityType ability) {
         McMMOPlayerAbilityDeactivateEvent event = new McMMOPlayerAbilityDeactivateEvent(player, SkillType.byAbility(ability));
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         return event;
     }
 
     public static McMMOPlayerFishingTreasureEvent callFishingTreasureEvent(Player player, ItemStack treasureDrop, int treasureXp, Map<Enchantment, Integer> enchants) {
         McMMOPlayerFishingTreasureEvent event = enchants.isEmpty() ? new McMMOPlayerFishingTreasureEvent(player, treasureDrop, treasureXp) : new McMMOPlayerMagicHunterEvent(player, treasureDrop, treasureXp, enchants);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         return event;
     }
 
     public static FakePlayerFishEvent callFakeFishEvent(Player player, Fish hook) {
         FakePlayerFishEvent event = new FakePlayerFishEvent(player, null, hook, PlayerFishEvent.State.FISHING);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         return event;
     }
 
     public static McMMOPlayerRepairCheckEvent callRepairCheckEvent(Player player, short durability, ItemStack repairMaterial, ItemStack repairedObject) {
         McMMOPlayerRepairCheckEvent event = new McMMOPlayerRepairCheckEvent(player, durability, repairMaterial, repairedObject);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         return event;
     }
 
     public static McMMOPlayerPreDeathPenaltyEvent callPreDeathPenaltyEvent(Player player) {
         McMMOPlayerPreDeathPenaltyEvent event = new McMMOPlayerPreDeathPenaltyEvent(player);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         return event;
     }
 
     public static McMMOPlayerDisarmEvent callDisarmEvent(Player defender) {
         McMMOPlayerDisarmEvent event = new McMMOPlayerDisarmEvent(defender);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         return event;
     }

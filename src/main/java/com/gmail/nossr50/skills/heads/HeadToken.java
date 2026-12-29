@@ -34,7 +34,7 @@ final class HeadToken {
         }
         byte[] secret = Files.readAllBytes(key);
         if (secret.length != 32) {
-            throw new IOException("Invalid head.key length. Restore the original mcMMO head key from backup.");
+            throw new IOException("Invalid head.key length. Restore the original MCMMO head key from backup.");
         }
         mac = Mac.getInstance("HmacSHA256");
         mac.init(new SecretKeySpec(secret, "HmacSHA256"));

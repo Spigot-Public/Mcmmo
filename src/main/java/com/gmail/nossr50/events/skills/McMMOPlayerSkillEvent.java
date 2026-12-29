@@ -8,7 +8,7 @@ import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.util.player.UserManager;
 
 /**
- * Generic event for mcMMO skill handling.
+ * Generic event for MCMMO skill handling.
  */
 public abstract class McMMOPlayerSkillEvent extends PlayerEvent {
     protected SkillType skill;

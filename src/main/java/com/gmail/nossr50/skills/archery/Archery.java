@@ -1,19 +1,17 @@
 package com.gmail.nossr50.skills.archery;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
 
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.AdvancedConfig;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.util.Misc;
 
 public class Archery {
-    private static List<TrackedEntity> trackedEntities = new ArrayList<TrackedEntity>();
+    private static final ArrowTracker ARROWS = new ArrowTracker(action ->
+            MCMMO.p.getServer().getScheduler().runTaskLater(MCMMO.p, action, 12000L));
 
     public static int    skillShotIncreaseLevel      = AdvancedConfig.getInstance().getSkillShotIncreaseLevel();
     public static double skillShotIncreasePercentage = AdvancedConfig.getInstance().getSkillShotIncreasePercentage();
@@ -25,41 +23,26 @@ public class Archery {
     public static final double DISTANCE_XP_MULTIPLIER = ExperienceConfig.getInstance().getArcheryDistanceMultiplier();
 
     protected static void incrementTrackerValue(LivingEntity livingEntity) {
-        for (TrackedEntity trackedEntity : trackedEntities) {
-            if (trackedEntity.getLivingEntity().getEntityId() == livingEntity.getEntityId()) {
-                trackedEntity.incrementArrowCount();
-                return;
-            }
-        }
-
-        addToTracker(livingEntity); // If the entity isn't tracked yet
+        ARROWS.record(livingEntity);
     }
 
     protected static void addToTracker(LivingEntity livingEntity) {
-        TrackedEntity trackedEntity = new TrackedEntity(livingEntity);
-
-        trackedEntity.incrementArrowCount();
-        trackedEntities.add(trackedEntity);
+        ARROWS.record(livingEntity);
     }
 
     protected static void removeFromTracker(TrackedEntity trackedEntity) {
-        trackedEntities.remove(trackedEntity);
+        ARROWS.remove(trackedEntity);
     }
 
-    /**
-     * Check for arrow retrieval.
-     *
-     * @param livingEntity The entity hit by the arrows
-     */
-    public static void arrowRetrievalCheck(LivingEntity livingEntity) {
-        for (Iterator<TrackedEntity> entityIterator = trackedEntities.iterator(); entityIterator.hasNext();) {
-            TrackedEntity trackedEntity = entityIterator.next();
+    public static void forget(LivingEntity entity) {
+        ARROWS.take(entity.getUniqueId());
+    }
 
-            if (trackedEntity.getID() == livingEntity.getUniqueId()) {
-                Misc.dropItems(livingEntity.getLocation(), new ItemStack(Material.ARROW), trackedEntity.getArrowCount());
-                entityIterator.remove();
-                return;
-            }
+    /** Consume the entry before spawning drops so nested events cannot retrieve it twice. */
+    public static void arrowRetrievalCheck(LivingEntity livingEntity) {
+        int arrows = ARROWS.take(livingEntity.getUniqueId());
+        if (arrows > 0) {
+            Misc.dropItems(livingEntity.getLocation(), new ItemStack(Material.ARROW), arrows);
         }
     }
 }

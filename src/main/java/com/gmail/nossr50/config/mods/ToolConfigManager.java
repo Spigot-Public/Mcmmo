@@ -4,15 +4,16 @@ import java.io.File;
 import java.util.regex.Pattern;
 
 import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.util.ModManager;
 
 public class ToolConfigManager {
     public ToolConfigManager(mcMMO plugin) {
         Pattern middlePattern = Pattern.compile("tools\\.(?:.+)\\.yml");
         Pattern startPattern = Pattern.compile("(?:.+)\\.tools\\.yml");
-        File dataFolder = new File(mcMMO.getModDirectory());
+        File dataFolder = new File(MCMMO.getModDirectory());
         File vanilla = new File(dataFolder, "tools.default.yml");
-        ModManager modManager = mcMMO.getModManager();
+        ModManager modManager = MCMMO.getModManager();
 
         if (!vanilla.exists()) {
             plugin.saveResource(vanilla.getParentFile().getName() + File.separator + "tools.default.yml", false);

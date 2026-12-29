@@ -1,6 +1,6 @@
 # Config wrote by M1cr0man
 # Abilites for Pickaxes and Shovels disabled due to a bug
-# Repair disabled as mcMMO does not support NBTTag - based tools
+# Repair disabled as MCMMO does not support NBTTag - based tools
 # Up to date as of Tinker's Construct 1.5.5.7
 # Also covers Tinker's Steelworks 0.0.4.2-fix2
 Axes:

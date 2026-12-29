@@ -4,7 +4,7 @@ import java.io.File;
 
 import org.bukkit.scheduler.BukkitScheduler;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.HiddenConfig;
 
 public class BlockStoreConversionXDirectory implements Runnable {
@@ -21,7 +21,7 @@ public class BlockStoreConversionXDirectory implements Runnable {
 
     public void start(org.bukkit.World world, File dataDir) {
         this.world = world;
-        this.scheduler = mcMMO.p.getServer().getScheduler();
+        this.scheduler = MCMMO.p.getServer().getScheduler();
         this.converters = new BlockStoreConversionZDirectory[HiddenConfig.getInstance().getConversionRate()];
         this.dataDir = dataDir;
 
@@ -29,7 +29,7 @@ public class BlockStoreConversionXDirectory implements Runnable {
             return;
         }
 
-        this.taskID = this.scheduler.runTaskLater(mcMMO.p, this, 1).getTaskId();
+        this.taskID = this.scheduler.runTaskLater(MCMMO.p, this, 1).getTaskId();
         return;
     }
 

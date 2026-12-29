@@ -16,7 +16,7 @@
 ## This defaults to OTHER.
 #
 # SalvageMaterial: This is the material name of the item used to salvage this item.
-## This is required to be set for non craftable items, if not set mcMMO checks the crafting recipe to see which items
+## This is required to be set for non craftable items, if not set MCMMO checks the crafting recipe to see which items
 ## should be dropped when salvaging the item.
 #
 # SalvageMaterialMetadata: This is the metadata of the item used to salvage this item.
@@ -37,7 +37,7 @@
 ## This defaults to 1
 #
 #
-# The following is the default salvage config that ships with mcMMO, it contains all vanilla items that are salvageable.
+# The following is the default salvage config that ships with MCMMO, it contains all vanilla items that are salvageable.
 #
 #
 ###

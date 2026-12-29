@@ -7,7 +7,7 @@ import org.bukkit.block.BrewingStand;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.datatypes.skills.SecondaryAbility;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.events.skills.alchemy.McMMOPlayerBrewEvent;
@@ -19,8 +19,8 @@ import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.player.UserManager;
 
 public class AlchemyBrewTask extends BukkitRunnable {
-    private static double DEFAULT_BREW_SPEED = 1.0;
-    private static int    DEFAULT_BREW_TICKS = 400;
+    private static final double DEFAULT_BREW_SPEED = 1.0;
+    private static final int    DEFAULT_BREW_TICKS = 400;
 
     private BlockState brewingStand;
     private Location location;
@@ -43,11 +43,9 @@ public class AlchemyBrewTask extends BukkitRunnable {
             double catalysis = UserManager.getPlayer(player).getAlchemyManager().calculateBrewSpeed(Permissions.lucky(player, SkillType.ALCHEMY));
 
             McMMOPlayerCatalysisEvent event = new McMMOPlayerCatalysisEvent(player, catalysis);
-            mcMMO.p.getServer().getPluginManager().callEvent(event);
+            MCMMO.p.getServer().getPluginManager().callEvent(event);
 
-            if (!event.isCancelled()) {
-                brewSpeed = catalysis;
-            }
+            brewSpeed = eventSpeed(event.isCancelled(), event.getSpeed());
         }
 
         if (Alchemy.brewingStandMap.containsKey(location)) {
@@ -55,7 +53,14 @@ public class AlchemyBrewTask extends BukkitRunnable {
         }
 
         Alchemy.brewingStandMap.put(location, this);
-        this.runTaskTimer(mcMMO.p, 1, 1);
+        this.runTaskTimer(MCMMO.p, 1, 1);
+    }
+
+    // A cancelled speed bonus means vanilla speed. Invalid listener input
+    // must never turn a brewing stand into a permanent repeating task.
+    static double eventSpeed(boolean cancelled, double speed) {
+        return !cancelled && Double.isFinite(speed) && speed > 0 && DEFAULT_BREW_TICKS - speed < DEFAULT_BREW_TICKS
+                ? speed : DEFAULT_BREW_SPEED;
     }
 
     boolean matches(BrewingStand stand, ItemStack ingredient) {
@@ -101,7 +106,7 @@ public class AlchemyBrewTask extends BukkitRunnable {
             }
             if (player != null) {
                 McMMOPlayerBrewEvent event = new McMMOPlayerBrewEvent(player, brewingStand);
-                mcMMO.p.getServer().getPluginManager().callEvent(event);
+                MCMMO.p.getServer().getPluginManager().callEvent(event);
                 if (event.isCancelled() || !valid()) {
                     return;
                 }

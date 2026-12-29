@@ -26,6 +26,13 @@ final class UserRecords {
                 && name.indexOf('\r') < 0 && name.indexOf('\0') < 0;
     }
 
+    static String key(String row) throws IOException {
+        String[] fields = row.split(":", -1);
+        if (fields.length <= 41) throw new IOException("Cannot import an incomplete account");
+        return fields[41].equalsIgnoreCase("NULL") ? "name:" + fields[0].toLowerCase(Locale.ROOT)
+                : "uuid:" + fields[41].toLowerCase(Locale.ROOT);
+    }
+
     static String serialize(String[] fields) {
         return String.join(":", fields) + ":";
     }
@@ -37,7 +44,7 @@ final class UserRecords {
     String[] parse(String line, int row) throws IOException {
         String[] fields = (line.endsWith(":") ? line.substring(0, line.length() - 1) : line).split(":", -1);
         int count = fields.length;
-        // Only lengths emitted by historical mcMMO versions can be upgraded safely.
+        // Only lengths emitted by historical MCMMO versions can be upgraded safely.
         if (count < 33 || count > 43 || count == 35 || count == 40) {
             throw invalid(row, "unexpected field count " + count + " (expected 43 or a supported legacy record)");
         }

@@ -7,7 +7,7 @@ import java.util.Map;
 
 import org.bukkit.Location;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.AdvancedConfig;
 import com.gmail.nossr50.runnables.skills.AlchemyBrewTask;
 
@@ -61,7 +61,7 @@ public final class Alchemy {
      * Finish all active brews.  Used upon Disable to prevent vanilla potions from being brewed upon next Enable.
      */
     public static void finishAllBrews() {
-        mcMMO.p.debug("Completing " + brewingStandMap.size() + " unfinished Alchemy brews.");
+        MCMMO.p.debug("Completing " + brewingStandMap.size() + " unfinished Alchemy brews.");
 
         List<AlchemyBrewTask> toFinish = new ArrayList<AlchemyBrewTask>();
 

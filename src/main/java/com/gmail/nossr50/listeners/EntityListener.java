@@ -39,6 +39,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.projectiles.ProjectileSource;
 
 import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.AdvancedConfig;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
@@ -82,11 +83,11 @@ public class EntityListener implements Listener {
         ItemStack bow = event.getBow();
 
         if (bow != null && bow.containsEnchantment(Enchantment.ARROW_INFINITE)) {
-            projectile.setMetadata(mcMMO.infiniteArrowKey, mcMMO.metadataValue);
+            projectile.setMetadata(MCMMO.infiniteArrowKey, MCMMO.metadataValue);
         }
 
-        projectile.setMetadata(mcMMO.bowForceKey, new FixedMetadataValue(plugin, Math.min(event.getForce() * AdvancedConfig.getInstance().getForceMultiplier(), 1.0)));
-        projectile.setMetadata(mcMMO.arrowDistanceKey, new FixedMetadataValue(plugin, projectile.getLocation()));
+        projectile.setMetadata(MCMMO.bowForceKey, new FixedMetadataValue(plugin, Math.min(event.getForce() * AdvancedConfig.getInstance().getForceMultiplier(), 1.0)));
+        projectile.setMetadata(MCMMO.arrowDistanceKey, new FixedMetadataValue(plugin, projectile.getLocation()));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -94,12 +95,12 @@ public class EntityListener implements Listener {
         Projectile projectile = event.getEntity();
 
         if (!(projectile instanceof Arrow) || !(projectile.getShooter() instanceof Player)
-                || projectile.hasMetadata(mcMMO.bowForceKey) || !SkillType.ARCHERY.isAvailable()) {
+                || projectile.hasMetadata(MCMMO.bowForceKey) || !SkillType.ARCHERY.isAvailable()) {
             return;
         }
 
-        projectile.setMetadata(mcMMO.bowForceKey, new FixedMetadataValue(plugin, 1.0));
-        projectile.setMetadata(mcMMO.arrowDistanceKey, new FixedMetadataValue(plugin, projectile.getLocation()));
+        projectile.setMetadata(MCMMO.bowForceKey, new FixedMetadataValue(plugin, 1.0));
+        projectile.setMetadata(MCMMO.arrowDistanceKey, new FixedMetadataValue(plugin, projectile.getLocation()));
     }
 
     /**
@@ -122,22 +123,22 @@ public class EntityListener implements Listener {
         Entity entity = event.getEntity();
 
         if (entity instanceof FallingBlock || entity instanceof Enderman) {
-            boolean isTracked = entity.hasMetadata(mcMMO.entityMetadataKey);
+            boolean isTracked = entity.hasMetadata(MCMMO.entityMetadataKey);
 
-            if (mcMMO.getPlaceStore().isTrue(block) && !isTracked) {
-                mcMMO.getPlaceStore().setFalse(block);
-                entity.setMetadata(mcMMO.entityMetadataKey, mcMMO.metadataValue);
+            if (MCMMO.getPlaceStore().isTrue(block) && !isTracked) {
+                MCMMO.getPlaceStore().setFalse(block);
+                entity.setMetadata(MCMMO.entityMetadataKey, MCMMO.metadataValue);
             }
             else if (isTracked) {
-                mcMMO.getPlaceStore().setTrue(block);
+                MCMMO.getPlaceStore().setTrue(block);
             }
         }
         else if ((block.getType() == Material.REDSTONE_ORE || block.getType() == Material.GLOWING_REDSTONE_ORE) && (event.getTo() == Material.REDSTONE_ORE || event.getTo() == Material.GLOWING_REDSTONE_ORE)) {
             return;
         }
         else {
-            if (mcMMO.getPlaceStore().isTrue(block)) {
-                mcMMO.getPlaceStore().setFalse(block);
+            if (MCMMO.getPlaceStore().isTrue(block)) {
+                MCMMO.getPlaceStore().setFalse(block);
             }
         }
     }
@@ -174,8 +175,8 @@ public class EntityListener implements Listener {
             return;
         }
 
-        if (defender.hasMetadata(mcMMO.customDamageKey)) {
-            defender.removeMetadata(mcMMO.customDamageKey, plugin);
+        if (defender.hasMetadata(MCMMO.customDamageKey)) {
+            defender.removeMetadata(MCMMO.customDamageKey, plugin);
             return;
         }
 
@@ -229,7 +230,9 @@ public class EntityListener implements Listener {
         }
 
         CombatUtils.processCombatAttack(event, attacker, target);
-        CombatUtils.handleHealthbars(attacker, target, event.getFinalDamage());
+        if (!event.isCancelled() && event.getFinalDamage() > 0) {
+            CombatUtils.handleHealthbars(attacker, target, event.getFinalDamage());
+        }
     }
 
     /**
@@ -252,8 +255,8 @@ public class EntityListener implements Listener {
 
         Entity entity = event.getEntity();
 
-        if (entity.hasMetadata(mcMMO.customDamageKey)) {
-            entity.removeMetadata(mcMMO.customDamageKey, plugin);
+        if (entity.hasMetadata(MCMMO.customDamageKey)) {
+            entity.removeMetadata(MCMMO.customDamageKey, plugin);
             return;
         }
 
@@ -276,21 +279,21 @@ public class EntityListener implements Listener {
                 return;
             }
 
-            McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
+            McMMOPlayer skillPlayer = UserManager.getPlayer(player);
 
             /* Check for invincibility */
-            if (mcMMOPlayer.getGodMode()) {
+            if (skillPlayer.getGodMode()) {
                 event.setCancelled(true);
                 return;
             }
 
             switch (cause) {
                 case FALL:
-                    if (!SkillUtils.cooldownExpired((long) mcMMOPlayer.getTeleportATS(), Config.getInstance().getXPAfterTeleportCooldown())) {
+                    if (!SkillUtils.cooldownExpired((long) skillPlayer.getTeleportATS(), Config.getInstance().getXPAfterTeleportCooldown())) {
                         return;
                     }
 
-                    AcrobaticsManager acrobaticsManager = mcMMOPlayer.getAcrobaticsManager();
+                    AcrobaticsManager acrobaticsManager = skillPlayer.getAcrobaticsManager();
 
                     if (SkillType.ACROBATICS.getPermissions(player) && acrobaticsManager.canRoll()) {
                         event.setDamage(acrobaticsManager.rollCheck(event.getDamage()));
@@ -307,7 +310,7 @@ public class EntityListener implements Listener {
             }
 
             if (event.getFinalDamage() >= 1) {
-                mcMMOPlayer.actualizeRecentlyHurt();
+                skillPlayer.actualizeRecentlyHurt();
             }
         }
         else if (livingEntity instanceof Tameable) {
@@ -396,14 +399,14 @@ public class EntityListener implements Listener {
             return;
         }
 
-        if (entity.hasMetadata(mcMMO.customNameKey)) {
-            entity.setCustomName(entity.getMetadata(mcMMO.customNameKey).get(0).asString());
-            entity.removeMetadata(mcMMO.customNameKey, plugin);
+        if (entity.hasMetadata(MCMMO.customNameKey)) {
+            entity.setCustomName(entity.getMetadata(MCMMO.customNameKey).get(0).asString());
+            entity.removeMetadata(MCMMO.customNameKey, plugin);
         }
 
-        if (entity.hasMetadata(mcMMO.customVisibleKey)) {
-            entity.setCustomNameVisible(entity.getMetadata(mcMMO.customVisibleKey).get(0).asBoolean());
-            entity.removeMetadata(mcMMO.customVisibleKey, plugin);
+        if (entity.hasMetadata(MCMMO.customVisibleKey)) {
+            entity.setCustomNameVisible(entity.getMetadata(MCMMO.customVisibleKey).get(0).asBoolean());
+            entity.removeMetadata(MCMMO.customVisibleKey, plugin);
         }
     }
 
@@ -439,17 +442,17 @@ public class EntityListener implements Listener {
             case NETHER_PORTAL:
             case SPAWNER:
             case SPAWNER_EGG:
-                entity.setMetadata(mcMMO.entityMetadataKey, mcMMO.metadataValue);
+                entity.setMetadata(MCMMO.entityMetadataKey, MCMMO.metadataValue);
 
                 Entity passenger = entity.getPassenger();
 
                 if (passenger != null) {
-                    passenger.setMetadata(mcMMO.entityMetadataKey, mcMMO.metadataValue);
+                    passenger.setMetadata(MCMMO.entityMetadataKey, MCMMO.metadataValue);
                 }
                 return;
 
             case BREEDING:
-                entity.setMetadata(mcMMO.bredMetadataKey, mcMMO.metadataValue);
+                entity.setMetadata(MCMMO.bredMetadataKey, MCMMO.metadataValue);
                 return;
 
             default:
@@ -467,13 +470,13 @@ public class EntityListener implements Listener {
     public void onExplosionPrime(ExplosionPrimeEvent event) {
         Entity entity = event.getEntity();
 
-        if (!(entity instanceof TNTPrimed) || !entity.hasMetadata(mcMMO.tntMetadataKey)) {
+        if (!(entity instanceof TNTPrimed) || !entity.hasMetadata(MCMMO.tntMetadataKey)) {
             return;
         }
 
         // We can make this assumption because we (should) be the only ones
         // using this exact metadata
-        Player player = plugin.getServer().getPlayerExact(entity.getMetadata(mcMMO.tntMetadataKey).get(0).asString());
+        Player player = plugin.getServer().getPlayerExact(entity.getMetadata(MCMMO.tntMetadataKey).get(0).asString());
 
         if (!UserManager.hasPlayerDataKey(player)) {
             return;
@@ -496,13 +499,13 @@ public class EntityListener implements Listener {
     public void onEnitityExplode(EntityExplodeEvent event) {
         Entity entity = event.getEntity();
 
-        if (!(entity instanceof TNTPrimed) || !entity.hasMetadata(mcMMO.tntMetadataKey)) {
+        if (!(entity instanceof TNTPrimed) || !entity.hasMetadata(MCMMO.tntMetadataKey)) {
             return;
         }
 
         // We can make this assumption because we (should) be the only ones
         // using this exact metadata
-        Player player = plugin.getServer().getPlayerExact(entity.getMetadata(mcMMO.tntMetadataKey).get(0).asString());
+        Player player = plugin.getServer().getPlayerExact(entity.getMetadata(MCMMO.tntMetadataKey).get(0).asString());
 
         if (!UserManager.hasPlayerDataKey(player)) {
             return;
@@ -526,7 +529,7 @@ public class EntityListener implements Listener {
     public void onEntityExplodeMonitor(EntityExplodeEvent event) {
         Entity entity = event.getEntity();
 
-        if (!(entity instanceof TNTPrimed) || !entity.hasMetadata(mcMMO.tntsafeMetadataKey)) {
+        if (!(entity instanceof TNTPrimed) || !entity.hasMetadata(MCMMO.tntsafeMetadataKey)) {
             return;
         }
 
@@ -641,11 +644,11 @@ public class EntityListener implements Listener {
         LivingEntity entity = event.getEntity();
 
         if (!UserManager.hasPlayerDataKey(player) || !SkillType.TAMING.getPermissions(player)
-                || Misc.isNPCEntity(entity) || entity.hasMetadata(mcMMO.entityMetadataKey)) {
+                || Misc.isNPCEntity(entity) || entity.hasMetadata(MCMMO.entityMetadataKey)) {
             return;
         }
 
-        entity.setMetadata(mcMMO.entityMetadataKey, mcMMO.metadataValue);
+        entity.setMetadata(MCMMO.entityMetadataKey, MCMMO.metadataValue);
         UserManager.getPlayer(player).getTamingManager().awardTamingXP(entity);
     }
 

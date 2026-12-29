@@ -5,7 +5,7 @@ import java.util.UUID;
 
 import org.bukkit.entity.Player;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.api.exceptions.InvalidFormulaTypeException;
 import com.gmail.nossr50.api.exceptions.InvalidPlayerException;
 import com.gmail.nossr50.api.exceptions.InvalidSkillException;
@@ -51,7 +51,7 @@ public final class ExperienceAPI {
      * This function is designed for API usage.
      *
      * @param skillType A string that may or may not be a skill
-     * @return true if this is a valid mcMMO skill
+     * @return true if this is a valid MCMMO skill
      */
     public static boolean isValidSkillType(String skillType) {
         return SkillType.getSkill(skillType) != null;
@@ -65,7 +65,7 @@ public final class ExperienceAPI {
      * This function is designed for API usage.
      *
      * @param skillType the skill to check
-     * @return true if this is a valid, non-child mcMMO skill
+     * @return true if this is a valid, non-child MCMMO skill
      */
     public static boolean isNonChildSkill(String skillType) {
         SkillType skill = SkillType.getSkill(skillType);
@@ -824,7 +824,7 @@ public final class ExperienceAPI {
      */
     @Deprecated
     public static int getPlayerRankOverall(String playerName) {
-        return mcMMO.getDatabaseManager().readRank(getOfflineProfile(playerName).getPlayerName()).get(null);
+        return getSkillRank(getOfflineProfile(playerName), null);
     }
 
     /**
@@ -839,7 +839,7 @@ public final class ExperienceAPI {
      * @return the position on the power level leaderboard
      */
     public static int getPlayerRankOverall(UUID uuid) {
-        return mcMMO.getDatabaseManager().readRank(getOfflineProfile(uuid).getPlayerName()).get(null);
+        return getSkillRank(getOfflineProfile(uuid), null);
     }
 
     /**
@@ -876,7 +876,9 @@ public final class ExperienceAPI {
     public static void setLevelOffline(String playerName, String skillType, int skillLevel) {
         SkillType skill = getSkillType(skillType);
         if (skill.isAvailable()) {
-            getOfflineProfile(playerName).modifySkill(skill, skillLevel);
+            PlayerProfile profile = getOfflineProfile(playerName);
+            profile.modifySkill(skill, skillLevel);
+            profile.scheduleAsyncSave();
         }
     }
 
@@ -895,7 +897,9 @@ public final class ExperienceAPI {
     public static void setLevelOffline(UUID uuid, String skillType, int skillLevel) {
         SkillType skill = getSkillType(skillType);
         if (skill.isAvailable()) {
-            getOfflineProfile(uuid).modifySkill(skill, skillLevel);
+            PlayerProfile profile = getOfflineProfile(uuid);
+            profile.modifySkill(skill, skillLevel);
+            profile.scheduleAsyncSave();
         }
     }
 
@@ -935,7 +939,9 @@ public final class ExperienceAPI {
     public static void setXPOffline(String playerName, String skillType, int newValue) {
         SkillType skill = getNonChildSkillType(skillType);
         if (skill.isAvailable()) {
-            getOfflineProfile(playerName).setSkillXpLevel(skill, newValue);
+            PlayerProfile profile = getOfflineProfile(playerName);
+            profile.setSkillXpLevel(skill, newValue);
+            profile.scheduleAsyncSave();
         }
     }
 
@@ -955,7 +961,9 @@ public final class ExperienceAPI {
     public static void setXPOffline(UUID uuid, String skillType, int newValue) {
         SkillType skill = getNonChildSkillType(skillType);
         if (skill.isAvailable()) {
-            getOfflineProfile(uuid).setSkillXpLevel(skill, newValue);
+            PlayerProfile profile = getOfflineProfile(uuid);
+            profile.setSkillXpLevel(skill, newValue);
+            profile.scheduleAsyncSave();
         }
     }
 
@@ -990,7 +998,9 @@ public final class ExperienceAPI {
      */
     @Deprecated
     public static void removeXPOffline(String playerName, String skillType, int xp) {
-        getOfflineProfile(playerName).removeXp(getNonChildSkillType(skillType), xp);
+        PlayerProfile profile = getOfflineProfile(playerName);
+        profile.removeXp(getNonChildSkillType(skillType), xp);
+        profile.scheduleAsyncSave();
     }
 
     /**
@@ -1007,7 +1017,9 @@ public final class ExperienceAPI {
      * @throws UnsupportedOperationException if the given skill is a child skill
      */
     public static void removeXPOffline(UUID uuid, String skillType, int xp) {
-        getOfflineProfile(uuid).removeXp(getNonChildSkillType(skillType), xp);
+        PlayerProfile profile = getOfflineProfile(uuid);
+        profile.removeXp(getNonChildSkillType(skillType), xp);
+        profile.scheduleAsyncSave();
     }
 
     /**
@@ -1020,7 +1032,7 @@ public final class ExperienceAPI {
      * @throws InvalidFormulaTypeException if the given formulaType is not valid
      */
     public static int getXpNeededToLevel(int level) {
-        return mcMMO.getFormulaManager().getCachedXpToLevel(level, ExperienceConfig.getInstance().getFormulaType());
+        return MCMMO.getFormulaManager().getCachedXpToLevel(level, ExperienceConfig.getInstance().getFormulaType());
     }
 
     /**
@@ -1034,15 +1046,16 @@ public final class ExperienceAPI {
      * @throws InvalidFormulaTypeException if the given formulaType is not valid
      */
     public static int getXpNeededToLevel(int level, String formulaType) {
-        return mcMMO.getFormulaManager().getCachedXpToLevel(level, getFormulaType(formulaType));
+        return MCMMO.getFormulaManager().getCachedXpToLevel(level, getFormulaType(formulaType));
     }
 
     // A disabled skill has no entry in the rank map. Real ranks start at one.
     private static int getSkillRank(PlayerProfile profile, SkillType skill) {
-        if (!skill.isAvailable()) {
+        // The null rank key represents overall power level.
+        if (skill != null && !skill.isAvailable()) {
             return 0;
         }
-        Integer rank = mcMMO.getDatabaseManager().readRank(profile.getPlayerName()).get(skill);
+        Integer rank = MCMMO.getDatabaseManager().readRank(profile.getPlayerName()).get(skill);
         return rank == null ? 0 : rank;
     }
 
@@ -1063,24 +1076,33 @@ public final class ExperienceAPI {
     }
 
     private static PlayerProfile getOfflineProfile(UUID uuid) {
-        PlayerProfile profile = mcMMO.getDatabaseManager().loadPlayerProfile(uuid);
-
-        if (!profile.isLoaded()) {
-            throw new InvalidPlayerException();
+        if (uuid == null) throw new InvalidPlayerException();
+        if (MCMMO.p.getServer().isPrimaryThread()) {
+            Player online = MCMMO.p.getServer().getPlayer(uuid);
+            if (online != null) return currentProfile(online);
         }
-
-        return profile;
+        return loaded(MCMMO.getDatabaseManager().loadPlayerProfile(uuid));
     }
 
     @Deprecated
     private static PlayerProfile getOfflineProfile(String playerName) {
-        UUID uuid = mcMMO.p.getServer().getOfflinePlayer(playerName).getUniqueId();
-        PlayerProfile profile = mcMMO.getDatabaseManager().loadPlayerProfile(uuid);
-
-        if (!profile.isLoaded()) {
-            throw new InvalidPlayerException();
+        if (playerName == null || playerName.trim().isEmpty()) throw new InvalidPlayerException();
+        if (MCMMO.p.getServer().isPrimaryThread()) {
+            Player online = MCMMO.p.getServer().getPlayerExact(playerName);
+            if (online != null) return currentProfile(online);
         }
+        // Query existing local records only. Bukkit's name lookup can block on a remote UUID request.
+        return loaded(MCMMO.getDatabaseManager().loadPlayerProfile(playerName, false));
+    }
 
+    private static PlayerProfile currentProfile(Player online) {
+        McMMOPlayer loaded = UserManager.getPlayerIfLoaded(online);
+        if (loaded == null) throw new InvalidPlayerException();
+        return loaded.getProfile();
+    }
+
+    private static PlayerProfile loaded(PlayerProfile profile) {
+        if (profile == null || !profile.isLoaded()) throw new InvalidPlayerException();
         return profile;
     }
 
@@ -1124,11 +1146,9 @@ public final class ExperienceAPI {
         return formulaType;
     }
 
-    private static McMMOPlayer getPlayer(Player player) throws McMMOPlayerNotFoundException {
-        if (!UserManager.hasPlayerDataKey(player)) {
-            throw new McMMOPlayerNotFoundException(player);
-        }
-
-        return UserManager.getPlayer(player);
+    static McMMOPlayer getPlayer(Player player) throws McMMOPlayerNotFoundException {
+        McMMOPlayer loaded = UserManager.getPlayerIfLoaded(player);
+        if (loaded == null) throw new McMMOPlayerNotFoundException(player);
+        return loaded;
     }
 }

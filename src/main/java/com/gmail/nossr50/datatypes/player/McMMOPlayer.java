@@ -1,6 +1,6 @@
 package com.gmail.nossr50.datatypes.player;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -15,7 +15,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.AdvancedConfig;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
@@ -26,7 +26,9 @@ import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.datatypes.skills.ToolType;
 import com.gmail.nossr50.datatypes.skills.XPGainReason;
 import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.runnables.skills.AbilityCooldownTask;
 import com.gmail.nossr50.runnables.skills.AbilityDisableTask;
+import com.gmail.nossr50.runnables.skills.SkillTasks;
 import com.gmail.nossr50.runnables.skills.ToolLowerTask;
 import com.gmail.nossr50.skills.SkillManager;
 import com.gmail.nossr50.skills.acrobatics.AcrobaticsManager;
@@ -59,18 +61,19 @@ public class McMMOPlayer {
     private Player        player;
     private PlayerProfile profile;
 
-    private final Map<SkillType, SkillManager> skillManagers = new HashMap<SkillType, SkillManager>();
+    private final Map<SkillType, SkillManager> skillManagers = new EnumMap<>(SkillType.class);
 
     private boolean adminChatMode;
     private boolean displaySkillNotifications = true;
 
+    private final SkillTasks skillTasks = new SkillTasks();
     private boolean abilityUse = true;
     private boolean godMode;
 
-    private final Map<AbilityType, Boolean> abilityMode     = new HashMap<AbilityType, Boolean>();
-    private final Map<AbilityType, Boolean> abilityInformed = new HashMap<AbilityType, Boolean>();
+    private final Map<AbilityType, Boolean> abilityMode     = new EnumMap<>(AbilityType.class);
+    private final Map<AbilityType, Boolean> abilityInformed = new EnumMap<>(AbilityType.class);
 
-    private final Map<ToolType, Boolean> toolMode = new HashMap<ToolType, Boolean>();
+    private final Map<ToolType, Boolean> toolMode = new EnumMap<>(ToolType.class);
 
     private int recentlyHurt;
     private int respawnATS;
@@ -88,26 +91,15 @@ public class McMMOPlayer {
         UUID uuid = player.getUniqueId();
 
         this.player = player;
-        playerMetadata = new FixedMetadataValue(mcMMO.p, playerName);
+        playerMetadata = new FixedMetadataValue(MCMMO.p, playerName);
         this.profile = profile;
 
         if (profile.getUniqueId() == null) {
             profile.setUniqueId(uuid);
         }
 
-        /*
-         * I'm using this method because it makes code shorter and safer (we don't have to add all SkillTypes manually),
-         * but I actually have no idea about the performance impact, if there is any.
-         * If in the future someone wants to remove this, don't forget to also remove what is in the SkillType enum. - bm01
-         */
-        try {
-            for (SkillType skillType : SkillType.values()) {
-                skillManagers.put(skillType, skillType.getManagerClass().getConstructor(McMMOPlayer.class).newInstance(this));
-            }
-        }
-        catch (Exception e) {
-            e.printStackTrace();
-            mcMMO.p.getPluginLoader().disablePlugin(mcMMO.p);
+        for (SkillType skillType : SkillType.values()) {
+            skillManagers.put(skillType, skillType.createManager(this));
         }
 
         for (AbilityType abilityType : AbilityType.values()) {
@@ -190,7 +182,7 @@ public class McMMOPlayer {
     public void resetAbilityMode() {
         for (AbilityType ability : AbilityType.values()) {
             // Correctly disable and handle any special deactivate code
-            new AbilityDisableTask(this, ability).run();
+            if (getAbilityMode(ability)) new AbilityDisableTask(this, ability).run();
         }
     }
 
@@ -211,6 +203,7 @@ public class McMMOPlayer {
      * @param isActive True if the ability is active, false otherwise
      */
     public void setAbilityMode(AbilityType ability, boolean isActive) {
+        if (getAbilityMode(ability) != isActive) skillTasks.cancel(ability);
         abilityMode.put(ability, isActive);
     }
 
@@ -272,6 +265,7 @@ public class McMMOPlayer {
      * @param isPrepared true if the tool should be prepped, false otherwise
      */
     public void setToolPreparationMode(ToolType tool, boolean isPrepared) {
+        if (!isPrepared) skillTasks.cancel(tool);
         toolMode.put(tool, isPrepared);
     }
 
@@ -534,7 +528,7 @@ public class McMMOPlayer {
         xp = (float) (xp / skillType.getXpModifier() * ExperienceConfig.getInstance().getExperienceGainsGlobalMultiplier());
 
         if (Config.getInstance().getToolModsEnabled()) {
-            CustomTool tool = mcMMO.getModManager().getTool(player.getItemInHand());
+            CustomTool tool = MCMMO.getModManager().getTool(player.getItemInHand());
 
             if (tool != null) {
                 xp *= tool.getXpMultiplier();
@@ -603,7 +597,7 @@ public class McMMOPlayer {
             SkillUtils.handleAbilitySpeedIncrease(player);
         }
 
-        new AbilityDisableTask(this, ability).runTaskLater(mcMMO.p, ticks * Misc.TICK_CONVERSION_FACTOR);
+        skillTasks.schedule(ability, new AbilityDisableTask(this, ability), (long) ticks * Misc.TICK_CONVERSION_FACTOR);
     }
 
     public void processAbilityActivation(SkillType skill) {
@@ -613,7 +607,7 @@ public class McMMOPlayer {
 
         ItemStack inHand = player.getItemInHand();
 
-        if (mcMMO.getModManager().isCustomTool(inHand) && !mcMMO.getModManager().getTool(inHand).isAbilityEnabled()) {
+        if (MCMMO.getModManager().isCustomTool(inHand) && !MCMMO.getModManager().getTool(inHand).isAbilityEnabled()) {
             return;
         }
 
@@ -649,7 +643,7 @@ public class McMMOPlayer {
             }
 
             setToolPreparationMode(tool, true);
-            new ToolLowerTask(this, tool).runTaskLaterAsynchronously(mcMMO.p, 4 * Misc.TICK_CONVERSION_FACTOR);
+            skillTasks.schedule(tool, new ToolLowerTask(this, tool), 4 * Misc.TICK_CONVERSION_FACTOR);
         }
     }
 
@@ -720,6 +714,30 @@ public class McMMOPlayer {
 
     public void resetCooldowns() {
         profile.resetCooldowns();
+        for (AbilityType ability : AbilityType.values()) {
+            if (!getAbilityMode(ability)) skillTasks.cancel(ability);
+            setAbilityInformed(ability, true);
+        }
+    }
+
+    public void scheduleCooldown(AbilityType ability) {
+        // /mcrefresh removes cooldowns before it deactivates the current ability.
+        if (profile.getAbilityDATS(ability) == 0 || !MCMMO.p.isEnabled()) {
+            setAbilityInformed(ability, true);
+            return;
+        }
+        setAbilityInformed(ability, false);
+        long seconds = PerksUtils.handleCooldownPerks(player, ability.getCooldown());
+        skillTasks.schedule(ability, new AbilityCooldownTask(this, ability), seconds * Misc.TICK_CONVERSION_FACTOR);
+    }
+
+    public void cancelSkillTasks() {
+        skillTasks.clear();
+        // Conversions and shutdown can remove the player without a quit
+        // event. Do not leave temporary efficiency on the saved tools.
+        if (getAbilityMode(AbilityType.SUPER_BREAKER) || getAbilityMode(AbilityType.GIGA_DRILL_BREAKER)) {
+            SkillUtils.handleAbilitySpeedDecrease(player);
+        }
     }
 
     public FixedMetadataValue getPlayerMetadata() {
@@ -727,7 +745,7 @@ public class McMMOPlayer {
     }
 
     /**
-     * This method is called by PlayerQuitEvent to tear down the mcMMOPlayer.
+     * This method is called by PlayerQuitEvent to tear down the McMMOPlayer.
      *
      * @param syncSave if true, data is saved synchronously
      */

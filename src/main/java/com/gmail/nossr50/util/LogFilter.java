@@ -4,6 +4,7 @@ import java.util.logging.Filter;
 import java.util.logging.LogRecord;
 
 import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 
 public class LogFilter implements Filter {
     private boolean debug;

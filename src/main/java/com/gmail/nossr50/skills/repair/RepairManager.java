@@ -11,13 +11,14 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.material.MaterialData;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.SecondaryAbility;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.datatypes.skills.XPGainReason;
+import com.gmail.nossr50.locale.CommandMessages;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.skills.SkillManager;
 import com.gmail.nossr50.skills.repair.ArcaneForging.Tier;
@@ -59,16 +60,16 @@ public class RepairManager extends SkillManager {
 
     public void handleRepair(ItemStack item) {
         Player player = getPlayer();
-        Repairable repairable = mcMMO.getRepairableManager().getRepairable(item.getType());
+        Repairable repairable = MCMMO.getRepairableManager().getRepairable(item.getType());
 
         // Permissions checks on material and item types
         if (!Permissions.repairMaterialType(player, repairable.getRepairMaterialType())) {
-            player.sendMessage(LocaleLoader.getString("mcMMO.NoPermission"));
+            CommandMessages.noPermission(player);
             return;
         }
 
         if (!Permissions.repairItemType(player, repairable.getRepairItemType())) {
-            player.sendMessage(LocaleLoader.getString("mcMMO.NoPermission"));
+            CommandMessages.noPermission(player);
             return;
         }
 
@@ -101,7 +102,7 @@ public class RepairManager extends SkillManager {
             String message = LocaleLoader.getString("Skills.NeedMore", prettyName);
 
             if (repairMaterialMetadata != (byte) -1 && !inventory.containsAtLeast(toRemove, 1)) {
-                message += ":" + repairMaterialMetadata;
+                message = LocaleLoader.getString("Repair.Skills.NeedMoreWithData", message, Byte.toString(repairMaterialMetadata));
             }
 
             player.sendMessage(message);

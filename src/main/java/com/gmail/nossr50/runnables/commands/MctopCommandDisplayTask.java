@@ -7,7 +7,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.util.scoreboards.LeaderboardPage;
 import com.gmail.nossr50.datatypes.database.PlayerStat;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.locale.LocaleLoader;
@@ -43,7 +43,6 @@ public class MctopCommandDisplayTask extends BukkitRunnable {
         }
 
         if (sender instanceof Player) {
-            ((Player) sender).removeMetadata(mcMMO.databaseCommandKey, mcMMO.p);
             sender.sendMessage(LocaleLoader.getString("Commands.mctop.Tip"));
         }
     }
@@ -54,7 +53,7 @@ public class MctopCommandDisplayTask extends BukkitRunnable {
                 : LocaleLoader.getString("Commands.Skill.Leaderboard", skill.getDisplayName());
         sender.sendMessage(inGame ? title : ChatColor.stripColor(title));
 
-        int place = (page * 10) - 9;
+        long place = LeaderboardPage.first(page);
 
         for (PlayerStat stat : userStats) {
             String row = LocaleLoader.getString("Commands.mctop.Row", String.format("%2d", place),

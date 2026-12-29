@@ -5,9 +5,11 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.MissingResourceException;
@@ -38,6 +40,7 @@ final class LanguageCatalog {
     final Locale locale;
     private final Map<String, String> bundled;
     private final Map<String, String> messages;
+    private final Map<String, String> notifications = new HashMap<>();
 
     LanguageCatalog(Locale requested, ConfigurationSection config,
                     Path file, Consumer<String> warn) {
@@ -49,29 +52,44 @@ final class LanguageCatalog {
         Map<String, String> merged = new HashMap<>(defaults);
         if (file != null) {
             try {
-                String yaml = LanguageFile.loadOrCreate(file, defaults, locale.toString());
-                Map<String, String> edits = LanguageFile.parse(yaml, warn);
+                String original = LanguageFile.loadOrCreate(file, defaults, locale.toString());
+                // Normalize the old header, keys and display text together. Keep the exact
+                // original for backup and change detection. Duplicate sections fail validation.
+                String yaml = LanguageUpgrade.normalizeBrand(original);
+                List<String> problems = new ArrayList<>();
+                Map<String, String> edits = LanguageFile.parse(yaml, problems::add);
                 // A locale change should translate unedited lines, without overwriting the file.
                 String origin = LanguageFile.origin(yaml);
                 Map<String, String> old = !origin.isEmpty() && !origin.equals(locale.toString())
                         ? defaults(resource(parseLocale(origin))) : null;
-                // A previous catalog can contain retired sections and lack newer keys.
-                // Never import obsolete entries or rewrite player-facing customizations.
-                boolean ignoreExtra = !origin.isEmpty() && (LanguageFile.legacyHeader(yaml)
-                        || edits.keySet().containsAll(defaults.keySet()));
+                int format = origin.isEmpty() ? 0 : LanguageFile.generatedFormat(yaml);
+                LanguageUpgrade upgrade = new LanguageUpgrade(origin);
+                Map<String, String> imported = new HashMap<>();
+                upgrade.importCommands(edits, imported, format);
+                imported.forEach((key, text) -> {
+                    if (valid(key, defaults.get(key), text)) merged.put(key, text);
+                    else problems.add("Invalid legacy text for " + key + ". Using the default.");
+                });
                 for (Map.Entry<String, String> entry : edits.entrySet()) {
                     String key = entry.getKey();
                     String text = entry.getValue();
                     if (old != null && text.equals(old.get(key))) continue;
                     String template = defaults.get(key);
                     if (template == null) {
-                        if (!ignoreExtra && !key.startsWith("Holiday.Anniversary.")) {
+                        if (!upgrade.retired(key)) {
                             warn.accept("Unknown key " + key + ". Check spelling and capitalization.");
                         }
                     } else if (!text.equals(template)) {
+                        if (format > 0 && format < 3 && upgrade.oldDefault(key, text)) continue;
+                        if (format > 0 && format < 4 && upgrade.previousCommandDefault(key, text)) continue;
                         if (valid(key, template, text)) merged.put(key, text);
-                        else warn.accept("Invalid text or placeholder at " + key + ". Using the default.");
+                        else problems.add("Invalid text or placeholder at " + key + ". Using the default.");
                     }
+                }
+                problems.forEach(warn);
+                if (format > 0 && old == null && problems.isEmpty()) {
+                    boolean overwrite = config == null || config.getBoolean("General.Config_Update_Overwrite", true);
+                    upgrade.refresh(file, original, edits, merged, overwrite, warn);
                 }
             } catch (IOException | YAMLException | IllegalArgumentException | SecurityException e) {
                 warn.accept("Unable to load messages. Using defaults without replacing the file. " + e.getMessage());
@@ -80,9 +98,15 @@ final class LanguageCatalog {
             }
         }
         messages = colored(merged);
+        MessageStyle style = new MessageStyle(messages.get("MCMMO.Prefix"));
+        messages.forEach((key, text) -> {
+            String shown = style.display(key, text);
+            if (!shown.equals(text)) notifications.put(key, shown);
+        });
     }
 
     String text(String key) { return messages.get(key); }
+    String display(String key) { return notifications.getOrDefault(key, messages.get(key)); }
     String original(String key) { return bundled.get(key); }
 
     static Locale parseLocale(String name) {
@@ -108,8 +132,6 @@ final class LanguageCatalog {
             String original = map.get(key);
             if (original == null || original.equals(value) || valid(key, original, value)) map.put(key, value);
         }
-        // The original description alone uses commas as separators. Only split on import.
-        map.put("mcMMO.Description", String.join("\n", map.get("mcMMO.Description").split(",")));
         for (String name : Arrays.asList("commands", "gameplay", "console", "validation", "core")) {
             String file = "locale_extra_" + name + ".properties";
             try (InputStream input = LanguageCatalog.class.getResourceAsStream(file)) {

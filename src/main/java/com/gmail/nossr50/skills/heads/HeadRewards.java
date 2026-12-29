@@ -274,7 +274,7 @@ public final class HeadRewards implements Listener {
         return gui.getClass().getMethod("awardHeadCredits", UUID.class, int.class, UUID.class);
     }
 
-    // GuiRedeemMCMMO loads after mcMMO. Resolve lazily and check for both
+    // GuiRedeemMCMMO loads after MCMMO. Resolve lazily and check for both
     // methods before issuing rewards so an older GUI cannot create dead items.
     private Plugin provider() {
         Plugin gui = plugin.getServer().getPluginManager().getPlugin("GuiRedeemMCMMO");

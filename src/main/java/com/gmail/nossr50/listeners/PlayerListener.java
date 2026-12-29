@@ -1,6 +1,9 @@
 package com.gmail.nossr50.listeners;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
+import java.util.Map;
 
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -33,6 +36,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 
 import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.chat.ChatManager;
 import com.gmail.nossr50.chat.ChatManagerFactory;
 import com.gmail.nossr50.config.Config;
@@ -44,6 +48,7 @@ import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.runnables.items.ChimaeraWingWarmup;
 import com.gmail.nossr50.runnables.player.PlayerProfileLoadingTask;
+import com.gmail.nossr50.skills.archery.Archery;
 import com.gmail.nossr50.skills.fishing.FishingManager;
 import com.gmail.nossr50.skills.herbalism.HerbalismManager;
 import com.gmail.nossr50.skills.mining.MiningManager;
@@ -67,9 +72,17 @@ import com.gmail.nossr50.util.skills.SkillUtils;
 
 public class PlayerListener implements Listener {
     private final mcMMO plugin;
+    private final Map<String, String> skillAliases = new HashMap<>();
 
     public PlayerListener(final mcMMO plugin) {
         this.plugin = plugin;
+        if (plugin != null && !Config.getInstance().getLocale().equalsIgnoreCase("en_US")) {
+            for (SkillType skill : SkillType.values()) {
+                String name = skill.name().toLowerCase(Locale.ROOT);
+                skillAliases.putIfAbsent(skill.getName().toLowerCase(Locale.ROOT), name);
+                skillAliases.putIfAbsent(name, name);
+            }
+        }
     }
 
     /**
@@ -110,6 +123,9 @@ public class PlayerListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onPlayerDeathLowest(PlayerDeathEvent event) {
         ChimaeraWingWarmup.invalidate(event.getEntity());
+        // Death drops bypass PlayerDropItemEvent. Strip the temporary
+        // enchantment before a different player can pick up a boosted tool.
+        for (ItemStack drop : event.getDrops()) SkillUtils.removeAbilityBuff(drop);
         String deathMessage = event.getDeathMessage();
 
         if (deathMessage == null) {
@@ -141,7 +157,7 @@ public class PlayerListener implements Listener {
 
         Player killedPlayer = event.getEntity();
 
-        if (!killedPlayer.hasMetadata(mcMMO.playerDataKey) || Permissions.hardcoreBypass(killedPlayer)) {
+        if (!UserManager.hasPlayerDataKey(killedPlayer) || Permissions.hardcoreBypass(killedPlayer)) {
             return;
         }
 
@@ -201,6 +217,7 @@ public class PlayerListener implements Listener {
         switch (event.getState()) {
             case CAUGHT_FISH:
                 //TODO Update to new API once available! Waiting for case CAUGHT_TREASURE:
+                if (!(event.getCaught() instanceof Item)) return;
                 Item fishingCatch = (Item) event.getCaught();
 
                 if (Config.getInstance().getFishingOverrideTreasures() && fishingCatch.getItemStack().getType() != Material.RAW_FISH) {
@@ -253,11 +270,11 @@ public class PlayerListener implements Listener {
                 return;
 
             case CAUGHT_FISH:
-                fishingManager.handleFishing((Item) caught);
+                if (caught instanceof Item) fishingManager.handleFishing((Item) caught);
                 return;
 
             case CAUGHT_ENTITY:
-                if (fishingManager.canShake(caught)) {
+                if (caught instanceof LivingEntity && fishingManager.canShake(caught)) {
                     fishingManager.shakeCheck((LivingEntity) caught);
                 }
                 return;
@@ -278,17 +295,17 @@ public class PlayerListener implements Listener {
 
         Item drop = event.getItem();
 
-        if (drop.hasMetadata(mcMMO.disarmedItemKey)) {
-            if (!player.getName().equals(drop.getMetadata(mcMMO.disarmedItemKey).get(0).asString())) {
+        if (drop.hasMetadata(MCMMO.disarmedItemKey)) {
+            if (!player.getName().equals(drop.getMetadata(MCMMO.disarmedItemKey).get(0).asString())) {
                 event.setCancelled(true);
             }
 
             return;
         }
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-        if (mcMMOPlayer.getAbilityMode(AbilityType.BERSERK)
-                || (mcMMOPlayer.isUsingUnarmed() && ItemUtils.isUnarmedDrop(drop.getItemStack()))) {
+        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
+        if (skillPlayer.getAbilityMode(AbilityType.BERSERK)
+                || (skillPlayer.isUsingUnarmed() && ItemUtils.isUnarmedDrop(drop.getItemStack()))) {
             boolean pickupSuccess = Unarmed.handleItemPickup(player.getInventory(), drop);
             boolean cancel = Config.getInstance().getUnarmedItemPickupDisabled() || pickupSuccess;
             event.setCancelled(cancel);
@@ -312,6 +329,7 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerQuit(PlayerQuitEvent event) {
+        Archery.forget(event.getPlayer());
         ChimaeraWingWarmup.invalidate(event.getPlayer());
         Player player = event.getPlayer();
 
@@ -319,8 +337,8 @@ public class PlayerListener implements Listener {
             return;
         }
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-        mcMMOPlayer.logout(false);
+        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
+        skillPlayer.logout(false);
     }
 
     /**
@@ -340,7 +358,7 @@ public class PlayerListener implements Listener {
             return;
         }
 
-        new PlayerProfileLoadingTask(player).runTaskLaterAsynchronously(mcMMO.p, 1); // 1 Tick delay to ensure the player is marked as online before we begin loading
+        new PlayerProfileLoadingTask(player).runTaskLaterAsynchronously(MCMMO.p, 1); // 1 Tick delay to ensure the player is marked as online before we begin loading
 
         if (Config.getInstance().getMOTDEnabled() && Permissions.motd(player)) {
             Motd.displayAll(player);
@@ -390,8 +408,8 @@ public class PlayerListener implements Listener {
             return;
         }
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
-        MiningManager miningManager = mcMMOPlayer.getMiningManager();
+        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
+        MiningManager miningManager = skillPlayer.getMiningManager();
         Block block = event.getClickedBlock();
         ItemStack heldItem = player.getItemInHand();
 
@@ -401,8 +419,8 @@ public class PlayerListener implements Listener {
 
                 if (!Config.getInstance().getAbilitiesOnlyActivateWhenSneaking() || player.isSneaking()) {
                     /* REPAIR CHECKS */
-                    if (type == Repair.anvilMaterial && SkillType.REPAIR.getPermissions(player) && mcMMO.getRepairableManager().isRepairable(heldItem)) {
-                        RepairManager repairManager = mcMMOPlayer.getRepairManager();
+                    if (type == Repair.anvilMaterial && SkillType.REPAIR.getPermissions(player) && MCMMO.getRepairableManager().isRepairable(heldItem)) {
+                        RepairManager repairManager = skillPlayer.getRepairManager();
                         event.setCancelled(true);
 
                         // Make sure the player knows what he's doing when trying to repair an enchanted item
@@ -412,7 +430,7 @@ public class PlayerListener implements Listener {
                         }
                     }
                     /* SALVAGE CHECKS */
-                    else if (type == Salvage.anvilMaterial && SkillType.SALVAGE.getPermissions(player) && mcMMO.getSalvageableManager().isSalvageable(heldItem)) {
+                    else if (type == Salvage.anvilMaterial && SkillType.SALVAGE.getPermissions(player) && MCMMO.getSalvageableManager().isSalvageable(heldItem)) {
                         SalvageManager salvageManager = UserManager.getPlayer(player).getSalvageManager();
                         event.setCancelled(true);
 
@@ -441,8 +459,8 @@ public class PlayerListener implements Listener {
 
                 if ((Config.getInstance().getAbilitiesOnlyActivateWhenSneaking() && player.isSneaking()) || !Config.getInstance().getAbilitiesOnlyActivateWhenSneaking()) {
                     /* REPAIR CHECKS */
-                    if (type == Repair.anvilMaterial && SkillType.REPAIR.getPermissions(player) && mcMMO.getRepairableManager().isRepairable(heldItem)) {
-                        RepairManager repairManager = mcMMOPlayer.getRepairManager();
+                    if (type == Repair.anvilMaterial && SkillType.REPAIR.getPermissions(player) && MCMMO.getRepairableManager().isRepairable(heldItem)) {
+                        RepairManager repairManager = skillPlayer.getRepairManager();
 
                         // Cancel repairing an enchanted item
                         if (repairManager.checkConfirmation(false)) {
@@ -451,8 +469,8 @@ public class PlayerListener implements Listener {
                         }
                     }
                     /* SALVAGE CHECKS */
-                    else if (type == Salvage.anvilMaterial && SkillType.SALVAGE.getPermissions(player) && mcMMO.getSalvageableManager().isSalvageable(heldItem)) {
-                        SalvageManager salvageManager = mcMMOPlayer.getSalvageManager();
+                    else if (type == Salvage.anvilMaterial && SkillType.SALVAGE.getPermissions(player) && MCMMO.getSalvageableManager().isSalvageable(heldItem)) {
+                        SalvageManager salvageManager = skillPlayer.getSalvageManager();
 
                         // Cancel salvaging an enchanted item
                         if (salvageManager.checkConfirmation(false)) {
@@ -523,7 +541,7 @@ public class PlayerListener implements Listener {
             return;
         }
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
+        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
         ItemStack heldItem = player.getItemInHand();
 
         switch (event.getAction()) {
@@ -540,15 +558,15 @@ public class PlayerListener implements Listener {
                 if (BlockUtils.canActivateAbilities(blockState)) {
                     if (Config.getInstance().getAbilitiesEnabled()) {
                         if (BlockUtils.canActivateHerbalism(blockState)) {
-                            mcMMOPlayer.processAbilityActivation(SkillType.HERBALISM);
+                            skillPlayer.processAbilityActivation(SkillType.HERBALISM);
                         }
 
-                        mcMMOPlayer.processAbilityActivation(SkillType.AXES);
-                        mcMMOPlayer.processAbilityActivation(SkillType.EXCAVATION);
-                        mcMMOPlayer.processAbilityActivation(SkillType.MINING);
-                        mcMMOPlayer.processAbilityActivation(SkillType.SWORDS);
-                        mcMMOPlayer.processAbilityActivation(SkillType.UNARMED);
-                        mcMMOPlayer.processAbilityActivation(SkillType.WOODCUTTING);
+                        skillPlayer.processAbilityActivation(SkillType.AXES);
+                        skillPlayer.processAbilityActivation(SkillType.EXCAVATION);
+                        skillPlayer.processAbilityActivation(SkillType.MINING);
+                        skillPlayer.processAbilityActivation(SkillType.SWORDS);
+                        skillPlayer.processAbilityActivation(SkillType.UNARMED);
+                        skillPlayer.processAbilityActivation(SkillType.WOODCUTTING);
                     }
 
                     if (event.useItemInHand() != Result.DENY) ChimaeraWing.activationCheck(player);
@@ -560,20 +578,20 @@ public class PlayerListener implements Listener {
 
                 /* ACTIVATION CHECKS */
                 if (Config.getInstance().getAbilitiesEnabled()) {
-                    mcMMOPlayer.processAbilityActivation(SkillType.AXES);
-                    mcMMOPlayer.processAbilityActivation(SkillType.EXCAVATION);
-                    mcMMOPlayer.processAbilityActivation(SkillType.HERBALISM);
-                    mcMMOPlayer.processAbilityActivation(SkillType.MINING);
-                    mcMMOPlayer.processAbilityActivation(SkillType.SWORDS);
-                    mcMMOPlayer.processAbilityActivation(SkillType.UNARMED);
-                    mcMMOPlayer.processAbilityActivation(SkillType.WOODCUTTING);
+                    skillPlayer.processAbilityActivation(SkillType.AXES);
+                    skillPlayer.processAbilityActivation(SkillType.EXCAVATION);
+                    skillPlayer.processAbilityActivation(SkillType.HERBALISM);
+                    skillPlayer.processAbilityActivation(SkillType.MINING);
+                    skillPlayer.processAbilityActivation(SkillType.SWORDS);
+                    skillPlayer.processAbilityActivation(SkillType.UNARMED);
+                    skillPlayer.processAbilityActivation(SkillType.WOODCUTTING);
                 }
 
                 /* ITEM CHECKS */
                 if (event.useItemInHand() != Result.DENY) ChimaeraWing.activationCheck(player);
 
                 /* BLAST MINING CHECK */
-                MiningManager miningManager = mcMMOPlayer.getMiningManager();
+                MiningManager miningManager = skillPlayer.getMiningManager();
                 if (miningManager.canDetonate()) {
                     miningManager.remoteDetonation();
                 }
@@ -589,7 +607,7 @@ public class PlayerListener implements Listener {
 
                 /* CALL OF THE WILD CHECKS */
                 Material type = heldItem.getType();
-                TamingManager tamingManager = mcMMOPlayer.getTamingManager();
+                TamingManager tamingManager = skillPlayer.getTamingManager();
 
                 if (type == Config.getInstance().getTamingCOTWMaterial(EntityType.WOLF)) {
                     tamingManager.summonWolf();
@@ -621,46 +639,36 @@ public class PlayerListener implements Listener {
             return;
         }
 
-        McMMOPlayer mcMMOPlayer = UserManager.getOfflinePlayer(player);
+        McMMOPlayer skillPlayer = UserManager.getOfflinePlayer(player);
 
-        if (mcMMOPlayer == null) {
-            mcMMO.p.debug("Admin chat unavailable because " + player.getName() + " has no loaded profile.");
+        if (skillPlayer == null) {
+            MCMMO.p.debug("Admin chat unavailable because " + player.getName() + " has no loaded profile.");
             return;
         }
 
-        if (mcMMOPlayer.isChatEnabled(ChatMode.ADMIN)) {
+        if (skillPlayer.isChatEnabled(ChatMode.ADMIN)) {
             ChatManager chatManager = ChatManagerFactory.getChatManager(plugin, ChatMode.ADMIN);
             chatManager.handleChat(player, event.getMessage(), event.isAsynchronous());
             event.setCancelled(true);
         }
     }
 
-    /**
-     * Handle "ugly" aliasing /skillname commands, since setAliases doesn't work.
-     *
-     * @param event The event to watch
-     */
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onPlayerCommandPreprocess(PlayerCommandPreprocessEvent event) {
-        if (!Config.getInstance().getLocale().equalsIgnoreCase("en_US")) {
-            String message = event.getMessage();
-            String command = message.substring(1).split(" ")[0];
-            String lowerCaseCommand = command.toLowerCase(java.util.Locale.ROOT);
+        if (skillAliases.isEmpty()) return;
+        String original = event.getMessage();
+        String translated = translateSkillCommand(original, skillAliases);
+        if (!translated.equals(original)) event.setMessage(translated);
+    }
 
-            // Do these ACTUALLY have to be lower case to work properly?
-            for (SkillType skill : SkillType.values()) {
-                String skillName = skill.toString().toLowerCase(java.util.Locale.ROOT);
-                String localizedName = skill.getName().toLowerCase(java.util.Locale.ROOT);
-
-                if (lowerCaseCommand.equals(localizedName)) {
-                    event.setMessage(message.replace(command, skillName));
-                    break;
-                }
-
-                if (lowerCaseCommand.equals(skillName)) {
-                    break;
-                }
-            }
-        }
+    /** Translate only the command token, preserving argument text and spacing verbatim. */
+    static String translateSkillCommand(String message, Map<String, String> aliases) {
+        if (message.length() < 2 || message.charAt(0) != '/') return message;
+        int end = message.indexOf(' ');
+        if (end < 0) end = message.length();
+        if (end == 1) return message;
+        String command = message.substring(1, end).toLowerCase(Locale.ROOT);
+        String translated = aliases.get(command);
+        return translated == null || translated.equals(command) ? message : "/" + translated + message.substring(end);
     }
 }

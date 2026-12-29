@@ -40,17 +40,17 @@ public class MccooldownCommand implements TabExecutor {
                     }
                 }
 
-                McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
+                McMMOPlayer skillPlayer = UserManager.getPlayer(player);
 
                 player.sendMessage(LocaleLoader.getString("Commands.Cooldowns.Header"));
-                player.sendMessage(LocaleLoader.getString("mcMMO.NoSkillNote"));
+                player.sendMessage(LocaleLoader.getString("MCMMO.NoSkillNote"));
 
                 for (AbilityType ability : AbilityType.values()) {
                     if (!ability.getPermissions(player)) {
                         continue;
                     }
 
-                    int seconds = mcMMOPlayer.calculateTimeRemaining(ability);
+                    int seconds = skillPlayer.calculateTimeRemaining(ability);
 
                     if (seconds <= 0) {
                         player.sendMessage(LocaleLoader.getString("Commands.Cooldowns.Row.Y", ability.getDisplayName()));

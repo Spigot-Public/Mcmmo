@@ -12,7 +12,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.material.MaterialData;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.mods.CustomArmorConfig;
 import com.gmail.nossr50.config.mods.CustomBlockConfig;
@@ -237,7 +237,7 @@ public class ModManager {
             return;
         }
 
-        File entityFile = new File(mcMMO.p.getDataFolder(), "mods" + File.separator + "entities.default.yml");
+        File entityFile = new File(MCMMO.p.getDataFolder(), "mods" + File.separator + "entities.default.yml");
         YamlConfiguration entitiesFile = YamlConfiguration.loadConfiguration(entityFile);
 
         String entityName = entity.getType().toString();
@@ -275,7 +275,7 @@ public class ModManager {
 
         try {
             entitiesFile.save(entityFile);
-            mcMMO.p.debug(entity.getType().toString() + " was added to the custom entities file!");
+            MCMMO.p.debug(entity.getType().toString() + " was added to the custom entities file!");
         }
         catch (Exception e) {
             e.printStackTrace();

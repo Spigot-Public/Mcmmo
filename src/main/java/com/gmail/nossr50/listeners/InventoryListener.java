@@ -32,7 +32,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.MetadataValue;
 
 import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
+import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.SecondaryAbility;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.runnables.player.PlayerUpdateInventoryTask;
@@ -54,7 +56,7 @@ public class InventoryListener implements Listener {
     public void onInventoryOpen(InventoryOpenEvent event) {
         Block furnaceBlock = processInventoryOpenOrCloseEvent(event.getInventory());
 
-        if (furnaceBlock == null || furnaceBlock.hasMetadata(mcMMO.furnaceMetadataKey)) {
+        if (furnaceBlock == null || getPlayerFromFurnace(furnaceBlock) != null) {
             return;
         }
 
@@ -64,7 +66,7 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        furnaceBlock.setMetadata(mcMMO.furnaceMetadataKey, UserManager.getPlayer((Player) player).getPlayerMetadata());
+        furnaceBlock.setMetadata(MCMMO.furnaceMetadataKey, UserManager.getPlayer((Player) player).getPlayerMetadata());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -75,7 +77,7 @@ public class InventoryListener implements Listener {
                 && event.getPlayer().equals(getPlayerFromFurnace(furnaceBlock))) {
             // Release idle furnaces so the next user cannot inherit the prior
             // owner's smelting bonuses. Active smelts retain their owner.
-            furnaceBlock.removeMetadata(mcMMO.furnaceMetadataKey, plugin);
+            furnaceBlock.removeMetadata(MCMMO.furnaceMetadataKey, plugin);
         }
     }
 
@@ -103,7 +105,7 @@ public class InventoryListener implements Listener {
         Block furnaceBlock = event.getBlock();
         ItemStack smelting = event.getSource();
 
-        if (!ItemUtils.isSmeltable(smelting)) {
+        if (!ItemUtils.isSmeltable(smelting) || event.getResult() == null || event.getResult().getType() == Material.AIR) {
             return;
         }
 
@@ -118,21 +120,19 @@ public class InventoryListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onFurnaceExtractEvent(FurnaceExtractEvent event) {
-        Block furnaceBlock = event.getBlock();
-        BlockState furnaceState = furnaceBlock.getState();
-        ItemStack result = furnaceState instanceof Furnace ? ((Furnace) furnaceState).getInventory().getResult() : null;
-
-        if (!ItemUtils.isSmelted(result)) {
+        // Extraction happens after the result slot changes. Its current
+        // contents and the player who lit the furnace are both unreliable.
+        if (event.getExpToDrop() <= 0 || event.getItemAmount() <= 0
+                || event.getItemType() == null || event.getItemType() == Material.AIR) {
             return;
         }
-
-        Player player = getPlayerFromFurnace(furnaceBlock);
-
-        if (!UserManager.hasPlayerDataKey(player) || !Permissions.vanillaXpBoost(player, SkillType.SMELTING)) {
+        Player player = event.getPlayer();
+        McMMOPlayer profile = UserManager.getPlayerIfLoaded(player);
+        if (profile == null || !Permissions.vanillaXpBoost(player, SkillType.SMELTING)
+                || !ItemUtils.isSmelted(new ItemStack(event.getItemType()))) {
             return;
         }
-
-        event.setExpToDrop(UserManager.getPlayer(player).getSmeltingManager().vanillaXPBoost(event.getExpToDrop()));
+        event.setExpToDrop(profile.getSmeltingManager().vanillaXPBoost(event.getExpToDrop()));
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -319,7 +319,7 @@ public class InventoryListener implements Listener {
     public void onCraftItem(CraftItemEvent event) {
         final HumanEntity whoClicked = event.getWhoClicked();
 
-        if (!whoClicked.hasMetadata(mcMMO.playerDataKey)) {
+        if (!UserManager.hasPlayerDataKey(whoClicked)) {
             return;
         }
 
@@ -337,22 +337,20 @@ public class InventoryListener implements Listener {
             return null;
         }
 
-        Furnace furnace = (Furnace) inventory.getHolder();
-
-        if (furnace == null || furnace.getBurnTime() != 0) {
-            return null;
-        }
-
-        return furnace.getBlock();
+        InventoryHolder holder = inventory.getHolder();
+        if (!(holder instanceof Furnace)) return null;
+        Furnace furnace = (Furnace) holder;
+        return furnace.getBurnTime() == 0 ? furnace.getBlock() : null;
     }
 
     private Player getPlayerFromFurnace(Block furnaceBlock) {
-        List<MetadataValue> metadata = furnaceBlock.getMetadata(mcMMO.furnaceMetadataKey);
+        List<MetadataValue> metadata = furnaceBlock.getMetadata(MCMMO.furnaceMetadataKey);
 
-        if (metadata.isEmpty()) {
-            return null;
+        for (MetadataValue value : metadata) {
+            if (value.getOwningPlugin() == plugin) {
+                return plugin.getServer().getPlayerExact(value.asString());
+            }
         }
-
-        return plugin.getServer().getPlayerExact(metadata.get(0).asString());
+        return null;
     }
 }

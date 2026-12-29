@@ -1,34 +1,33 @@
 package com.gmail.nossr50.skills.archery;
 
+import java.lang.ref.WeakReference;
 import java.util.UUID;
 
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import com.gmail.nossr50.mcMMO;
-
 public class TrackedEntity extends BukkitRunnable {
-    private LivingEntity livingEntity;
-    private UUID id;
+    private final WeakReference<LivingEntity> livingEntity;
+    private final UUID id;
     private int arrowCount;
 
     protected TrackedEntity(LivingEntity livingEntity) {
-        this.livingEntity = livingEntity;
+        this.livingEntity = new WeakReference<>(livingEntity);
         this.id = livingEntity.getUniqueId();
-
-        this.runTaskTimer(mcMMO.p, 12000, 12000);
     }
 
     @Override
     public void run() {
-        if (!livingEntity.isValid()) {
-            Archery.removeFromTracker(this);
-            this.cancel();
-        }
+        if (expired()) Archery.removeFromTracker(this);
+    }
+
+    boolean expired() {
+        LivingEntity target = livingEntity.get();
+        return target == null || !target.isValid();
     }
 
     protected LivingEntity getLivingEntity() {
-        return livingEntity;
+        return livingEntity.get();
     }
 
     protected UUID getID() {

@@ -1,22 +1,21 @@
 package com.gmail.nossr50.runnables.database;
 
-import java.util.concurrent.locks.ReentrantLock;
-
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.scheduler.BukkitRunnable;
-
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 
+/** Never queue a second purge behind an unfinished pass, or leave a lock held after a failed write. */
 public class UserPurgeTask extends BukkitRunnable {
-    private ReentrantLock lock = new ReentrantLock();
-    @Override
-    public void run() {
-        lock.lock();
-        mcMMO.getDatabaseManager().purgePowerlessUsers();
+    private final AtomicBoolean running = new AtomicBoolean();
 
-        if (Config.getInstance().getOldUsersCutoff() != -1) {
-            mcMMO.getDatabaseManager().purgeOldUsers();
+    @Override public void run() {
+        if (DatabaseConversionTask.inProgress() || !running.compareAndSet(false, true)) return;
+        try {
+            MCMMO.getDatabaseManager().purgePowerlessUsers();
+            if (Config.getInstance().getOldUsersCutoff() != -1) MCMMO.getDatabaseManager().purgeOldUsers();
+        } finally {
+            running.set(false);
         }
-        lock.unlock();
     }
 }

@@ -5,15 +5,15 @@ import java.text.DecimalFormat;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginDescriptionFile;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.skills.PerksUtils;
 
 public final class Motd {
-    public static final String PERK_PREFIX = LocaleLoader.getString("MOTD.PerksPrefix") + " ";
-    private static final PluginDescriptionFile pluginDescription = mcMMO.p.getDescription();
+    public static final String PERK_PREFIX = LocaleLoader.getString("MOTD.PerksPrefix") + LocaleLoader.getString("MOTD.PerksSeparator");
+    private static final PluginDescriptionFile pluginDescription = MCMMO.p.getDescription();
 
     private Motd() {}
 

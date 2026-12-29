@@ -18,17 +18,20 @@ public enum ItemMarker {
 
     private final String nameKey;
     private final String labelKey;
+    private final String legacyLabel;
     private final String suffix;
 
     ItemMarker(String nameKey, String suffix) {
         this.nameKey = nameKey;
         this.labelKey = nameKey == null ? "Item.AbilityMarker" : "Item.Generic.Marker";
+        // Old items have no hidden suffix. Their original case is part of the saved lore.
+        this.legacyLabel = nameKey == null ? "mcMMO Ability Tool" : "mcMMO Item";
         this.suffix = suffix;
     }
 
     public String line() {
         String label = LocaleLoader.getString(labelKey);
-        boolean original = label.equals(LocaleLoader.getBundledString(labelKey))
+        boolean original = (label.equals(legacyLabel) || label.equals(LocaleLoader.getBundledString(labelKey)))
                 && (nameKey == null || LocaleLoader.getString(nameKey).equals(LocaleLoader.getBundledString(nameKey)));
         return original ? label : label + suffix;
     }
@@ -37,16 +40,19 @@ public enum ItemMarker {
         if (nameKey == null || !meta.hasDisplayName() || !meta.hasLore()) return false;
         List<String> lore = meta.getLore();
         if (lore.isEmpty()) return false;
-        if (lore.get(0).endsWith(suffix)) return true;
-        return lore.contains(LocaleLoader.getBundledString(labelKey))
+        String first = lore.get(0);
+        if (first.endsWith(WING.suffix)) return this == WING;
+        if (first.endsWith(FLUX.suffix)) return this == FLUX;
+        return (lore.contains(legacyLabel) || lore.contains(LocaleLoader.getBundledString(labelKey)))
                 && meta.getDisplayName().equals(ChatColor.GOLD + LocaleLoader.getBundledString(nameKey));
     }
 
     public boolean removeFrom(List<String> lore) {
         if (this != ABILITY) return false;
+        String original = LocaleLoader.getBundledString(labelKey);
         for (int i = lore.size() - 1; i >= 0; i--) {
             String line = lore.get(i);
-            if (line.endsWith(suffix) || line.equals(LocaleLoader.getBundledString(labelKey))) {
+            if (line.endsWith(suffix) || line.equals(legacyLabel) || line.equals(original)) {
                 lore.remove(i);
                 return true;
             }

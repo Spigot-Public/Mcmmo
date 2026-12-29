@@ -1,6 +1,6 @@
 package net.shatteredlands.shatt.backup;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 
 import java.io.File;
 import java.io.IOException;
@@ -26,8 +26,8 @@ public class ZipLibrary {
     private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss", Locale.ROOT);
 
     public static void mcMMOBackup() throws IOException {
-        Path archive = backup(Paths.get(mcMMO.getMainDirectory()), LocalDateTime.now());
-        mcMMO.p.debug("Backup completed: " + archive);
+        Path archive = backup(Paths.get(MCMMO.getMainDirectory()), LocalDateTime.now());
+        MCMMO.p.debug("Backup completed: " + archive);
     }
 
     static synchronized Path backup(Path folder, LocalDateTime timestamp) throws IOException {

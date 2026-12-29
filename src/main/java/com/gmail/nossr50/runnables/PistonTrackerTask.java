@@ -6,7 +6,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.util.BlockUtils;
 
 public class PistonTrackerTask extends BukkitRunnable {
@@ -27,20 +27,20 @@ public class PistonTrackerTask extends BukkitRunnable {
             return;
         }
 
-        if (mcMMO.getPlaceStore().isTrue(futureEmptyBlock)) {
-            mcMMO.getPlaceStore().setFalse(futureEmptyBlock);
+        if (MCMMO.getPlaceStore().isTrue(futureEmptyBlock)) {
+            MCMMO.getPlaceStore().setFalse(futureEmptyBlock);
         }
 
         for (Block b : blocks) {
             Block nextBlock = b.getRelative(direction);
 
-            if (nextBlock.hasMetadata(mcMMO.blockMetadataKey)) {
-                mcMMO.getPlaceStore().setTrue(nextBlock);
-                nextBlock.removeMetadata(mcMMO.blockMetadataKey, mcMMO.p);
+            if (nextBlock.hasMetadata(MCMMO.blockMetadataKey)) {
+                MCMMO.getPlaceStore().setTrue(nextBlock);
+                nextBlock.removeMetadata(MCMMO.blockMetadataKey, MCMMO.p);
             }
-            else if (mcMMO.getPlaceStore().isTrue(nextBlock)) {
+            else if (MCMMO.getPlaceStore().isTrue(nextBlock)) {
                 // Block doesn't have metadatakey but isTrue - set it to false
-                mcMMO.getPlaceStore().setFalse(nextBlock);
+                MCMMO.getPlaceStore().setFalse(nextBlock);
             }
         }
     }

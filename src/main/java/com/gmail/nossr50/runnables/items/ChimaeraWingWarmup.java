@@ -8,9 +8,10 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
+import com.gmail.nossr50.locale.CommandMessages;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.ChimaeraWing;
 import com.gmail.nossr50.util.CombatAccess;
@@ -40,7 +41,7 @@ public final class ChimaeraWingWarmup extends BukkitRunnable {
             return;
         }
         Player player = requester.getPlayer();
-        runTaskLater(mcMMO.p, 20L * seconds);
+        runTaskLater(MCMMO.p, 20L * seconds);
         active.put(player.getUniqueId(), this);
         player.sendMessage(LocaleLoader.getString("Teleport.Commencing", seconds));
     }
@@ -97,7 +98,7 @@ public final class ChimaeraWingWarmup extends BukkitRunnable {
     private void complete(Player player) {
         if (!Config.getInstance().getChimaeraEnabled()) return;
         if (!Permissions.chimaeraWing(player)) {
-            player.sendMessage(LocaleLoader.getString("mcMMO.NoPermission"));
+            CommandMessages.noPermission(player);
             return;
         }
         if (CombatAccess.blocked(player)) {

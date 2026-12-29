@@ -6,7 +6,7 @@ import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.block.BlockState;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.config.treasure.TreasureConfig;
 import com.gmail.nossr50.datatypes.skills.SkillType;
@@ -61,8 +61,8 @@ public class Excavation {
             xp = ExperienceConfig.getInstance().getXp(SkillType.EXCAVATION, material);
         }
 
-        if (xp == 0 && mcMMO.getModManager().isCustomExcavationBlock(blockState)) {
-            xp = mcMMO.getModManager().getBlock(blockState).getXpGain();
+        if (xp == 0 && MCMMO.getModManager().isCustomExcavationBlock(blockState)) {
+            xp = MCMMO.getModManager().getBlock(blockState).getXpGain();
         }
 
         return xp;

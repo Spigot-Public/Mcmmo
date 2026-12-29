@@ -60,11 +60,11 @@ public abstract class SkillCommand implements TabExecutor {
         switch (args.length) {
             case 0:
                 Player player = (Player) sender;
-                McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
+                McMMOPlayer skillPlayer = UserManager.getPlayer(player);
 
                 boolean isLucky = Permissions.lucky(player, skill);
                 boolean hasEndurance = (PerksUtils.handleActivationPerks(player, 0, 0) != 0);
-                float skillValue = mcMMOPlayer.getSkillLevel(skill);
+                float skillValue = skillPlayer.getSkillLevel(skill);
 
                 permissionsCheck(player);
                 dataCalculations(player, skillValue, isLucky);
@@ -76,7 +76,7 @@ public abstract class SkillCommand implements TabExecutor {
                 if (!skill.isChildSkill()) {
                     player.sendMessage(LocaleLoader.getString("Skills.Header", skillName));
                     player.sendMessage(LocaleLoader.getString("Commands.XPGain", LocaleLoader.getString("Commands.XPGain." + StringUtils.getCapitalized(skill.toString()))));
-                    player.sendMessage(LocaleLoader.getString("Effects.Level", (int) skillValue, mcMMOPlayer.getSkillXpLevel(skill), mcMMOPlayer.getXpToLevel(skill)));
+                    player.sendMessage(LocaleLoader.getString("Effects.Level", (int) skillValue, skillPlayer.getSkillXpLevel(skill), skillPlayer.getXpToLevel(skill)));
                 }
                 else {
                     player.sendMessage(LocaleLoader.getString("Skills.Header", LocaleLoader.getString("Skills.ChildHeader", skillName, LocaleLoader.getString("Skills.Child"))));
@@ -87,8 +87,8 @@ public abstract class SkillCommand implements TabExecutor {
                     Set<SkillType> parents = FamilyTree.getParents(skill);
 
                     for (SkillType parent : parents) {
-                        String level = LocaleLoader.getString("Effects.Level", mcMMOPlayer.getSkillLevel(parent),
-                                mcMMOPlayer.getSkillXpLevel(parent), mcMMOPlayer.getXpToLevel(parent));
+                        String level = LocaleLoader.getString("Effects.Level", skillPlayer.getSkillLevel(parent),
+                                skillPlayer.getSkillXpLevel(parent), skillPlayer.getXpToLevel(parent));
                         player.sendMessage(LocaleLoader.getString("Skills.ParentLevel", parent.getDisplayName(), level));
                     }
                 }

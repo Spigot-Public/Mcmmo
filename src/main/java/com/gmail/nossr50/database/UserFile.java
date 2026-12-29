@@ -10,6 +10,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.Collections;
+import java.util.Map;
 import java.util.Objects;
 
 import com.gmail.nossr50.util.SafeFiles;
@@ -58,6 +60,22 @@ final class UserFile {
     }
 
     void rewrite(Edit edit, String append, boolean protectOriginal) throws IOException {
+        rewriteAll(edit, append == null ? Collections.emptyList() : Collections.singletonList(append), protectOriginal, null);
+    }
+
+    /** Validate the final merged file before publication. Ordinary saves must never create missing users. */
+    void importRows(Map<String, String> rows) throws IOException {
+        UserRecords records = new UserRecords("BAR");
+        // Remaining rows are appended only after the input has been completely scanned.
+        rewriteAll((line, number) -> {
+            String replacement = rows.remove(UserRecords.key(line));
+            String result = replacement == null ? line : replacement;
+            records.parse(result, number);
+            return result;
+        }, rows.values(), true, records);
+    }
+
+    private void rewriteAll(Edit edit, Iterable<String> append, boolean protectOriginal, UserRecords validate) throws IOException {
         verify();
         Path temp = Files.createTempFile(path.getParent(), "mcmmo-users-", ".tmp");
         try {
@@ -75,8 +93,9 @@ final class UserFile {
                         out.write("\r\n");
                     }
                 }
-                if (append != null) {
-                    out.write(append);
+                for (String extra : append) {
+                    if (validate != null) validate.parse(extra, ++number);
+                    out.write(extra);
                     out.write("\r\n");
                     changed = true;
                 }

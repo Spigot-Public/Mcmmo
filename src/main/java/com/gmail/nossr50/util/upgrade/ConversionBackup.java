@@ -5,7 +5,7 @@ import java.io.IOException;
 import org.bukkit.command.CommandSender;
 
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.util.player.UserManager;
 import net.shatteredlands.shatt.backup.ZipLibrary;
 
@@ -25,7 +25,7 @@ public final class ConversionBackup {
     }
 
     public static void failed(CommandSender sender, Exception failure) {
-        mcMMO.p.getLogger().log(java.util.logging.Level.SEVERE, "mcMMO conversion stopped", failure);
+        MCMMO.p.getLogger().log(java.util.logging.Level.SEVERE, LocaleLoader.getString("Console.Database.ConversionStopped"), failure);
         sender.sendMessage(LocaleLoader.getString("Commands.mcconvert.Failed"));
     }
 }

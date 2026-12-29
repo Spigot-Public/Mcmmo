@@ -30,7 +30,7 @@ import org.bukkit.potion.Potion;
 import org.bukkit.potion.PotionType;
 import org.bukkit.util.Vector;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.AdvancedConfig;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
@@ -259,7 +259,7 @@ public class FishingManager extends SkillManager {
      */
     public void shakeCheck(LivingEntity target) {
         SecondaryAbilityWeightedActivationCheckEvent activationEvent = new SecondaryAbilityWeightedActivationCheckEvent(getPlayer(), SecondaryAbility.SHAKE, getShakeProbability() / activationChance);
-        mcMMO.p.getServer().getPluginManager().callEvent(activationEvent);
+        MCMMO.p.getServer().getPluginManager().callEvent(activationEvent);
         if ((activationEvent.getChance() * activationChance) > Misc.getRandom().nextInt(activationChance)) {
             List<ShakeTreasure> possibleDrops = Fishing.findPossibleDrops(target);
 
@@ -433,7 +433,7 @@ public class FishingManager extends SkillManager {
             double magnitude = velocity.length();
             fishingCatch.setVelocity(velocity.multiply((magnitude + 1) / magnitude));
 
-            tnt.setMetadata(mcMMO.tntsafeMetadataKey, mcMMO.metadataValue);
+            tnt.setMetadata(MCMMO.tntsafeMetadataKey, MCMMO.metadataValue);
             tnt.setFuseTicks(3 * Misc.TICK_CONVERSION_FACTOR);
         }
         else {

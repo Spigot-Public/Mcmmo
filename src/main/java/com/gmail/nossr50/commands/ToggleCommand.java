@@ -10,7 +10,7 @@ import org.bukkit.util.StringUtil;
 
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.util.commands.CommandUtils;
-import com.gmail.nossr50.util.player.UserManager;
+import com.gmail.nossr50.util.commands.CommandTarget;
 
 import com.google.common.collect.ImmutableList;
 
@@ -28,11 +28,8 @@ public abstract class ToggleCommand implements TabExecutor {
                     return true;
                 }
 
-                if (!CommandUtils.hasPlayerDataKey(sender)) {
-                    return true;
-                }
-
-                applyCommandAction(UserManager.getPlayer(sender.getName()));
+                CommandTarget self = CommandTarget.self(sender);
+                if (self != null) applyCommandAction(self.online());
                 return true;
 
             case 1:
@@ -41,19 +38,10 @@ public abstract class ToggleCommand implements TabExecutor {
                     return true;
                 }
 
-                String playerName = CommandUtils.getMatchedPlayerName(args[0]);
-                McMMOPlayer mcMMOPlayer = UserManager.getPlayer(playerName);
-
-                if (!CommandUtils.checkPlayerExistence(sender, playerName, mcMMOPlayer)) {
-                    return true;
-                }
-
-                if (CommandUtils.isOffline(sender, mcMMOPlayer.getPlayer())) {
-                    return true;
-                }
-
-                applyCommandAction(mcMMOPlayer);
-                sendSuccessMessage(sender, playerName);
+                McMMOPlayer target = CommandTarget.online(sender, args[0]);
+                if (target == null) return true;
+                applyCommandAction(target);
+                sendSuccessMessage(sender, target.getPlayer().getName());
                 return true;
 
             default:
@@ -74,6 +62,6 @@ public abstract class ToggleCommand implements TabExecutor {
 
     protected abstract boolean hasOtherPermission(CommandSender sender);
     protected abstract boolean hasSelfPermission(CommandSender sender);
-    protected abstract void applyCommandAction(McMMOPlayer mcMMOPlayer);
+    protected abstract void applyCommandAction(McMMOPlayer skillPlayer);
     protected abstract void sendSuccessMessage(CommandSender sender, String playerName);
 }

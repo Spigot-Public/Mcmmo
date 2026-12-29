@@ -2,7 +2,7 @@ package com.gmail.nossr50.commands.hardcore;
 
 import org.bukkit.command.CommandSender;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.locale.LocaleLoader;
@@ -22,7 +22,7 @@ public class VampirismCommand extends HardcoreModeCommand {
     @Override
     protected boolean checkEnabled(SkillType skill) {
         if (skill == null) {
-            for (SkillType skillType : SkillType.values()) {
+            for (SkillType skillType : SkillType.NON_CHILD_SKILLS) {
                 if (!skillType.getHardcoreVampirismEnabled()) {
                     return false;
                 }
@@ -60,6 +60,6 @@ public class VampirismCommand extends HardcoreModeCommand {
             skill.setHardcoreVampirismEnabled(enable);
         }
 
-        mcMMO.p.getServer().broadcastMessage(LocaleLoader.getString("Hardcore.Mode." + (enable ? "Enabled" : "Disabled"), LocaleLoader.getString("Hardcore.Vampirism.Name"), (skill == null ? LocaleLoader.getString("Hardcore.AllSkills") : skill.getDisplayName())));
+        MCMMO.p.getServer().broadcastMessage(LocaleLoader.getString("Hardcore.Mode." + (enable ? "Enabled" : "Disabled"), LocaleLoader.getString("Hardcore.Vampirism.Name"), (skill == null ? LocaleLoader.getString("Hardcore.AllSkills") : skill.getDisplayName())));
     }
 }

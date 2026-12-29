@@ -1,45 +1,29 @@
-# mcMMO | lang.yml | format 2
+# MCMMO | lang.yml | format 5
 # Generated from locale en_US
 # Edit the text on the right. Keep the keys and their capitalization.
 # Use & color codes. Keep {0}, {1}, etc. where you want the values to appear.
-# mcMMO.Description is retained for compatibility. /mcmmo is silent.
-# The version line is under MOTD.Version. Permission denials use mcMMO.NoPermission.
+# The version line is under MOTD.Version. Permission denials use MCMMO.NoPermission.
 # Head rewards and the admin chat prefix are imported on first start. Edit them here.
-# Restart the server after editing. Missing keys use the original text.
+# Restart after editing. Keep the first two lines for automatic upgrades and backups.
 
-mcMMO:
-  NoPermission: "&4Insufficient permissions."
-  Description:
-    - "&3About the &emcMMO&3 Project:"
-    - "&6mcMMO is an &copen source&6 RPG mod created in February 2011"
-    - "&6by &9nossr50&6. The goal is to provide a quality RPG experience."
-    - "&3Tips:"
-    - "&6 - &aUse &c/mcmmo help&a to see commands"
-    - "&6 - &aType &c/SKILLNAME&a to see detailed skill info"
-    - "&3Developers:"
-    - "&6 - &anossr50 &9(Founder)"
-    - "&6 - &aGJ &9(Project Lead)"
-    - "&6 - &aNuclearW &9(Developer)"
-    - "&6 - &abm01 &9(Developer)"
-    - "&6 - &aTfT_02 &9(Developer)"
-    - "&6 - &aGlitchfinder &9(Developer)"
-    - "&6 - &at00thpick1 &9(Developer)"
-    - "&3Useful Links:"
-    - "&6 - &ahttps://github.com/mcMMO-Dev/mcMMO/issues&6 Bug Reporting"
-    - "&6 - &a#mcmmo @ irc.esper.net&6 IRC Chat"
-  NoSkillNote: "&8If you don't have access to a skill it will not be shown here."
+MCMMO:
+  Prefix: "&8[&3MCMMO&8]"
+  NoPermission: "&cInsufficient permissions"
+  InGameOnly: "&cThat is an in-game only command"
+  PlayerNotFound: "&c&l[!] &cPlayer not found"
+  IncorrectUsage: "&cIncorrect Usage: &f%usage%"
+  NoSkillNote: "&cIf you don't have access to a skill it will not be shown here"
 
 MOTD:
-  Donate: "&3Donation Info:"
-  DonateContact: "&6 - &atft_02@hotmail.com&6 Paypal"
   Hardcore:
-    DeathStatLoss.Stats: "&6[mcMMO] &3Skill Death Penalty: &4{0}%"
-    Enabled: "&6[mcMMO] &3Hardcore Mode enabled: &4{0}"
+    DeathStatLoss.Stats: "&6[MCMMO] &3Skill Death Penalty: &4{0}%"
+    Enabled: "&6[MCMMO] &3Hardcore Mode enabled: &4{0}"
     Separator: " & "
-    Vampirism.Stats: "&6[mcMMO] &3Vampirism Stat Leech: &4{0}%"
-  PerksPrefix: "&c[mcMMO Perks]"
-  Version: "&6[mcMMO] Running version &3{0}"
-  Website: "&6[mcMMO] &a{0}&e - mcMMO Website"
+    Vampirism.Stats: "&6[MCMMO] &3Vampirism Stat Leech: &4{0}%"
+  PerksPrefix: "&c[MCMMO Perks]"
+  PerksSeparator: " "
+  Version: "&6[MCMMO] Running version &3{0}"
+  Website: "&6[MCMMO] &a{0}&e - MCMMO Website"
 
 # %victim% is the head owner. %credits% is the reward. A blank message is silent.
 Head_Rewards:
@@ -55,6 +39,7 @@ Head_Rewards:
 # {0} is the sender's display name.
 Chat:
   AdminPrefix: "&b[&f{0}&b]"
+  AdminSeparator: " "
 
 Commands:
   Ability:
@@ -69,53 +54,51 @@ Commands:
     Console: "*Console*"
   ChildSkillUnsupported: "Child skills are not supported by this command."
   Cooldowns:
-    Header: "&6--= &amcMMO Ability Cooldowns&6 =--"
+    Header: "&6--= &aMCMMO Ability Cooldowns&6 =--"
     Row.N: "  &c{0}&f - &6{1} seconds left"
     Row.Y: "  &b{0}&f - &2Ready!"
   Database:
     Cooldown: "&cYou must wait 1 second before using this command again."
+    Flatfile: "flatfile"
     Processing: "&cYour previous command is still being processed. Please wait."
+    Sql: "sql"
   Description:
-    Skill: "Display detailed mcMMO skill info for {0}"
-    addlevels: "Add mcMMO levels to a user"
-    addxp: "Add mcMMO XP to a user"
-    adminchat: "Toggle mcMMO admin chat on/off or send admin chat messages"
-    hardcore: "Modify the mcMMO hardcore percentage or toggle hardcore mode on/off"
-    inspect: "View detailed mcMMO info on another player"
-    mcability: "Toggle mcMMO abilities being readied on right-click on/off"
+    Skill: "Display detailed MCMMO skill info for {0}"
+    addlevels: "Add MCMMO levels to a user"
+    addxp: "Add MCMMO XP to a user"
+    adminchat: "Toggle MCMMO admin chat on/off or send admin chat messages"
+    hardcore: "Modify the MCMMO hardcore percentage or toggle hardcore mode on/off"
+    inspect: "View detailed MCMMO info on another player"
+    mcability: "Toggle MCMMO abilities being readied on right-click on/off"
     mcconvert: "Converts database types or experience formula types"
-    mccooldown: "View all of the mcMMO ability cooldowns"
-    mcgod: "Toggle mcMMO god-mode on/off"
-    mchud: "Change your mcMMO HUD style"
+    mccooldown: "View all of the MCMMO ability cooldowns"
+    mcgod: "Toggle MCMMO god-mode on/off"
     mcimport: "Import mod config files"
-    mcmmo: "Reserved for the future redeem menu. Currently sends no message."
-    mcnotify: "Toggle mcMMO abilities chat display notifications on/off"
-    mcpurge: "Purge users with no mcMMO levels and users who have not connected in over {0} months from the mcMMO database."
-    mcrank: "Show mcMMO ranking for a player"
-    mcrefresh: "Refresh all cooldowns for mcMMO"
-    mcremove: "Remove a user from the mcMMO database"
-    mcscoreboard: "Manage your mcMMO Scoreboard"
-    mcstats: "Show your mcMMO levels and XP"
-    mctop: "Show mcMMO leader boards"
-    mmoedit: "Edit mcMMO levels for a user"
-    mmoshowdb: "Show the name of the current database type (for later use with /mmoupdate)"
-    mmoupdate: "Migrate mcMMO database from an old database into the current one"
+    mcmmo: "Show available commands with /mcmmo help"
+    mcnotify: "Toggle MCMMO abilities chat display notifications on/off"
+    mcpurge: "Purge users with no MCMMO levels and users who have not connected in over {0} months from the MCMMO database."
+    mcrank: "Show MCMMO ranking for a player"
+    mcrefresh: "Refresh all cooldowns for MCMMO"
+    mcremove: "Remove a user from the MCMMO database"
+    mcscoreboard: "Manage your MCMMO Scoreboard"
+    mcstats: "Show your MCMMO levels and XP"
+    mctop: "Show MCMMO leader boards"
+    mmoedit: "Edit MCMMO levels for a user"
+    mmoshowdb: "Show the current database type"
     mobhealth: "Change the style of the mob healthbar"
-    skillreset: "Reset mcMMO levels for a user"
-    vampirism: "Modify the mcMMO vampirism percentage or toggle vampirism mode on/off"
-    xplock: "Lock your mcMMO XP bar to a specific mcMMO skill"
-    xprate: "Modify the mcMMO XP rate or start an mcMMO XP event"
+    skillreset: "Reset MCMMO levels for a user"
+    vampirism: "Modify the MCMMO vampirism percentage or toggle vampirism mode on/off"
+    xprate: "Modify the MCMMO XP rate or start an MCMMO XP event"
   Disabled: "&cThis command is disabled."
-  DoesNotExist: "&cPlayer does not exist in the database!"
   GodMode:
-    Disabled: "&emcMMO Godmode Disabled"
-    Enabled: "&emcMMO Godmode Enabled"
-    Forbidden: "[mcMMO] God Mode not permitted on this world (See Permissions)"
+    Disabled: "&eMCMMO Godmode Disabled"
+    Enabled: "&eMCMMO Godmode Enabled"
+    Forbidden: "[MCMMO] God Mode not permitted on this world (See Permissions)"
     Toggle: "God mode has been toggled for &e{0}"
   Healthbars:
-    Changed.BAR: "[mcMMO] Your healthbar display type was changed to &eBoxes&f."
-    Changed.DISABLED: "[mcMMO] Your mob healthbars have been &7disabled&f."
-    Changed.HEARTS: "[mcMMO] Your healthbar display type was changed to &cHearts&f."
+    Changed.BAR: "[MCMMO] Your healthbar display type was changed to &eBoxes&f."
+    Changed.DISABLED: "[MCMMO] Your mob healthbars have been &7disabled&f."
+    Changed.HEARTS: "[MCMMO] Your healthbar display type was changed to &cHearts&f."
     Invalid: "Invalid healthbar type!"
   # /mcmmo help rows use {0} for the description.
   Help:
@@ -125,64 +108,63 @@ Commands:
     God: "&3 /mcgod {0}"
     Inspect: "&3 /inspect {0}"
     Reset: "&3 /skillreset <skill|all> {0}"
-    Skill: "&3 /<skill>{0}"
+    Skill: "&3 /<skill> {0}"
     Stats: "&3 /mcstats {0}"
     Top: "&3 /mctop {0}"
   Inspect: "<player> &a- View detailed player info"
   InvalidInteger: "That is not a valid integer."
   InvalidPercentage: "That is not a valid percentage."
   Leaderboards: "<skill> <page> &a- Leaderboards"
-  ModDescription: "&a- Read brief mod description"
-  NoConsole: "This command does not support console usage."
-  NotLoaded: "&cPlayer profile is not loaded yet."
   Notifications:
     "Off": "Ability notifications toggled &coff"
     "On": "Ability notifications toggled &aon"
-  Offline: "&cThis command does not work for offline players."
   Other: "&c---[]&aOTHER COMMANDS&c[]---"
   PowerLevel: "&4POWER LEVEL: &a{0}"
   PowerLevel.Capped: "&4POWER LEVEL: &a{0} &4MAX LEVEL: &e{1}"
-  PowerLevel.Leaderboard: "&e--mcMMO&9 Power Level &eLeaderboard--"
+  PowerLevel.Leaderboard: "&e--MCMMO&9 Power Level &eLeaderboard--"
   Reset: "&a- Reset a skill's level to 0"
   Reset.All: "&aAll of your skill levels have been reset successfully."
   Reset.Single: "&aYour {0} skill level has been reset successfully."
   Scoreboard:
-    Clear: "&3mcMMO scoreboard cleared."
+    Clear: "&3MCMMO scoreboard cleared."
     Help.0: "&6 == &aHelp for &c/mcscoreboard&6 =="
-    Help.1: "&3/mcscoreboard&b clear &f - clear the McMMO scoreboard"
-    Help.2: "&3/mcscoreboard&b keep &f - keep the mcMMO scoreboard up"
-    Help.3: "&3/mcscoreboard&b time [n] &f - clear the McMMO scoreboard after &dn&f seconds"
-    Keep: "&3The mcMMO scoreboard will stay up until you use &a/mcscoreboard clear&3."
-    NoBoard: "&cThe mcMMO scoreboard is not active."
-    Timer: "&3The mcMMO scoreboard will clear &6{0}&3 seconds from now."
+    Help.1: "&3/mcscoreboard&b clear &f - clear the MCMMO scoreboard"
+    Help.2: "&3/mcscoreboard&b keep &f - keep the MCMMO scoreboard up"
+    Help.3: "&3/mcscoreboard&b time [n] &f - clear the MCMMO scoreboard after &dn&f seconds"
+    Keep: "&3The MCMMO scoreboard will stay up until you use &a/mcscoreboard clear&3."
+    NoBoard: "&cThe MCMMO scoreboard is not active."
+    Timer: "&3The MCMMO scoreboard will clear &6{0}&3 seconds from now."
     Tip.Clear: "&6Tip: Use &c/mcscoreboard clear&6 to get rid of the scoreboard."
     Tip.Keep: "&6Tip: Use &c/mcscoreboard keep&6 while the scoreboard is shown to keep it from going away."
   Skill:
     Invalid: "&cThat is not a valid skillname!"
-    Leaderboard: "&e--mcMMO &9{0}&e Leaderboard--"
+    Leaderboard: "&e--MCMMO &9{0}&e Leaderboard--"
   SkillInfo: "&a- View detailed information about a skill"
-  Stats: "&a- View your mcMMO stats"
+  Stats: "&a- View your MCMMO stats"
   Stats.Self: "YOUR STATS"
   ToggleAbility: "&a- Toggle ability activation with right click"
   Usage:
-    "0": "&cProper usage is /{0}"
-    "1": "&cProper usage is /{0} {1}"
-    "2": "&cProper usage is /{0} {1} {2}"
-    "3": "&cProper usage is /{0} {1} {2} {3}"
     Boolean: "<true|false>"
+    ConvertDatabase: "database"
+    ConvertExperience: "experience"
     Database: "<flatfile|sql>"
     Duration: "<seconds>"
     Formula: "<linear|exponential>"
-    FullClassName: "classname"
+    Guide: "?"
+    Help: "help"
     Level: "level"
     Message: "message"
     MobHealth: "<DISABLED | HEARTS | BAR>"
+    Optional: "[{0}]"
     OptionalToggle: "[on|off]"
     Page: "page"
     Player: "player"
     Rate: "rate"
+    Required: "<{0}>"
+    Reset: "reset"
     Scoreboard: "<CLEAR | KEEP>"
     Skill: "skill"
+    Time: "time"
     Toggle: "<on|off>"
     XP: "xp"
   XPGain: "&8XP GAIN: &f{0}"
@@ -209,7 +191,7 @@ Commands:
     AwardAll: "&aYou were awarded {0} experience in all skills!"
     AwardSkill: "&aYou were awarded {0} experience in {1}!"
   mcc:
-    Header: "&c---[]&amcMMO Commands&c[]---"
+    Header: "&c---[]&aMCMMO Commands&c[]---"
   mcconvert:
     Database.Finish: "&7Database migration complete; the {1} database now has all data from the {0} database."
     Database.InvalidType: "&c{0} is not a valid database type."
@@ -221,8 +203,6 @@ Commands:
     Experience.Start: "&7Starting conversion from {0} to {1} curve"
     Failed: "&cConversion stopped. Check the console and backup files before retrying."
   mcgod: "&a- Toggle GodMode"
-  mchud:
-    Invalid: "&cThat is not a valid HUD type."
   mcpurge:
     Success: "&aThe database was successfully purged!"
   mcrank:
@@ -232,7 +212,7 @@ Commands:
     Skill: "&e{0}&a - &6Rank &f#&a{1}"
     Unranked: "&fUnranked"
   mcrefresh:
-    Success: "&c{0}''s cooldowns have been refreshed."
+    Success: "&c{0}'s cooldowns have been refreshed."
   mcremove:
     Failed: "{0} could not be removed from the database."
     Success: "&a{0} was successfully removed from the database!"
@@ -242,25 +222,16 @@ Commands:
   mmoedit: "[player] <skill> <newvalue> &a - Modify target"
   mmoedit.AllSkills.1: "&aYour level in all skills was set to {0}!"
   mmoedit.Modified.1: "&aYour level in {0} was set to {1}!"
-  mmoedit.Modified.2: "&c{0} has been modified for {1}."
   mmoshowdb: "&eThe currently used database is &a{0}"
-  xplock:
-    locked: "&6Your XP BAR is now locked to {0}!"
-    unlocked: "&6Your XP BAR is now &aUNLOCKED&6!"
   xprate:
     modified: "&cThe XP RATE was modified to {0}"
-    over: "&cmcMMO XP Rate Event is OVER!!"
-    proper.0: "&cProper usage to change the XP rate is /xprate <integer> <true/false>"
-    proper.1: "&cProper usage to restore the XP rate to default is /xprate reset"
-    proper.2: "&cPlease specify true or false to indicate if this is an xp event or not"
-    started.0: "&6XP EVENT FOR mcMMO HAS STARTED!"
-    started.1: "&6mcMMO XP RATE IS NOW {0}x!"
+    over: "&cMCMMO XP Rate Event is OVER!!"
+    started.0: "&6XP EVENT FOR MCMMO HAS STARTED!"
+    started.1: "&6MCMMO XP RATE IS NOW {0}x!"
 
 Inspect:
-  Offline: "&cYou do not have permission to inspect offline players!"
-  OfflineStats: "mcMMO Stats for Offline Player &e{0}"
-  Stats: "&amcMMO Stats for &e{0}"
-  TooFar: "&cYou are too far away to inspect that player!"
+  OfflineStats: "MCMMO Stats for Offline Player &e{0}"
+  Stats: "&aMCMMO Stats for &e{0}"
 
 Teleport:
   Cancelled: "&4Teleportation canceled!"
@@ -272,16 +243,16 @@ Stats:
     Gathering: "&6-=GATHERING SKILLS=-"
     Misc: "&6-=MISC SKILLS=-"
   Own:
-    Stats: "&a[mcMMO] Stats"
+    Stats: "&a[MCMMO] Stats"
 
 # Keep scoreboard labels short for Minecraft 1.8.8.
 Scoreboard:
   Header:
     Leaderboard: "{0} ({1} - {2})"
-    PlayerCooldowns: "&emcMMO Cooldowns"
-    PlayerInspect: "&emcMMO Stats: {0}"
-    PlayerRank: "&emcMMO Rankings"
-    PlayerStats: "&emcMMO Stats"
+    PlayerCooldowns: "&eMCMMO Cooldowns"
+    PlayerInspect: "&eMCMMO Stats: {0}"
+    PlayerRank: "&eMCMMO Rankings"
+    PlayerStats: "&eMCMMO Stats"
     PowerLevel: "&cPower Level"
   Misc:
     Ability: "Ability"
@@ -292,14 +263,15 @@ Scoreboard:
     PowerLevel: "&6Power Level"
     RemainingXP: "&eRemaining XP"
     Self: "&6--You--"
+    TruncationSuffix: ".."
 
 Profile:
   Loading:
-    AdminFailureNotice: "&4[A]&c mcMMO was unable to load the player data for &e{0}&c. &dPlease inspect your database setup."
+    AdminFailureNotice: "&4[A]&c MCMMO was unable to load the player data for &e{0}&c. &dPlease inspect your database setup."
     Failure:
-      - "&cmcMMO still cannot load your data. You may want to &bcontact the server owner."
-      - "&eYou can still play on the server, but you will have &lno mcMMO levels&e and any XP you get &lwill not be saved&e."
-    Success: "&aYour mcMMO profile has been loaded."
+      - "&cMCMMO still cannot load your data. You may want to &bcontact the server owner."
+      - "&eYou can still play on the server, but you will have &lno MCMMO levels&e and any XP you get &lwill not be saved&e."
+    Success: "&aYour MCMMO profile has been loaded."
 
 Ability:
   Generic:
@@ -355,6 +327,7 @@ Alchemy:
     Fern: "Fern"
     Pufferfish: "Pufferfish"
     Separator: ", "
+    WithData: "{0}:{1}"
   Listener: "Alchemy:"
   SkillName: "ALCHEMY"
   Skillup: "&eAlchemy skill increased by {0}. Total ({1})"
@@ -431,7 +404,6 @@ Effects:
   Child: "&8LVL: &a{0}"
   Effects: "EFFECTS"
   Level: "&8LVL: &a{0} &3XP&e(&6{1}&e/&6{2}&e)"
-  Parent: "&6{0} -"
   Template: "&3{0}: &a{1}"
 
 Excavation:
@@ -457,9 +429,8 @@ Excavation:
 Fishing:
   Ability:
     Chance: "&cBite Chance: &e{0}"
-    FD: "&cFisherman''s Diet: &eRank {0}"
+    FD: "&cFisherman's Diet: &eRank {0}"
     IceFishing: "&cIce Fishing: Go fishing in ice"
-    Info: "&cMagic Hunter: &7 **Improves With Treasure Hunter Rank**"
     Locked.0: "LOCKED UNTIL {0}+ SKILL (SHAKE)"
     Locked.1: "LOCKED UNTIL {0}+ SKILL (ICE FISHING)"
     Locked.2: "LOCKED UNTIL {0}+ SKILL (MASTER ANGLER)"
@@ -472,8 +443,6 @@ Fishing:
     TH.MagicFound: "&7You feel a touch of magic with this catch..."
     TH.MagicRate: "&cMagic Hunter Chance: &e{0}"
     TH.Poison: "&7Something doesn't smell quite right..."
-  Chance:
-    Raining: "&9 Rain Bonus"
   Effect:
     "0": "Treasure Hunter (Passive)"
     "1": "Fish up misc. objects"
@@ -495,26 +464,25 @@ Hardcore:
   AllSkills: "all skills"
   DeathStatLoss:
     Name: "Skill Death Penalty"
-    PercentageChanged: "&6[mcMMO] The stat loss percentage was changed to {0}."
-    PlayerDeath: "&6[mcMMO] &4You have lost &9{0}&4 levels from death."
+    PercentageChanged: "&6[MCMMO] The stat loss percentage was changed to {0}."
+    PlayerDeath: "&6[MCMMO] &4You have lost &9{0}&4 levels from death."
   Mode:
-    Disabled: "&6[mcMMO] Hardcore mode {0} disabled for {1}."
-    Enabled: "&6[mcMMO] Hardcore mode {0} enabled for {1}."
+    Disabled: "&6[MCMMO] Hardcore mode {0} disabled for {1}."
+    Enabled: "&6[MCMMO] Hardcore mode {0} enabled for {1}."
   Vampirism:
-    Killer.Failure: "&6[mcMMO] &e{0}&7 was too unskilled to grant you any knowledge."
-    Killer.Success: "&6[mcMMO] &3You have stolen &9{0}&3 levels from &e{1}."
+    Killer.Failure: "&6[MCMMO] &e{0}&7 was too unskilled to grant you any knowledge."
+    Killer.Success: "&6[MCMMO] &3You have stolen &9{0}&3 levels from &e{1}."
     Name: "Vampirism"
-    PercentageChanged: "&6[mcMMO] The stat leech percentage was changed to {0}."
-    Victim.Failure: "&6[mcMMO] &e{0}&7 was unable to steal knowledge from you!"
-    Victim.Success: "&6[mcMMO] &e{0}&4 has stolen &9{1}&4 levels from you!"
+    PercentageChanged: "&6[MCMMO] The stat leech percentage was changed to {0}."
+    Victim.Failure: "&6[MCMMO] &e{0}&7 was unable to steal knowledge from you!"
+    Victim.Success: "&6[MCMMO] &e{0}&4 has stolen &9{1}&4 levels from you!"
 
 Herbalism:
   Ability:
     DoubleDropChance: "&cDouble Drop Chance: &e{0}"
-    FD: "&cFarmer''s Diet: &eRank {0}"
+    FD: "&cFarmer's Diet: &eRank {0}"
     GTe.Length: "&cGreen Terra Length: &e{0}s"
     GTe.NeedMore: "&cYou need more seeds to spread Green Terra."
-    GTh: "&a**GREEN THUMB**"
     GTh.Chance: "&cGreen Thumb Chance: &e{0}"
     GTh.Fail: "&c**GREEN THUMB FAIL**"
     GTh.Stage: "&cGreen Thumb Stage: &e Crops grow in stage {0}"
@@ -550,7 +518,7 @@ Herbalism:
   Skillup: "&eHerbalism skill increased by {0}. Total ({1})"
 
 Item:
-  AbilityMarker: "mcMMO Ability Tool"
+  AbilityMarker: "MCMMO Ability Tool"
   ChimaeraWing:
     Fail: "**CHIMAERA WING FAILED!**"
     Lore: "&7Teleports you to your bed."
@@ -561,7 +529,7 @@ Item:
     Lore.2: "&7Requires Smelting level {0}+"
     Name: "Flux Pickaxe"
   Generic:
-    Marker: "mcMMO Item"
+    Marker: "MCMMO Item"
     Wait: "&cYou need to wait before you can use this again! &e({0}s)"
   Injured:
     Wait: "You were injured recently and must wait to use this. &e({0}s)"
@@ -647,7 +615,6 @@ Repair:
     "7": "Repair Diamond Tools & Armor"
     "8": "Arcane Forging"
     "9": "Repair magic items"
-  Error: "&4mcMMO encountered an error attempting to repair this item!"
   Listener: "Repair:"
   Listener.Anvil: "&4You have placed an anvil, anvils can repair tools and armor."
   Pretty:
@@ -655,13 +622,10 @@ Repair:
   SkillName: "REPAIR"
   Skills:
     Adept: "&cYou must be level &e{0}&c to repair &e{1}"
-    AdeptDiamond: "&4You're not skilled enough to repair Diamond."
-    AdeptGold: "&4You're not skilled enough to repair Gold."
-    AdeptIron: "&4You're not skilled enough to repair Iron."
-    AdeptStone: "&4You're not skilled enough to repair Stone."
     FeltEasy: "&7That felt easy."
     FullDurability: "&7That is at full durability."
     Mastery: "&cRepair Mastery: &eExtra {0} durability restored"
+    NeedMoreWithData: "{0}:{1}"
     StackedItems: "&4You can't repair stacked items."
     Super.Chance: "&cSuper Repair Chance: &e{0}"
   Skillup: "&eRepair skill increased by {0}. Total ({1})"
@@ -820,7 +784,7 @@ Taming:
     Fail.TooMany: "&cYou have reached the maximum limit of pets to summon. &e({0})"
     Fail.Wolf: "&cYou have too many wolves nearby to summon any more."
     Lifespan: "&e (Lifespan: {0}s)"
-    Name.Format: "{0}''s {1}"
+    Name.Format: "{0}'s {1}"
     Result: "{0}{1}"
 
 Unarmed:
@@ -858,7 +822,7 @@ Unarmed:
 
 UpdateChecker:
   NewAvailable: "There is a new version available on BukkitDev."
-  Outdated: "You are using an outdated version of mcMMO!"
+  Outdated: "You are using an outdated version of MCMMO!"
 
 Woodcutting:
   Ability:
@@ -887,13 +851,13 @@ Woodcutting:
   Skillup: "&eWoodcutting skill increased by {0}. Total ({1})"
 
 XPRate:
-  Event: "&6mcMMO is currently in an XP rate event! XP rate is {0}x!"
+  Event: "&6MCMMO is currently in an XP rate event! XP rate is {0}x!"
 
 Guides:
   Acrobatics:
     Section.0:
       - "&3About Acrobatics:"
-      - "&eAcrobatics is the art of moving gracefully in mcMMO."
+      - "&eAcrobatics is the art of moving gracefully in MCMMO."
       - "&eIt provides combat bonuses and environment damage bonuses."
       - ""
       - "&3XP GAIN:"
@@ -1220,12 +1184,12 @@ Guides:
       - "&etools."
       - ""
       - "&3XP GAIN:"
-      - "&eRepair tools or armor using the mcMMO Anvil. This is an"
+      - "&eRepair tools or armor using the MCMMO Anvil. This is an"
       - "&eiron block by default and should not be confused with"
       - "&ethe Vanilla Minecraft Anvil."
     Section.1:
       - "&3How can I use Repair?"
-      - "&ePlace down a mcMMO Anvil and right-click to repair the item "
+      - "&ePlace down a MCMMO Anvil and right-click to repair the item "
       - "&eyou're currently holding. This consumes 1 item on every use."
     Section.2:
       - "&3How does Repair Mastery work?"
@@ -1253,7 +1217,7 @@ Guides:
       - "&eskill level is based on your Fishing and Repair skill levels."
     Section.1:
       - "&3How can I use Salvage?"
-      - "&ePlace down a mcMMO Salvage Anvil and right-click to salvage"
+      - "&ePlace down a MCMMO Salvage Anvil and right-click to salvage"
       - "&ethe item you're currently holding. This will break apart the item,"
       - "&eand give back materials used to craft the item."
       - ""
@@ -1388,7 +1352,6 @@ Guides:
       - "&3How does Disarm work?"
       - "&eThis passive ability allows players to disarm other players,"
       - "&ecausing the target's equipped item to fall to the ground."
-  Usage: "&c Usage is /{0} ? [page]"
   Woodcutting:
     Section.0:
       - "&3About Woodcutting:"
@@ -1423,14 +1386,12 @@ Console:
     NonTextIngredient: "Skipping non-text ingredient {0}"
   Backup:
     Cleaned: "Cleaned backup files. Deleted {0} of {1} files."
-    DirectoryUnreadable: "Cannot read {0} (Maybe because of permissions?)"
-    FileUnreadable: "Cannot read {0}(File Permissions?)"
   BlockStorage:
     Converted: "Finished converting the storage for {0}."
     Converting: "Converting block storage for {0} to a new format."
   Config:
     BackedUp: "Your old file has been renamed to {0}.old and has been replaced by an updated version."
-    Disabled: "Errors were found in {0}! mcMMO was disabled!"
+    Disabled: "Errors were found in {0}! MCMMO was disabled!"
     Errors: "Errors have been found in: {0}"
     InvalidEnchantment: "Skipping invalid enchantment in treasures.yml: {0}"
     InvalidParent: "{0} is not a valid skill type, or is a child skill!"
@@ -1445,29 +1406,27 @@ Console:
   Database:
     BatchSaved: "{0} entries written while saving UUID batch"
     ConversionProgress: "Conversion progress: {0} users at {1} users/second"
-    InvalidRecord: "Database entry is invalid."
+    ConversionStopped: "MCMMO conversion stopped"
     LimitSkill: "Truncating {0} to configured max level for player {1}"
-    Malformed: "Dropping malformed or before version 1.0 line from database - {0}"
+    Migrated: "Migrated {0}. Original files preserved in {1}"
     PurgeInactive: "Purging inactive users older than {0} months..."
     PurgeOld: "Purging old users..."
     PurgePowerless: "Purging powerless users..."
     Purged: "Purged {0} users from the database."
     ReadFailed: "Exception while reading {0} (Are you sure you formatted it correctly?){1}"
-    Removing: "User found, removing..."
-    SaveFailed: "Could not save mcMMO user {0}"
-    TempFile: "Could not clean up temporary mcMMO file {0}"
+    SaveFailed: "Could not save MCMMO user {0}"
     UUIDComplete: "UUID upgrade completed!"
-    UUIDFailed: "Could not update UUID for {0}!"
     UUIDFetchFailed: "Unable to fetch UUIDs!"
-    UUIDSaved: "{0} entries written while saving UUID for {1}"
     UUIDStart: "Starting to check and update UUIDs, total amount of users: {0}"
-    UserMissing: "No matching mcMMO record for {0}"
+    UserMissing: "No matching MCMMO record for {0}"
     UserReadFailed: "Exception while reading {0} during user {1} (Are you sure you formatted it correctly?) {2}"
+  Formula:
+    SaveFailed: "Could not save {0}. {1}"
   Heads:
     CooldownFailed: "Could not persist the victim's head cooldown. Skipping drop."
-    EnableFailed: "Could not enable mcMMO head rewards"
+    EnableFailed: "Could not enable MCMMO head rewards"
     MissingProvider: "Head rewards require GuiRedeemMCMMO with credit voucher support. No heads will drop until it is available."
-    RedeemFailed: "Unable to redeem mcMMO head {0}"
+    RedeemFailed: "Unable to redeem MCMMO head {0}"
   Import:
     Complete: "Import finished! Created {0} files!"
     CopyLog: "Copy and paste latest.log to {0} and rename it to import.log"
@@ -1478,9 +1437,11 @@ Console:
     MissingFile: "Could not find {0} ! (No such file or directory)"
     Starting: "Starting import of mod materials..."
     UnknownType: "Something went wrong!! type is {0}"
+  MineageCombat:
+    Unavailable: "Cannot check MineageCombat tags. Blocking Chimaera Wing teleports until the service is available."
   Mods:
     CallOfWild: "Incomplete Call of the Wild information. This entity will not be able to be summoned by Call of the Wild."
-    Disabled: "Cauldron implementation found, but the custom {0} config for mcMMO is disabled!"
+    Disabled: "Cauldron implementation found, but the custom {0} config for MCMMO is disabled!"
     Enable: "To enable, set {0} to TRUE in config.yml."
     EntityWarning: "This custom entity may not function properly."
     IncompleteRepair: "Incomplete repair information. This item will be unrepairable. - {0}"
@@ -1489,38 +1450,47 @@ Console:
   Plugin:
     BackupMissing: "Backup class not found!"
     CompatMissing: "NoCheatPlus plugin found, but CompatNoCheatPlus was not found!"
-    CompatWarning: "mcMMO will not work properly alongside NoCheatPlus without CompatNoCheatPlus"
-    EnableFailed: "There was an error while enabling mcMMO!"
-    HealthBar: "HealthBar plugin found, mcMMO's healthbars are automatically disabled."
-    JarWarning: "Please do not replace the mcMMO jar while the server is running."
+    CompatWarning: "MCMMO will not work properly alongside NoCheatPlus without CompatNoCheatPlus"
+    EnableFailed: "There was an error while enabling MCMMO!"
+    HealthBar: "HealthBar plugin found, MCMMO's healthbars are automatically disabled."
+    JarWarning: "Please do not replace the MCMMO jar while the server is running."
+    ShutdownFailed: "Shutdown failed for {0}"
   Profile:
-    InvalidSkill: "Invalid mcMMO skill ({0})"
+    InvalidSkill: "Invalid MCMMO skill ({0})"
     LoadFailed: "Giving up on attempting to load the PlayerProfile for {0}"
     LoggedOut: "Aborting profile loading recovery for {0} - player logged out"
-    Missing: "A valid mcMMOPlayer object could not be found for {0}."
+    Missing: "A valid MCMMOPlayer object could not be found for {0}."
     SaveFailed: "PlayerProfile saving failed for player: {0} {1}"
   SQL:
     AccountFailed: "Unable to create new user account in DB"
-    AddUUIDs: "Adding UUIDs to mcMMO MySQL user table..."
-    Alchemy: "Updating mcMMO MySQL tables for Alchemy..."
-    BlastMining: "Updating mcMMO MySQL tables for Blast Mining..."
+    AddUUIDs: "Adding UUIDs to MCMMO MySQL user table..."
+    Alchemy: "Updating MCMMO MySQL tables for Alchemy..."
+    BlastMining: "Updating MCMMO MySQL tables for Blast Mining..."
     CooldownsFailed: "Failed to update cooldowns for {0}"
     CreateFailed: "Failed to create new account for {0}"
     DisplayFailed: "Failed to update hud settings for {0}"
-    DropUniqueness: "Updating mcMMO MySQL tables to drop name uniqueness..."
+    DropUniqueness: "Updating MCMMO MySQL tables to drop name uniqueness..."
     Exception: "SQLException: {0}"
     ExperienceFailed: "Failed to update experience for {0}"
-    Fishing: "Updating mcMMO MySQL tables for Fishing..."
-    HealthBars: "Updating mcMMO MySQL tables for mob healthbars..."
+    Fishing: "Updating MCMMO MySQL tables for Fishing..."
+    HealthBars: "Updating MCMMO MySQL tables for mob healthbars..."
     IndexTables: "Indexing tables, this may take a while on larger databases"
     Location: "Location: {0} {1} {2}"
     LoginFailed: "Failed to update last login for {0}"
     Orphans: "Killing orphans"
     RemoveHud: "Removing Spout HUD type from huds table..."
-    ScoreboardTips: "Updating mcMMO MySQL tables for scoreboard tips..."
+    ScoreboardTips: "Updating MCMMO MySQL tables for scoreboard tips..."
     SkillsFailed: "Failed to update skills for {0}"
     State: "SQLState: {0}"
     VendorError: "VendorError: {0}"
+  Shutdown:
+    Blocks: "placed blocks"
+    Brewing: "brewing"
+    Cleanup: "block cleanup"
+    Formula: "formula.yml"
+    Players: "player cleanup"
+    Profiles: "player profiles"
+    Scoreboards: "scoreboards"
   Taming:
     ProtectionFailed: "Could not verify wolf PvP protection. Blocking the attack."
   Updater:
@@ -1537,7 +1507,7 @@ Console:
     InvalidKey: "dev.bukkit.org rejected the API key provided in plugins/Updater/config.yml"
     ProjectInvalid: "The project ID provided for updating, {0} is invalid."
     Updated: "Finished updating."
-    VersionUnknown: "Could not get information about this mcMMO version; perhaps you are running a custom one?"
+    VersionUnknown: "Could not get information about this MCMMO version; perhaps you are running a custom one?"
 
 Validation:
   AboveOrDisabled: "{0} should be greater than 0, or -1!"

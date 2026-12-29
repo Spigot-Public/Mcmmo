@@ -16,7 +16,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class LocaleLoader {
     private static volatile LanguageCatalog catalog;
-    private static Logger log = Logger.getLogger("mcMMO");
+    private static Logger log = Logger.getLogger("MCMMO");
     private static final Set<String> warned = ConcurrentHashMap.newKeySet();
 
     private LocaleLoader() {}
@@ -54,17 +54,22 @@ public final class LocaleLoader {
         return value;
     }
 
-    public static boolean hasKey(String key) { return current().text(key) != null; }
+    // Plugins using our language API may still pass the old namespace.
+    private static String keyName(String key) {
+        return key.startsWith("mcMMO.") ? "MCMMO" + key.substring(5) : key;
+    }
+
+    public static boolean hasKey(String key) { return current().text(keyName(key)) != null; }
 
     public static String getString(String key) {
-        String result = current().text(key);
+        String result = current().display(keyName(key));
         if (result != null) return result;
         if (!key.startsWith("Guides.") && warned.add(key)) log.warning("Could not find locale string: " + key);
         return '!' + key + '!';
     }
 
     public static String getBundledString(String key) {
-        String original = current().original(key);
+        String original = current().original(keyName(key));
         return original == null ? '!' + key + '!' : original;
     }
 

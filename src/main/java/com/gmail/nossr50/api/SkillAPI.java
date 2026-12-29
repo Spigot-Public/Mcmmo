@@ -10,7 +10,7 @@ public final class SkillAPI {
     private SkillAPI() {}
 
     /**
-     * Returns a list of strings with mcMMO's skills
+     * Returns a list of strings with MCMMO's skills
      * This includes parent and child skills
      * </br>
      * This function is designed for API usage.
@@ -22,7 +22,7 @@ public final class SkillAPI {
     }
 
     /**
-     * Returns a list of strings with mcMMO's skills
+     * Returns a list of strings with MCMMO's skills
      * This only includes parent skills
      * </br>
      * This function is designed for API usage.
@@ -34,7 +34,7 @@ public final class SkillAPI {
     }
 
     /**
-     * Returns a list of strings with mcMMO's skills
+     * Returns a list of strings with MCMMO's skills
      * This only includes child skills
      * </br>
      * This function is designed for API usage.
@@ -46,7 +46,7 @@ public final class SkillAPI {
     }
 
     /**
-     * Returns a list of strings with mcMMO's skills
+     * Returns a list of strings with MCMMO's skills
      * This only includes combat skills
      * </br>
      * This function is designed for API usage.
@@ -58,7 +58,7 @@ public final class SkillAPI {
     }
 
     /**
-     * Returns a list of strings with mcMMO's skills
+     * Returns a list of strings with MCMMO's skills
      * This only includes gathering skills
      * </br>
      * This function is designed for API usage.
@@ -70,7 +70,7 @@ public final class SkillAPI {
     }
 
     /**
-     * Returns a list of strings with mcMMO's skills
+     * Returns a list of strings with MCMMO's skills
      * This only includes misc skills
      * </br>
      * This function is designed for API usage.

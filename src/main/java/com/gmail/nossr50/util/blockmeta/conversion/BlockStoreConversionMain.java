@@ -5,7 +5,7 @@ import java.io.File;
 import org.bukkit.scheduler.BukkitScheduler;
 
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.HiddenConfig;
 
 public class BlockStoreConversionMain implements Runnable {
@@ -19,7 +19,7 @@ public class BlockStoreConversionMain implements Runnable {
     public BlockStoreConversionMain(org.bukkit.World world) {
         this.taskID = -1;
         this.world = world;
-        this.scheduler = mcMMO.p.getServer().getScheduler();
+        this.scheduler = MCMMO.p.getServer().getScheduler();
         this.dataDir = new File(this.world.getWorldFolder(), "mcmmo_data");
         this.converters = new BlockStoreConversionXDirectory[HiddenConfig.getInstance().getConversionRate()];
     }
@@ -29,7 +29,7 @@ public class BlockStoreConversionMain implements Runnable {
             return;
         }
 
-        this.taskID = this.scheduler.runTaskLater(mcMMO.p, this, 1).getTaskId();
+        this.taskID = this.scheduler.runTaskLater(MCMMO.p, this, 1).getTaskId();
         return;
     }
 
@@ -82,7 +82,7 @@ public class BlockStoreConversionMain implements Runnable {
             return;
         }
 
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.BlockStorage.Converted", world.getName()));
+        MCMMO.p.getLogger().info(LocaleLoader.getString("Console.BlockStorage.Converted", world.getName()));
 
         this.dataDir = null;
         this.xDirs = null;

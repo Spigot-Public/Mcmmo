@@ -14,7 +14,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.skills.alchemy.PotionConfig;
 import com.gmail.nossr50.datatypes.skills.SecondaryAbility;
 import com.gmail.nossr50.datatypes.skills.alchemy.AlchemyPotion;
@@ -115,7 +115,7 @@ public final class AlchemyPotionBrewer {
         // Fire the normal Bukkit event with the original contents. A cancelled
         // or changed inventory must never leave a free potion or consume items.
         FakeBrewEvent event = new FakeBrewEvent(brewingStand.getBlock(), inventory);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
         if (event.isCancelled() || !isSameStand(brewingStand)
                 || !Arrays.equals(before, inventory.getContents())
                 || !isValidIngredient(player, ingredient)) {
@@ -187,13 +187,13 @@ public final class AlchemyPotionBrewer {
     }
 
     public static void scheduleCheck(Player player, BrewingStand brewingStand) {
-        new AlchemyBrewCheckTask(player, brewingStand).runTask(mcMMO.p);
+        new AlchemyBrewCheckTask(player, brewingStand).runTask(MCMMO.p);
     }
 
     public static void scheduleUpdate(Inventory inventory) {
         for (HumanEntity humanEntity : inventory.getViewers()) {
             if (humanEntity instanceof Player) {
-                new PlayerUpdateInventoryTask((Player) humanEntity).runTask(mcMMO.p);
+                new PlayerUpdateInventoryTask((Player) humanEntity).runTask(MCMMO.p);
             }
         }
     }

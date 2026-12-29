@@ -10,7 +10,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.util.StringUtil;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.commands.database.ConvertDatabaseCommand;
 import com.gmail.nossr50.commands.experience.ConvertExperienceCommand;
 import com.gmail.nossr50.database.DatabaseManagerFactory;
@@ -33,7 +33,7 @@ public class McconvertCommand implements TabExecutor {
         ArrayList<String> databaseTypes = new ArrayList<String>();
 
         for (FormulaType type : FormulaType.values()) {
-            formulaTypes.add(type.toString());
+            if (type != FormulaType.UNKNOWN) formulaTypes.add(type.toString());
         }
 
         for (DatabaseType type : DatabaseType.values()) {
@@ -43,8 +43,10 @@ public class McconvertCommand implements TabExecutor {
         // Custom stuff
         databaseTypes.remove(DatabaseType.CUSTOM.toString());
 
-        if (mcMMO.getDatabaseManager().getDatabaseType() == DatabaseType.CUSTOM) {
-            databaseTypes.add(DatabaseManagerFactory.getCustomDatabaseManagerClass().getName());
+        if (MCMMO.getDatabaseManager().getDatabaseType() == DatabaseType.CUSTOM) {
+            if (DatabaseManagerFactory.getCustomDatabaseManagerClass() != null) {
+                databaseTypes.add(DatabaseManagerFactory.getCustomDatabaseManagerClass().getName());
+            }
         }
 
         Collections.sort(formulaTypes);
@@ -89,11 +91,11 @@ public class McconvertCommand implements TabExecutor {
                 return StringUtil.copyPartialMatches(args[0], SUBCOMMANDS, new ArrayList<String>(SUBCOMMANDS.size()));
             case 2:
                 if (args[0].equalsIgnoreCase("database") || args[0].equalsIgnoreCase("db")) {
-                    return StringUtil.copyPartialMatches(args[0], DATABASE_TYPES, new ArrayList<String>(DATABASE_TYPES.size()));
+                    return StringUtil.copyPartialMatches(args[1], DATABASE_TYPES, new ArrayList<String>(DATABASE_TYPES.size()));
                 }
 
                 if (args[0].equalsIgnoreCase("experience") || args[0].equalsIgnoreCase("xp") || args[0].equalsIgnoreCase("exp")) {
-                    return StringUtil.copyPartialMatches(args[0], FORMULA_TYPES, new ArrayList<String>(FORMULA_TYPES.size()));
+                    return StringUtil.copyPartialMatches(args[1], FORMULA_TYPES, new ArrayList<String>(FORMULA_TYPES.size()));
                 }
 
                 return ImmutableList.of();

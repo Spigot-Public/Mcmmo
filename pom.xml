@@ -1,16 +1,16 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>com.gmail.nossr50.mcMMO</groupId>
-    <artifactId>mcMMO</artifactId>
+    <groupId>com.gmail.nossr50.MCMMO</groupId>
+    <artifactId>MCMMO</artifactId>
     <version>1.0.0</version>
-    <name>mcMMO</name>
-    <url>https://github.com/mcMMO-Dev/mcMMO</url>
+    <name>MCMMO</name>
+    <url>https://github.com/MCMMO-Dev/MCMMO</url>
     <issueManagement>
-        <url>https://github.com/mcMMO-Dev/mcMMO/issues</url>
+        <url>https://github.com/MCMMO-Dev/MCMMO/issues</url>
         <system>GitHub</system>
     </issueManagement>
     <build>
-        <finalName>mcMMO</finalName>
+        <finalName>MCMMO</finalName>
         <sourceDirectory>${basedir}/src/main/java</sourceDirectory>
         <resources>
             <resource>
@@ -27,6 +27,7 @@
                 <directory>${basedir}/src/main/resources/locale/</directory>
                 <includes>
                     <include>locale*.properties</include>
+                    <include>lang-upgrade.properties</include>
                 </includes>
             </resource>
             <resource>
@@ -71,7 +72,7 @@
                         </includes>
                     </artifactSet>
                     <!-- Tomcat's Apache 2.0 license is also in META-INF/LICENSE.
-                         Preserve mcMMO's license at the root and both notices. -->
+                         Preserve MCMMO's license at the root and both notices. -->
                     <filters>
                         <filter>
                             <artifact>org.apache.tomcat:*</artifact>
@@ -123,7 +124,7 @@
         </repository>
     </repositories>
     <dependencies>
-        <!-- Vault 1.7.4 supplies this API at runtime. Never shade it into mcMMO. -->
+        <!-- Vault 1.7.4 supplies this API at runtime. Never shade it into MCMMO. -->
         <dependency>
             <groupId>net.milkbowl.vault</groupId>
             <artifactId>VaultAPI</artifactId>

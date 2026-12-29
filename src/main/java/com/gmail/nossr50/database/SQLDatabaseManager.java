@@ -1,5 +1,6 @@
 package com.gmail.nossr50.database;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -19,13 +20,14 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.MobHealthbarType;
 import com.gmail.nossr50.datatypes.database.DatabaseType;
 import com.gmail.nossr50.datatypes.database.PlayerStat;
 import com.gmail.nossr50.datatypes.database.UpgradeType;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
+import com.gmail.nossr50.datatypes.player.PendingProfileSaves;
 import com.gmail.nossr50.datatypes.skills.AbilityType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.runnables.database.UUIDUpdateAsyncTask;
@@ -47,9 +49,9 @@ public final class SQLDatabaseManager implements DatabaseManager {
         return columns.toString();
     }
 
-    private String tablePrefix = Config.getInstance().getMySQLTablePrefix();
+    private final String tablePrefix = Config.getInstance().getMySQLTablePrefix();
 
-    private final Map<UUID, Integer> cachedUserIDs = new HashMap<UUID, Integer>();
+    private final SqlAccounts accounts = new SqlAccounts(tablePrefix);
 
     private DataSource miscPool;
     private DataSource loadPool;
@@ -65,9 +67,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             Class.forName("com.mysql.jdbc.Driver");
         }
         catch (ClassNotFoundException e) {
-            e.printStackTrace();
-            return;
-            //throw e; // aborts onEnable()  Riking if you want to do this, fully implement it.
+            throw new IllegalStateException("MySQL JDBC driver unavailable", e);
         }
 
 
@@ -121,87 +121,64 @@ public final class SQLDatabaseManager implements DatabaseManager {
     }
 
     public void purgePowerlessUsers() {
-        massUpdateLock.lock();
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.PurgePowerless"));
-
-        Connection connection = null;
-        Statement statement = null;
-        int purged = 0;
-
-        try {
-            connection = getConnection(PoolIdentifier.MISC);
-            statement = connection.createStatement();
-
-            purged = statement.executeUpdate("DELETE FROM " + tablePrefix + "skills WHERE "
-                    + "taming = 0 AND mining = 0 AND woodcutting = 0 AND repair = 0 "
-                    + "AND unarmed = 0 AND herbalism = 0 AND excavation = 0 AND "
-                    + "archery = 0 AND swords = 0 AND axes = 0 AND acrobatics = 0 "
-                    + "AND fishing = 0 AND alchemy = 0;");
-
-            statement.executeUpdate("DELETE FROM `" + tablePrefix + "experience` WHERE NOT EXISTS (SELECT * FROM `" + tablePrefix + "skills` `s` WHERE `" + tablePrefix + "experience`.`user_id` = `s`.`user_id`)");
-            statement.executeUpdate("DELETE FROM `" + tablePrefix + "huds` WHERE NOT EXISTS (SELECT * FROM `" + tablePrefix + "skills` `s` WHERE `" + tablePrefix + "huds`.`user_id` = `s`.`user_id`)");
-            statement.executeUpdate("DELETE FROM `" + tablePrefix + "cooldowns` WHERE NOT EXISTS (SELECT * FROM `" + tablePrefix + "skills` `s` WHERE `" + tablePrefix + "cooldowns`.`user_id` = `s`.`user_id`)");
-            statement.executeUpdate("DELETE FROM `" + tablePrefix + "users` WHERE NOT EXISTS (SELECT * FROM `" + tablePrefix + "skills` `s` WHERE `" + tablePrefix + "users`.`id` = `s`.`user_id`)");
-        }
-        catch (SQLException ex) {
-            printErrors(ex);
-        }
-        finally {
-            tryClose(statement);
-            tryClose(connection);
-            massUpdateLock.unlock();
-        }
-
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Purged", String.valueOf(purged)));
+        purge(false);
     }
 
     public void purgeOldUsers() {
+        purge(true);
+    }
+
+    private void purge(boolean byAge) {
         massUpdateLock.lock();
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.PurgeInactive", String.valueOf((PURGE_TIME / 2630000000L))));
-
-        Connection connection = null;
-        Statement statement = null;
-        int purged = 0;
-
-        try {
-            connection = getConnection(PoolIdentifier.MISC);
-            statement = connection.createStatement();
-
-            purged = statement.executeUpdate("DELETE FROM u, e, h, s, c USING " + tablePrefix + "users u " +
-                    "JOIN " + tablePrefix + "experience e ON (u.id = e.user_id) " +
-                    "JOIN " + tablePrefix + "huds h ON (u.id = h.user_id) " +
-                    "JOIN " + tablePrefix + "skills s ON (u.id = s.user_id) " +
-                    "JOIN " + tablePrefix + "cooldowns c ON (u.id = c.user_id) " +
-                    "WHERE ((UNIX_TIMESTAMP() - lastlogin) > " + PURGE_TIME + ")");
-        }
-        catch (SQLException ex) {
+        try (Connection connection = getConnection(PoolIdentifier.MISC)) {
+            MCMMO.p.getLogger().info(byAge
+                    ? LocaleLoader.getString("Console.Database.PurgeInactive", String.valueOf(PURGE_TIME / 2630000000L))
+                    : LocaleLoader.getString("Console.Database.PurgePowerless"));
+            PurgeProtection protectedUsers = PurgeProtection.snapshot();
+            String condition = byAge ? "((UNIX_TIMESTAMP() - u.lastlogin) > " + PURGE_TIME + ")"
+                    : "s.taming = 0 AND s.mining = 0 AND s.woodcutting = 0 AND s.repair = 0 "
+                    + "AND s.unarmed = 0 AND s.herbalism = 0 AND s.excavation = 0 AND s.archery = 0 "
+                    + "AND s.swords = 0 AND s.axes = 0 AND s.acrobatics = 0 AND s.fishing = 0 AND s.alchemy = 0";
+            // One multi-table delete avoids leaving the player without XP or skills on partial failure.
+            String sql = "DELETE FROM u, e, h, s, c USING " + tablePrefix + "users u "
+                    + "JOIN " + tablePrefix + "experience e ON (u.id = e.user_id) "
+                    + "JOIN " + tablePrefix + "huds h ON (u.id = h.user_id) "
+                    + "JOIN " + tablePrefix + "skills s ON (u.id = s.user_id) "
+                    + "JOIN " + tablePrefix + "cooldowns c ON (u.id = c.user_id) "
+                    + "WHERE " + condition + protectedUsers.sqlExclusion();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                protectedUsers.bind(statement);
+                // The joined primary keys ensure exactly five affected rows per deleted account.
+                int purged = statement.executeUpdate() / 5;
+                MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Purged", String.valueOf(purged)));
+            }
+        } catch (SQLException ex) {
             printErrors(ex);
-        }
-        finally {
-            tryClose(statement);
-            tryClose(connection);
+        } finally {
             massUpdateLock.unlock();
         }
-
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Purged", String.valueOf(purged)));
     }
 
     public boolean removeUser(String playerName) {
+        if (!UserRecords.validName(playerName) || !PendingProfileSaves.flush(playerName, null)) return false;
         boolean success = false;
         Connection connection = null;
         PreparedStatement statement = null;
 
         try {
             connection = getConnection(PoolIdentifier.MISC);
+            int id = accounts.find(connection, playerName, null);
+            if (id == -1) return false;
             statement = connection.prepareStatement("DELETE FROM u, e, h, s, c " +
                     "USING " + tablePrefix + "users u " +
                     "JOIN " + tablePrefix + "experience e ON (u.id = e.user_id) " +
                     "JOIN " + tablePrefix + "huds h ON (u.id = h.user_id) " +
                     "JOIN " + tablePrefix + "skills s ON (u.id = s.user_id) " +
                     "JOIN " + tablePrefix + "cooldowns c ON (u.id = c.user_id) " +
-                    "WHERE u.user = ?");
+                    "WHERE u.id = ? AND u.user = ?");
 
-            statement.setString(1, playerName);
+            statement.setInt(1, id);
+            statement.setString(2, playerName);
 
             success = statement.executeUpdate() != 0;
         }
@@ -221,32 +198,84 @@ public final class SQLDatabaseManager implements DatabaseManager {
     }
 
     public boolean saveUser(PlayerProfile profile) {
+        if (!UserRecords.validName(profile.getPlayerName())) return false;
+        try (Connection connection = getConnection(PoolIdentifier.SAVE)) {
+            return SqlAccounts.transaction(connection, () -> writeProfile(connection, profile));
+        } catch (SQLException ex) {
+            printErrors(ex);
+            return false;
+        }
+    }
+
+    private boolean writeProfile(Connection connection, PlayerProfile profile) throws SQLException {
         boolean success = true;
         PreparedStatement statement = null;
-        Connection connection = null;
-
         try {
-            connection = getConnection(PoolIdentifier.SAVE);
-
-            int id = getUserID(connection, profile.getPlayerName(), profile.getUniqueId());
+            int id = accounts.find(connection, profile.getPlayerName(), profile.getUniqueId());
 
             if (id == -1) {
                 id = newUser(connection, profile.getPlayerName(), profile.getUniqueId());
                 if (id == -1) {
-                    mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.CreateFailed", profile.getPlayerName()));
+                    MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.CreateFailed", profile.getPlayerName()));
                     return false;
                 }
             }
 
-            statement = connection.prepareStatement("UPDATE " + tablePrefix + "users SET lastlogin = UNIX_TIMESTAMP() WHERE id = ?");
+            String condition = profile.getUniqueId() == null ? "uuid IS NULL" : "(uuid = ? OR uuid IS NULL)";
+            statement = connection.prepareStatement("UPDATE " + tablePrefix + "users SET lastlogin = UNIX_TIMESTAMP() WHERE id = ? AND " + condition);
             statement.setInt(1, id);
+            if (profile.getUniqueId() != null) statement.setString(2, profile.getUniqueId().toString());
             success &= (statement.executeUpdate() != 0);
             statement.close();
             if (!success) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.LoginFailed", profile.getPlayerName()));
+                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.LoginFailed", profile.getPlayerName()));
                 return false;
             }
 
+            if (!writeSkillValues(connection, profile, id)) return false;
+
+            statement = connection.prepareStatement("UPDATE " + tablePrefix + "cooldowns SET "
+                    + "  mining = ?, woodcutting = ?, unarmed = ?"
+                    + ", herbalism = ?, excavation = ?, swords = ?"
+                    + ", axes = ?, blast_mining = ? WHERE user_id = ?");
+            statement.setLong(1, profile.getAbilityDATS(AbilityType.SUPER_BREAKER));
+            statement.setLong(2, profile.getAbilityDATS(AbilityType.TREE_FELLER));
+            statement.setLong(3, profile.getAbilityDATS(AbilityType.BERSERK));
+            statement.setLong(4, profile.getAbilityDATS(AbilityType.GREEN_TERRA));
+            statement.setLong(5, profile.getAbilityDATS(AbilityType.GIGA_DRILL_BREAKER));
+            statement.setLong(6, profile.getAbilityDATS(AbilityType.SERRATED_STRIKES));
+            statement.setLong(7, profile.getAbilityDATS(AbilityType.SKULL_SPLITTER));
+            statement.setLong(8, profile.getAbilityDATS(AbilityType.BLAST_MINING));
+            statement.setInt(9, id);
+            success = (statement.executeUpdate() != 0);
+            statement.close();
+            if (!success) {
+                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.CooldownsFailed", profile.getPlayerName()));
+                return false;
+            }
+
+            statement = connection.prepareStatement("UPDATE " + tablePrefix + "huds SET mobhealthbar = ?, scoreboardtips = ? WHERE user_id = ?");
+            statement.setString(1, profile.getMobHealthbarType() == null ? Config.getInstance().getMobHealthbarDefault().name() : profile.getMobHealthbarType().name());
+            statement.setInt(2, profile.getScoreboardTipsShown());
+            statement.setInt(3, id);
+            success = (statement.executeUpdate() != 0);
+            statement.close();
+            if (!success) {
+                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.DisplayFailed", profile.getPlayerName()));
+                return false;
+            }
+        }
+        finally {
+            tryClose(statement);
+        }
+
+        return success;
+    }
+
+    private boolean writeSkillValues(Connection connection, PlayerProfile profile, int id) throws SQLException {
+        boolean success = true;
+        PreparedStatement statement = null;
+        try {
             statement = connection.prepareStatement("UPDATE " + tablePrefix + "skills SET "
                     + " taming = ?, mining = ?, repair = ?, woodcutting = ?"
                     + ", unarmed = ?, herbalism = ?, excavation = ?"
@@ -269,7 +298,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             success &= (statement.executeUpdate() != 0);
             statement.close();
             if (!success) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.SkillsFailed", profile.getPlayerName()));
+                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.SkillsFailed", profile.getPlayerName()));
                 return false;
             }
 
@@ -295,57 +324,19 @@ public final class SQLDatabaseManager implements DatabaseManager {
             success &= (statement.executeUpdate() != 0);
             statement.close();
             if (!success) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.ExperienceFailed", profile.getPlayerName()));
+                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.ExperienceFailed", profile.getPlayerName()));
                 return false;
             }
-
-            statement = connection.prepareStatement("UPDATE " + tablePrefix + "cooldowns SET "
-                    + "  mining = ?, woodcutting = ?, unarmed = ?"
-                    + ", herbalism = ?, excavation = ?, swords = ?"
-                    + ", axes = ?, blast_mining = ? WHERE user_id = ?");
-            statement.setLong(1, profile.getAbilityDATS(AbilityType.SUPER_BREAKER));
-            statement.setLong(2, profile.getAbilityDATS(AbilityType.TREE_FELLER));
-            statement.setLong(3, profile.getAbilityDATS(AbilityType.BERSERK));
-            statement.setLong(4, profile.getAbilityDATS(AbilityType.GREEN_TERRA));
-            statement.setLong(5, profile.getAbilityDATS(AbilityType.GIGA_DRILL_BREAKER));
-            statement.setLong(6, profile.getAbilityDATS(AbilityType.SERRATED_STRIKES));
-            statement.setLong(7, profile.getAbilityDATS(AbilityType.SKULL_SPLITTER));
-            statement.setLong(8, profile.getAbilityDATS(AbilityType.BLAST_MINING));
-            statement.setInt(9, id);
-            success = (statement.executeUpdate() != 0);
-            statement.close();
-            if (!success) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.CooldownsFailed", profile.getPlayerName()));
-                return false;
-            }
-
-            statement = connection.prepareStatement("UPDATE " + tablePrefix + "huds SET mobhealthbar = ?, scoreboardtips = ? WHERE user_id = ?");
-            statement.setString(1, profile.getMobHealthbarType() == null ? Config.getInstance().getMobHealthbarDefault().name() : profile.getMobHealthbarType().name());
-            statement.setInt(2, profile.getScoreboardTipsShown());
-            statement.setInt(3, id);
-            success = (statement.executeUpdate() != 0);
-            statement.close();
-            if (!success) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.DisplayFailed", profile.getPlayerName()));
-                return false;
-            }
-        }
-        catch (SQLException ex) {
-            printErrors(ex);
-            return false;
-        }
-        finally {
+            return true;
+        } finally {
             tryClose(statement);
-            tryClose(connection);
         }
-
-        return success;
     }
 
     public List<PlayerStat> readLeaderboard(SkillType skill, int pageNumber, int statsPerPage) {
         List<PlayerStat> stats = new ArrayList<PlayerStat>();
 
-        if (skill != null && (!skill.isAvailable() || skill.isChildSkill())) {
+        if (statsPerPage <= 0 || (skill != null && (!skill.isAvailable() || skill.isChildSkill()))) {
             return stats;
         }
         String query = skill == null ? powerQuery : skill.name().toLowerCase(Locale.ROOT);
@@ -355,19 +346,13 @@ public final class SQLDatabaseManager implements DatabaseManager {
 
         try {
             connection = getConnection(PoolIdentifier.MISC);
-            statement = connection.prepareStatement("SELECT " + query + ", user, NOW() FROM " + tablePrefix + "users JOIN " + tablePrefix + "skills ON (user_id = id) WHERE " + query + " > 0 AND NOT user = '\\_INVALID\\_OLD\\_USERNAME\\_' ORDER BY " + query + " DESC, user LIMIT ?, ?");
-            statement.setInt(1, (pageNumber * statsPerPage) - statsPerPage);
+            statement = connection.prepareStatement("SELECT " + query + ", user FROM " + tablePrefix + "users JOIN " + tablePrefix + "skills ON (user_id = id) WHERE " + query + " > 0 AND NOT user = '\\_INVALID\\_OLD\\_USERNAME\\_' ORDER BY " + query + " DESC, user LIMIT ?, ?");
+            statement.setLong(1, (long) (Math.max(1, pageNumber) - 1) * statsPerPage);
             statement.setInt(2, statsPerPage);
             resultSet = statement.executeQuery();
 
             while (resultSet.next()) {
-                ArrayList<String> column = new ArrayList<String>();
-
-                for (int i = 1; i <= resultSet.getMetaData().getColumnCount(); i++) {
-                    column.add(resultSet.getString(i));
-                }
-
-                stats.add(new PlayerStat(column.get(1), Integer.valueOf(column.get(0))));
+                stats.add(new PlayerStat(resultSet.getString(2), resultSet.getInt(1)));
             }
         }
         catch (SQLException ex) {
@@ -383,102 +368,23 @@ public final class SQLDatabaseManager implements DatabaseManager {
     }
 
     public Map<SkillType, Integer> readRank(String playerName) {
-        Map<SkillType, Integer> skills = new HashMap<SkillType, Integer>();
+        Map<SkillType, Integer> ranks = new HashMap<>();
+        try (Connection connection = getConnection(PoolIdentifier.MISC)) {
+            int id = accounts.rankTarget(connection, playerName);
+            if (id < 0) return ranks;
 
-        ResultSet resultSet = null;
-        PreparedStatement statement = null;
-        Connection connection = null;
-
-        try {
-            connection = getConnection(PoolIdentifier.MISC);
-            for (SkillType skillType : SkillType.NON_CHILD_SKILLS) {
-                if (!skillType.isAvailable()) {
-                    continue;
-                }
-                String skillName = skillType.name().toLowerCase(Locale.ROOT);
-                // Get count of all users with higher skill level than player
-                String sql = "SELECT COUNT(*) AS rank FROM " + tablePrefix + "users JOIN " + tablePrefix + "skills ON user_id = id WHERE " + skillName + " > 0 " +
-                        "AND " + skillName + " > (SELECT " + skillName + " FROM " + tablePrefix + "users JOIN " + tablePrefix + "skills ON user_id = id " +
-                        "WHERE user = ?)";
-
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, playerName);
-                resultSet = statement.executeQuery();
-
-                resultSet.next();
-
-                int rank = resultSet.getInt("rank");
-
-                // Ties are settled by alphabetical order
-                sql = "SELECT user, " + skillName + " FROM " + tablePrefix + "users JOIN " + tablePrefix + "skills ON user_id = id WHERE " + skillName + " > 0 " +
-                        "AND " + skillName + " = (SELECT " + skillName + " FROM " + tablePrefix + "users JOIN " + tablePrefix + "skills ON user_id = id " +
-                        "WHERE user = '" + playerName + "') ORDER BY user";
-
-                resultSet.close();
-                statement.close();
-
-                statement = connection.prepareStatement(sql);
-                resultSet = statement.executeQuery();
-
-                while (resultSet.next()) {
-                    if (resultSet.getString("user").equalsIgnoreCase(playerName)) {
-                        skills.put(skillType, rank + resultSet.getRow());
-                        break;
-                    }
-                }
-
-                resultSet.close();
-                statement.close();
+            for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
+                if (!skill.isAvailable()) continue;
+                int rank = accounts.rank(connection, id, skill.name().toLowerCase(Locale.ROOT));
+                if (rank > 0) ranks.put(skill, rank);
             }
-
-            String sql = "SELECT COUNT(*) AS rank FROM " + tablePrefix + "users JOIN " + tablePrefix + "skills ON user_id = id " +
-                    "WHERE " + powerQuery + " > 0 " +
-                    "AND " + powerQuery + " > " +
-                    "(SELECT " + powerQuery + " " +
-                    "FROM " + tablePrefix + "users JOIN " + tablePrefix + "skills ON user_id = id WHERE user = ?)";
-
-            statement = connection.prepareStatement(sql);
-            statement.setString(1, playerName);
-            resultSet = statement.executeQuery();
-
-            resultSet.next();
-
-            int rank = resultSet.getInt("rank");
-
-            resultSet.close();
-            statement.close();
-
-            sql = "SELECT user, " + powerQuery + " " +
-                    "FROM " + tablePrefix + "users JOIN " + tablePrefix + "skills ON user_id = id " +
-                    "WHERE " + powerQuery + " > 0 " +
-                    "AND " + powerQuery + " = " +
-                    "(SELECT " + powerQuery + " " +
-                    "FROM " + tablePrefix + "users JOIN " + tablePrefix + "skills ON user_id = id WHERE user = ?) ORDER BY user";
-
-            statement = connection.prepareStatement(sql);
-            statement.setString(1, playerName);
-            resultSet = statement.executeQuery();
-
-            while (resultSet.next()) {
-                if (resultSet.getString("user").equalsIgnoreCase(playerName)) {
-                    skills.put(null, rank + resultSet.getRow());
-                    break;
-                }
-            }
-
-            resultSet.close();
-            statement.close();
-        }
-        catch (SQLException ex) {
+            int overall = accounts.rank(connection, id, powerQuery);
+            if (overall > 0) ranks.put(null, overall);
+        } catch (SQLException ex) {
             printErrors(ex);
+            ranks.clear();
         }
-        finally {
-            tryClose(resultSet);
-            tryClose(statement);
-            tryClose(connection);
-        }
-
-        return skills;
+        return ranks;
     }
 
     public void newUser(String playerName, UUID uuid) {
@@ -501,14 +407,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
         PreparedStatement statement = null;
 
         try {
-            statement = connection.prepareStatement(
-                    "UPDATE `" + tablePrefix + "users` "
-                            + "SET user = ? "
-                            + "WHERE user = ?");
-            statement.setString(1, "_INVALID_OLD_USERNAME_");
-            statement.setString(2, playerName);
-            statement.executeUpdate();
-            statement.close();
+            if (!UserRecords.validName(playerName)) throw new SQLException("Invalid MCMMO player name");
             statement = connection.prepareStatement("INSERT INTO " + tablePrefix + "users (user, uuid, lastlogin) VALUES (?, ?, UNIX_TIMESTAMP())", Statement.RETURN_GENERATED_KEYS);
             statement.setString(1, playerName);
             statement.setString(2, uuid != null ? uuid.toString() : null);
@@ -517,7 +416,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             resultSet = statement.getGeneratedKeys();
 
             if (!resultSet.next()) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.AccountFailed"));
+                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.AccountFailed"));
                 return -1;
             }
 
@@ -536,7 +435,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
 
     @Deprecated
     public PlayerProfile loadPlayerProfile(String playerName, boolean create) {
-        return loadPlayerProfile(playerName, null, false, true);
+        return loadPlayerProfile(playerName, null, create, true);
     }
 
     public PlayerProfile loadPlayerProfile(UUID uuid) {
@@ -548,13 +447,14 @@ public final class SQLDatabaseManager implements DatabaseManager {
     }
 
     private PlayerProfile loadPlayerProfile(String playerName, UUID uuid, boolean create, boolean retry) {
+        if (!PendingProfileSaves.flush(playerName, uuid)) return new PlayerProfile(playerName, uuid);
         PreparedStatement statement = null;
         Connection connection = null;
         ResultSet resultSet = null;
 
         try {
             connection = getConnection(PoolIdentifier.LOAD);
-            int id = getUserID(connection, playerName, uuid);
+            int id = accounts.find(connection, playerName, uuid);
 
             if (id == -1) {
                 // There is no such user
@@ -571,54 +471,23 @@ public final class SQLDatabaseManager implements DatabaseManager {
             // There is such a user
             writeMissingRows(connection, id);
 
-            statement = connection.prepareStatement(
-                    "SELECT "
-                            + "s.taming, s.mining, s.repair, s.woodcutting, s.unarmed, s.herbalism, s.excavation, s.archery, s.swords, s.axes, s.acrobatics, s.fishing, s.alchemy, "
-                            + "e.taming, e.mining, e.repair, e.woodcutting, e.unarmed, e.herbalism, e.excavation, e.archery, e.swords, e.axes, e.acrobatics, e.fishing, e.alchemy, "
-                            + "c.taming, c.mining, c.repair, c.woodcutting, c.unarmed, c.herbalism, c.excavation, c.archery, c.swords, c.axes, c.acrobatics, c.blast_mining, "
-                            + "h.mobhealthbar, h.scoreboardtips, u.uuid, u.user "
-                            + "FROM " + tablePrefix + "users u "
-                            + "JOIN " + tablePrefix + "skills s ON (u.id = s.user_id) "
-                            + "JOIN " + tablePrefix + "experience e ON (u.id = e.user_id) "
-                            + "JOIN " + tablePrefix + "cooldowns c ON (u.id = c.user_id) "
-                            + "JOIN " + tablePrefix + "huds h ON (u.id = h.user_id) "
-                            + "WHERE u.id = ?");
+            statement = connection.prepareStatement(profileQuery(false) + " WHERE u.id = ?");
             statement.setInt(1, id);
 
             resultSet = statement.executeQuery();
 
             if (resultSet.next()) {
-                try {
-                    PlayerProfile profile = loadFromResult(playerName, resultSet);
-                    String name = resultSet.getString(42); // TODO: Magic Number, make sure it stays updated
-                    resultSet.close();
-                    statement.close();
+                String name = resultSet.getString(42);
+                boolean login = create && uuid != null && UserRecords.validName(playerName);
+                PlayerProfile profile = loadFromResult(login ? playerName : name, resultSet);
+                resultSet.close();
+                statement.close();
 
-                    if (!playerName.isEmpty() && !playerName.equals(name)) {
-                        statement = connection.prepareStatement(
-                                "UPDATE `" + tablePrefix + "users` "
-                                        + "SET user = ? "
-                                        + "WHERE user = ?");
-                        statement.setString(1, "_INVALID_OLD_USERNAME_");
-                        statement.setString(2, name);
-                        statement.executeUpdate();
-                        statement.close();
-                        statement = connection.prepareStatement(
-                                "UPDATE `" + tablePrefix + "users` "
-                                        + "SET user = ?, uuid = ? "
-                                        + "WHERE id = ?");
-                        statement.setString(1, playerName);
-                        statement.setString(2, uuid.toString());
-                        statement.setInt(3, id);
-                        statement.executeUpdate();
-                        statement.close();
-                    }
-
-                    return profile;
+                if (login && (!playerName.equals(name) || profile.getUniqueId() == null)) {
+                    accounts.bindLogin(connection, id, playerName, uuid);
+                    profile.setUniqueId(uuid);
                 }
-                catch (SQLException e) {
-                    printErrors(e);
-                }
+                return profile;
             }
             resultSet.close();
         }
@@ -642,53 +511,65 @@ public final class SQLDatabaseManager implements DatabaseManager {
         return loadPlayerProfile(playerName, uuid, create, false);
     }
 
+    private String profileQuery(boolean allAccounts) {
+        String join = allAccounts ? "LEFT JOIN " : "JOIN ";
+        return "SELECT "
+                + "s.taming, s.mining, s.repair, s.woodcutting, s.unarmed, s.herbalism, s.excavation, s.archery, s.swords, s.axes, s.acrobatics, s.fishing, s.alchemy, "
+                + "e.taming, e.mining, e.repair, e.woodcutting, e.unarmed, e.herbalism, e.excavation, e.archery, e.swords, e.axes, e.acrobatics, e.fishing, e.alchemy, "
+                + "c.taming, c.mining, c.repair, c.woodcutting, c.unarmed, c.herbalism, c.excavation, c.archery, c.swords, c.axes, c.acrobatics, c.blast_mining, "
+                + "h.mobhealthbar, h.scoreboardtips, u.uuid, u.user, u.id, s.user_id, e.user_id, c.user_id, h.user_id "
+                + "FROM " + tablePrefix + "users u "
+                + join + tablePrefix + "skills s ON (u.id = s.user_id) "
+                + join + tablePrefix + "experience e ON (u.id = e.user_id) "
+                + join + tablePrefix + "cooldowns c ON (u.id = c.user_id) "
+                + join + tablePrefix + "huds h ON (u.id = h.user_id) ";
+    }
+
+    // A LEFT JOIN exposes missing components instead of silently omitting damaged accounts.
+    private PlayerProfile readCompleteProfile(ResultSet rows) throws SQLException {
+        for (int column = 44; column <= 47; column++) {
+            if (rows.getObject(column) == null) throw new SQLException("Incomplete MCMMO account " + rows.getInt(43));
+        }
+        return loadFromResult(rows.getString(42), rows);
+    }
+
+    /** Formula conversion changes only levels and XP. Do not change identities or last login. */
+    public void convertExperience(java.util.function.Consumer<PlayerProfile> change) {
+        try (Connection connection = getConnection(PoolIdentifier.MISC)) {
+            boolean converted = SqlAccounts.transaction(connection, () -> {
+                try (PreparedStatement query = connection.prepareStatement(profileQuery(true) + " ORDER BY u.id FOR UPDATE");
+                     ResultSet rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        PlayerProfile profile = readCompleteProfile(rows);
+                        change.accept(profile);
+                        if (!writeSkillValues(connection, profile, rows.getInt(43))) return false;
+                    }
+                    return true;
+                }
+            });
+            if (!converted) throw new IllegalStateException("Failed to update SQL skill values");
+        } catch (SQLException failure) {
+            throw new IllegalStateException("Unable to convert SQL experience", failure);
+        }
+    }
+
     public void convertUsers(DatabaseManager destination) {
-        PreparedStatement statement = null;
-        Connection connection = null;
-        ResultSet resultSet = null;
-
-        try {
-            connection = getConnection(PoolIdentifier.MISC);
-            statement = connection.prepareStatement(
-                    "SELECT "
-                            + "s.taming, s.mining, s.repair, s.woodcutting, s.unarmed, s.herbalism, s.excavation, s.archery, s.swords, s.axes, s.acrobatics, s.fishing, s.alchemy, "
-                            + "e.taming, e.mining, e.repair, e.woodcutting, e.unarmed, e.herbalism, e.excavation, e.archery, e.swords, e.axes, e.acrobatics, e.fishing, e.alchemy, "
-                            + "c.taming, c.mining, c.repair, c.woodcutting, c.unarmed, c.herbalism, c.excavation, c.archery, c.swords, c.axes, c.acrobatics, c.blast_mining, "
-                            + "h.mobhealthbar, h.scoreboardtips, u.uuid "
-                            + "FROM " + tablePrefix + "users u "
-                            + "JOIN " + tablePrefix + "skills s ON (u.id = s.user_id) "
-                            + "JOIN " + tablePrefix + "experience e ON (u.id = e.user_id) "
-                            + "JOIN " + tablePrefix + "cooldowns c ON (u.id = c.user_id) "
-                            + "JOIN " + tablePrefix + "huds h ON (u.id = h.user_id) "
-                            + "WHERE u.user = ?");
-            List<String> usernames = getStoredUsers();
-            int convertedUsers = 0;
-            long startMillis = System.currentTimeMillis();
-            for (String playerName : usernames) {
-                statement.setString(1, playerName);
-                try {
-                    resultSet = statement.executeQuery();
-                    resultSet.next();
-                    destination.saveUser(loadFromResult(playerName, resultSet));
-                    resultSet.close();
-                }
-                catch (SQLException e) {
-                    printErrors(e);
-                    // Ignore
-                }
-                convertedUsers++;
-                Misc.printProgress(convertedUsers, progressInterval, startMillis);
+        int count = 0;
+        long started = System.currentTimeMillis();
+        List<PlayerProfile> batch = destination instanceof FlatfileDatabaseManager ? new ArrayList<>() : null;
+        try (Connection connection = getConnection(PoolIdentifier.MISC);
+             PreparedStatement query = connection.prepareStatement(profileQuery(true) + " ORDER BY u.id");
+             ResultSet rows = query.executeQuery()) {
+            while (rows.next()) {
+                PlayerProfile profile = readCompleteProfile(rows);
+                if (batch != null) batch.add(profile);
+                else if (!destination.saveUser(profile)) throw new IOException("Destination rejected record " + (count + 1));
+                Misc.printProgress(++count, progressInterval, started);
             }
+            if (batch != null) ((FlatfileDatabaseManager) destination).importProfiles(batch);
+        } catch (SQLException | IOException failure) {
+            throw new IllegalStateException("Unable to convert SQL player records", failure);
         }
-        catch (SQLException e) {
-            printErrors(e);
-        }
-        finally {
-            tryClose(resultSet);
-            tryClose(statement);
-            tryClose(connection);
-        }
-
     }
 
     public boolean saveUserUUID(String userName, UUID uuid) {
@@ -699,7 +580,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             connection = getConnection(PoolIdentifier.MISC);
             statement = connection.prepareStatement(
                     "UPDATE `" + tablePrefix + "users` SET "
-                            + "  uuid = ? WHERE user = ?");
+                            + "  uuid = ? WHERE user = ? AND uuid IS NULL");
             statement.setString(1, uuid.toString());
             statement.setString(2, userName);
             statement.execute();
@@ -723,7 +604,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
 
         try {
             connection = getConnection(PoolIdentifier.MISC);
-            statement = connection.prepareStatement("UPDATE " + tablePrefix + "users SET uuid = ? WHERE user = ?");
+            statement = connection.prepareStatement("UPDATE " + tablePrefix + "users SET uuid = ? WHERE user = ? AND uuid IS NULL");
 
             for (Map.Entry<String, UUID> entry : fetchedUUIDs.entrySet()) {
                 statement.setString(1, entry.getValue().toString());
@@ -918,7 +799,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 }
             }
 
-            mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.Orphans"));
+            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.Orphans"));
             createStatement = connection.createStatement();
             createStatement.executeUpdate("DELETE FROM `" + tablePrefix + "experience` WHERE NOT EXISTS (SELECT * FROM `" + tablePrefix + "users` `u` WHERE `" + tablePrefix + "experience`.`user_id` = `u`.`id`)");
             createStatement.executeUpdate("DELETE FROM `" + tablePrefix + "huds` WHERE NOT EXISTS (SELECT * FROM `" + tablePrefix + "users` `u` WHERE `" + tablePrefix + "huds`.`user_id` = `u`.`id`)");
@@ -962,8 +843,8 @@ public final class SQLDatabaseManager implements DatabaseManager {
      * @param upgrade Upgrade to attempt to apply
      */
     private void checkDatabaseStructure(Connection connection, UpgradeType upgrade) {
-        if (!mcMMO.getUpgradeManager().shouldUpgrade(upgrade)) {
-            mcMMO.p.debug("Skipping " + upgrade.name() + " upgrade (unneeded)");
+        if (!MCMMO.getUpgradeManager().shouldUpgrade(upgrade)) {
+            MCMMO.p.debug("Skipping " + upgrade.name() + " upgrade (unneeded)");
             return;
         }
 
@@ -1014,7 +895,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
 
             }
 
-            mcMMO.getUpgradeManager().setUpgradeCompleted(upgrade);
+            MCMMO.getUpgradeManager().setUpgradeCompleted(upgrade);
         }
         catch (SQLException ex) {
             printErrors(ex);
@@ -1127,11 +1008,12 @@ public final class SQLDatabaseManager implements DatabaseManager {
             scoreboardTipsShown = 0;
         }
 
+        String stored = result.getString(OFFSET_OTHER + 3);
         try {
-            uuid = UUID.fromString(result.getString(OFFSET_OTHER + 3));
-        }
-        catch (Exception e) {
-            uuid = null;
+            uuid = stored == null ? null : UUID.fromString(stored);
+            if (uuid != null && !uuid.toString().equalsIgnoreCase(stored)) throw new IllegalArgumentException();
+        } catch (IllegalArgumentException error) {
+            throw new SQLException("Invalid MCMMO player UUID for " + playerName, error);
         }
 
         return new PlayerProfile(playerName, uuid, skills, skillsXp, skillsDATS, mobHealthbarType, scoreboardTipsShown);
@@ -1139,10 +1021,10 @@ public final class SQLDatabaseManager implements DatabaseManager {
 
     private void printErrors(SQLException ex) {
         StackTraceElement element = ex.getStackTrace()[0];
-        mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.Location", element.getClassName(), element.getMethodName(), String.valueOf(element.getLineNumber())));
-        mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.Exception", ex.getMessage()));
-        mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.State", ex.getSQLState()));
-        mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.VendorError", String.valueOf(ex.getErrorCode())));
+        MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.Location", element.getClassName(), element.getMethodName(), String.valueOf(element.getLineNumber())));
+        MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.Exception", ex.getMessage()));
+        MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.State", ex.getSQLState()));
+        MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.SQL.VendorError", String.valueOf(ex.getErrorCode())));
     }
 
     public DatabaseType getDatabaseType() {
@@ -1160,7 +1042,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 return;
             }
             resultSet.close();
-            mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.DropUniqueness"));
+            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.DropUniqueness"));
             statement.execute("ALTER TABLE `" + tablePrefix + "users` " 
                     + "DROP INDEX `user`,"
                     + "ADD INDEX `user` (`user`(20) ASC)");
@@ -1175,7 +1057,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             statement.executeQuery("SELECT `alchemy` FROM `" + tablePrefix + "skills` LIMIT 1");
         }
         catch (SQLException ex) {
-            mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.Alchemy"));
+            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.Alchemy"));
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "skills` ADD `alchemy` int(10) NOT NULL DEFAULT '0'");
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "experience` ADD `alchemy` int(10) NOT NULL DEFAULT '0'");
         }
@@ -1186,7 +1068,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             statement.executeQuery("SELECT `blast_mining` FROM `" + tablePrefix + "cooldowns` LIMIT 1");
         }
         catch (SQLException ex) {
-            mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.BlastMining"));
+            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.BlastMining"));
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "cooldowns` ADD `blast_mining` int(32) NOT NULL DEFAULT '0'");
         }
     }
@@ -1196,7 +1078,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             statement.executeQuery("SELECT `fishing` FROM `" + tablePrefix + "skills` LIMIT 1");
         }
         catch (SQLException ex) {
-            mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.Fishing"));
+            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.Fishing"));
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "skills` ADD `fishing` int(10) NOT NULL DEFAULT '0'");
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "experience` ADD `fishing` int(10) NOT NULL DEFAULT '0'");
         }
@@ -1207,7 +1089,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             statement.executeQuery("SELECT `mobhealthbar` FROM `" + tablePrefix + "huds` LIMIT 1");
         }
         catch (SQLException ex) {
-            mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.HealthBars"));
+            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.HealthBars"));
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "huds` ADD `mobhealthbar` varchar(50) NOT NULL DEFAULT '" + Config.getInstance().getMobHealthbarDefault() + "'");
         }
     }
@@ -1217,7 +1099,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             statement.executeQuery("SELECT `scoreboardtips` FROM `" + tablePrefix + "huds` LIMIT 1");
         }
         catch (SQLException ex) {
-            mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.ScoreboardTips"));
+            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.ScoreboardTips"));
             statement.executeUpdate("ALTER TABLE `" + tablePrefix + "huds` ADD `scoreboardtips` int(10) NOT NULL DEFAULT '0' ;");
         }
     }
@@ -1230,7 +1112,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             resultSet.last();
 
             if (resultSet.getRow() != SkillType.NON_CHILD_SKILLS.size()) {
-                mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.IndexTables"));
+                MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.IndexTables"));
 
                 for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
                     String skill_name = skill.name().toLowerCase(java.util.Locale.ROOT);
@@ -1269,7 +1151,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             }
 
             if (!column_exists) {
-                mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.AddUUIDs"));
+                MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.AddUUIDs"));
                 statement.executeUpdate("ALTER TABLE `" + tablePrefix + "users` ADD `uuid` varchar(36) NULL DEFAULT NULL");
                 statement.executeUpdate("ALTER TABLE `" + tablePrefix + "users` ADD UNIQUE INDEX `uuid` (`uuid`) USING BTREE");
             }
@@ -1281,7 +1163,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             tryClose(resultSet);
         }
 
-        new GetUUIDUpdatesRequired().runTaskLaterAsynchronously(mcMMO.p, 100); // wait until after first purge
+        new GetUUIDUpdatesRequired().runTaskLaterAsynchronously(MCMMO.p, 100); // wait until after first purge
     }
 
     private class GetUUIDUpdatesRequired extends BukkitRunnable {
@@ -1309,7 +1191,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 }
 
                 if (!names.isEmpty()) {
-                    new UUIDUpdateAsyncTask(mcMMO.p, names).run();;
+                    new UUIDUpdateAsyncTask(MCMMO.p, names).run();;
                 }
             } finally {
                 massUpdateLock.unlock();
@@ -1334,7 +1216,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             }
 
             if (column_exists) {
-                mcMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.RemoveHud"));
+                MCMMO.p.getLogger().info(LocaleLoader.getString("Console.SQL.RemoveHud"));
                 statement.executeUpdate("ALTER TABLE `" + tablePrefix + "huds` DROP COLUMN `hudtype`");
             }
         }
@@ -1346,41 +1228,6 @@ public final class SQLDatabaseManager implements DatabaseManager {
         }
     }
 
-    private int getUserID(final Connection connection, final String playerName, final UUID uuid) {
-        if (uuid != null && cachedUserIDs.containsKey(uuid)) {
-            return cachedUserIDs.get(uuid);
-        }
-
-        ResultSet resultSet = null;
-        PreparedStatement statement = null;
-
-        try {
-            statement = connection.prepareStatement("SELECT id, user FROM " + tablePrefix + "users WHERE uuid = ? OR (uuid IS NULL AND user = ?)");
-            statement.setString(1, uuid == null ? null : uuid.toString());
-            statement.setString(2, playerName);
-            resultSet = statement.executeQuery();
-
-            if (resultSet.next()) {
-                int id = resultSet.getInt("id");
-
-                if (uuid != null) {
-                    cachedUserIDs.put(uuid, id);
-                }
-
-                return id;
-            }
-        }
-        catch (SQLException ex) {
-            printErrors(ex);
-        }
-        finally {
-            tryClose(resultSet);
-            tryClose(statement);
-        }
-
-        return -1;
-    }
-    
     private void tryClose(AutoCloseable closeable) {
         if (closeable != null) {
             try {
@@ -1394,7 +1241,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
 
     @Override
     public void onDisable() {
-        mcMMO.p.debug("Releasing connection pool resource...");
+        MCMMO.p.debug("Releasing connection pool resource...");
         miscPool.close();
         loadPool.close();
         savePool.close();

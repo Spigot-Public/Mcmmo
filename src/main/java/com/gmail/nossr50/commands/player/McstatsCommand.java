@@ -39,7 +39,7 @@ public class McstatsCommand implements TabExecutor {
                 }
 
                 player.sendMessage(LocaleLoader.getString("Stats.Own.Stats"));
-                player.sendMessage(LocaleLoader.getString("mcMMO.NoSkillNote"));
+                player.sendMessage(LocaleLoader.getString("MCMMO.NoSkillNote"));
 
                 CommandUtils.printGatheringSkills(player);
                 CommandUtils.printCombatSkills(player);

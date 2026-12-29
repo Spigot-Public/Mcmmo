@@ -11,9 +11,10 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 
 public abstract class ConfigLoader {
-    protected static final mcMMO plugin = mcMMO.p;
+    protected static final mcMMO plugin = MCMMO.p;
     protected String fileName;
     private File configFile;
     protected FileConfiguration config;
@@ -32,7 +33,7 @@ public abstract class ConfigLoader {
 
     protected void loadFile() {
         if (!configFile.exists()) {
-            plugin.debug("Creating mcMMO " + fileName + " File...");
+            plugin.debug("Creating MCMMO " + fileName + " File...");
 
             try {
                 plugin.saveResource(fileName, false); // Normal files
@@ -42,7 +43,7 @@ public abstract class ConfigLoader {
             }
         }
         else {
-            plugin.debug("Loading mcMMO " + fileName + " File...");
+            plugin.debug("Loading MCMMO " + fileName + " File...");
         }
 
         // The static loadConfiguration helper returns an empty configuration on

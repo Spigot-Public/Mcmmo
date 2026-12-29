@@ -2,7 +2,7 @@ package com.gmail.nossr50.util;
 
 import org.bukkit.material.MaterialData;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 
 public final class MaterialUtils {
     private MaterialUtils() {}
@@ -20,7 +20,7 @@ public final class MaterialUtils {
             case EMERALD_ORE:
                 return true;
             default:
-                return mcMMO.getModManager().isCustomOre(data);
+                return MCMMO.getModManager().isCustomOre(data);
         }
     }
 }

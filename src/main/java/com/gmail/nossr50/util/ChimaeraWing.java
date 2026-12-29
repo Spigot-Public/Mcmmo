@@ -16,6 +16,7 @@ import org.bukkit.util.Vector;
 
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
+import com.gmail.nossr50.locale.CommandMessages;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.runnables.items.ChimaeraWingWarmup;
 import com.gmail.nossr50.util.player.UserManager;
@@ -42,7 +43,7 @@ public final class ChimaeraWing {
         }
 
         if (!Permissions.chimaeraWing(player)) {
-            player.sendMessage(LocaleLoader.getString("mcMMO.NoPermission"));
+            CommandMessages.noPermission(player);
             return;
         }
 
@@ -50,9 +51,9 @@ public final class ChimaeraWing {
             return;
         }
 
-        McMMOPlayer mcMMOPlayer = UserManager.getPlayer(player);
+        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
 
-        if (mcMMOPlayer.getTeleportCommenceLocation() != null) {
+        if (skillPlayer.getTeleportCommenceLocation() != null) {
             return;
         }
 
@@ -63,7 +64,7 @@ public final class ChimaeraWing {
             return;
         }
 
-        long lastTeleport = mcMMOPlayer.getChimeraWingLastUse();
+        long lastTeleport = skillPlayer.getChimeraWingLastUse();
         int cooldown = Config.getInstance().getChimaeraCooldown();
 
         if (cooldown > 0) {
@@ -75,7 +76,7 @@ public final class ChimaeraWing {
             }
         }
 
-        long recentlyHurt = mcMMOPlayer.getRecentlyHurt();
+        long recentlyHurt = skillPlayer.getRecentlyHurt();
         int hurtCooldown = Config.getInstance().getChimaeraRecentlyHurtCooldown();
 
         if (hurtCooldown > 0) {
@@ -99,17 +100,17 @@ public final class ChimaeraWing {
                 if (maxDamage > 0) {
                     CombatUtils.dealDamage(player, Misc.getRandom().nextInt(maxDamage));
                 }
-                mcMMOPlayer.actualizeChimeraWingLastUse();
+                skillPlayer.actualizeChimeraWingLastUse();
                 return;
             }
         }
 
-        mcMMOPlayer.setTeleportCommenceLocation(location);
-        new ChimaeraWingWarmup(mcMMOPlayer).begin(Config.getInstance().getChimaeraWarmup());
+        skillPlayer.setTeleportCommenceLocation(location);
+        new ChimaeraWingWarmup(skillPlayer).begin(Config.getInstance().getChimaeraWarmup());
     }
 
-    public static void chimaeraExecuteTeleport(McMMOPlayer mcMMOPlayer, Location origin, int slot) {
-        Player player = mcMMOPlayer.getPlayer();
+    public static void chimaeraExecuteTeleport(McMMOPlayer skillPlayer, Location origin, int slot) {
+        Player player = skillPlayer.getPlayer();
         Location destination = Config.getInstance().getChimaeraUseBedSpawn() ? player.getBedSpawnLocation() : null;
         if (destination == null) {
             destination = player.getWorld().getSpawnLocation();
@@ -121,7 +122,7 @@ public final class ChimaeraWing {
         if (!teleportAndConsume(player, destination, slot, Config.getInstance().getChimaeraUseCost())) {
             return;
         }
-        mcMMOPlayer.actualizeChimeraWingLastUse();
+        skillPlayer.actualizeChimeraWingLastUse();
 
         if (Config.getInstance().getChimaeraSoundEnabled()) {
             Misc.playSound(player, origin, Sound.BAT_TAKEOFF, Misc.BAT_VOLUME, Misc.BAT_PITCH);

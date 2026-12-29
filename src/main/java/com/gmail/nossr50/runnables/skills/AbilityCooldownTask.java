@@ -6,21 +6,23 @@ import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.AbilityType;
 
 public class AbilityCooldownTask extends BukkitRunnable {
-    private McMMOPlayer mcMMOPlayer;
-    private AbilityType ability;
+    private final McMMOPlayer skillPlayer;
+    private final AbilityType ability;
 
-    public AbilityCooldownTask(McMMOPlayer mcMMOPlayer, AbilityType ability) {
-        this.mcMMOPlayer = mcMMOPlayer;
+    public AbilityCooldownTask(McMMOPlayer skillPlayer, AbilityType ability) {
+        this.skillPlayer = skillPlayer;
         this.ability = ability;
     }
 
     @Override
     public void run() {
-        if (mcMMOPlayer.getAbilityInformed(ability)) {
+        if (!skillPlayer.getPlayer().isOnline() || skillPlayer.getAbilityMode(ability) || skillPlayer.getAbilityInformed(ability)) {
             return;
         }
 
-        mcMMOPlayer.setAbilityInformed(ability, true);
-        mcMMOPlayer.getPlayer().sendMessage(ability.getAbilityRefresh());
+        skillPlayer.setAbilityInformed(ability, true);
+        if (skillPlayer.useChatNotifications()) {
+            skillPlayer.getPlayer().sendMessage(ability.getAbilityRefresh());
+        }
     }
 }

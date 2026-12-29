@@ -16,7 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.events.items.McMMOItemSpawnEvent;
 import com.gmail.nossr50.runnables.player.PlayerProfileLoadingTask;
@@ -123,7 +123,7 @@ public final class Misc {
 
         // We can't get the item until we spawn it and we want to make it cancellable, so we have a custom event.
         McMMOItemSpawnEvent event = new McMMOItemSpawnEvent(location, itemStack);
-        mcMMO.p.getServer().getPluginManager().callEvent(event);
+        MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         if (event.isCancelled()) {
             return null;
@@ -133,17 +133,17 @@ public final class Misc {
     }
 
     public static void profileCleanup(String playerName) {
-        Player player = mcMMO.p.getServer().getPlayerExact(playerName);
+        Player player = MCMMO.p.getServer().getPlayerExact(playerName);
 
         if (player != null) {
             UserManager.remove(player);
-            new PlayerProfileLoadingTask(player).runTaskLaterAsynchronously(mcMMO.p, 1); // 1 Tick delay to ensure the player is marked as online before we begin loading
+            new PlayerProfileLoadingTask(player).runTaskLaterAsynchronously(MCMMO.p, 1); // 1 Tick delay to ensure the player is marked as online before we begin loading
         }
     }
 
     public static void printProgress(int convertedUsers, int progressInterval, long startMillis) {
         if ((convertedUsers % progressInterval) == 0) {
-            mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.ConversionProgress", String.valueOf(convertedUsers), String.format("%.2f", convertedUsers / (double) ((System.currentTimeMillis() - startMillis) / TIME_CONVERSION_FACTOR))));
+            MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.ConversionProgress", String.valueOf(convertedUsers), String.format("%.2f", convertedUsers / (double) ((System.currentTimeMillis() - startMillis) / TIME_CONVERSION_FACTOR))));
         }
     }
 

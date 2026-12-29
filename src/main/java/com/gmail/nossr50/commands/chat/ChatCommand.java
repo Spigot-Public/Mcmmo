@@ -9,14 +9,14 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.chat.ChatManager;
 import com.gmail.nossr50.chat.ChatManagerFactory;
 import com.gmail.nossr50.datatypes.chat.ChatMode;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.commands.CommandUtils;
-import com.gmail.nossr50.util.player.UserManager;
+import com.gmail.nossr50.util.commands.CommandTarget;
 
 import com.google.common.collect.ImmutableList;
 
@@ -26,63 +26,25 @@ public abstract class ChatCommand implements TabExecutor {
 
     public ChatCommand(ChatMode chatMode) {
         this.chatMode = chatMode;
-        this.chatManager = ChatManagerFactory.getChatManager(mcMMO.p, chatMode);
+        this.chatManager = ChatManagerFactory.getChatManager(MCMMO.p, chatMode);
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        McMMOPlayer mcMMOPlayer;
-
-        switch (args.length) {
-            case 0:
-                if (CommandUtils.noConsoleUsage(sender)) {
-                    return true;
-                }
-
-                if (!CommandUtils.hasPlayerDataKey(sender)) {
-                    return true;
-                }
-
-                mcMMOPlayer = UserManager.getPlayer(sender.getName());
-
-                if (mcMMOPlayer.isChatEnabled(chatMode)) {
-                    disableChatMode(mcMMOPlayer, sender);
-                }
-                else {
-                    enableChatMode(mcMMOPlayer, sender);
-                }
-
-                return true;
-
-            case 1:
-                if (!CommandUtils.hasPlayerDataKey(sender)) {
-                    return true;
-                }
-
-                if (CommandUtils.shouldEnableToggle(args[0])) {
-                    if (CommandUtils.noConsoleUsage(sender)) {
-                        return true;
-                    }
-
-                    enableChatMode(UserManager.getPlayer(sender.getName()), sender);
-                    return true;
-                }
-
-                if (CommandUtils.shouldDisableToggle(args[0])) {
-                    if (CommandUtils.noConsoleUsage(sender)) {
-                        return true;
-                    }
-
-                    disableChatMode(UserManager.getPlayer(sender.getName()), sender);
-                    return true;
-                }
-
-                // Fallthrough
-
-            default:
-                handleChatSending(sender, args);
-                return true;
+        boolean enable = args.length == 1 && CommandUtils.shouldEnableToggle(args[0]);
+        boolean disable = args.length == 1 && CommandUtils.shouldDisableToggle(args[0]);
+        if (args.length > 0 && !enable && !disable) {
+            // A console may send a single word just like a multi-word chat message.
+            handleChatSending(sender, args);
+            return true;
         }
+
+        CommandTarget self = CommandTarget.self(sender);
+        if (self == null) return true;
+        McMMOPlayer user = self.online();
+        if (enable || (!disable && !user.isChatEnabled(chatMode))) enableChatMode(user, sender);
+        else disableChatMode(user, sender);
+        return true;
     }
 
     @Override
@@ -113,13 +75,13 @@ public abstract class ChatCommand implements TabExecutor {
 
     protected abstract void handleChatSending(CommandSender sender, String[] args);
 
-    private void enableChatMode(McMMOPlayer mcMMOPlayer, CommandSender sender) {
-        mcMMOPlayer.enableChat(chatMode);
+    private void enableChatMode(McMMOPlayer skillPlayer, CommandSender sender) {
+        skillPlayer.enableChat(chatMode);
         sender.sendMessage(chatMode.getEnabledMessage());
     }
 
-    private void disableChatMode(McMMOPlayer mcMMOPlayer, CommandSender sender) {
-        mcMMOPlayer.disableChat(chatMode);
+    private void disableChatMode(McMMOPlayer skillPlayer, CommandSender sender) {
+        skillPlayer.disableChat(chatMode);
         sender.sendMessage(chatMode.getDisabledMessage());
     }
 }

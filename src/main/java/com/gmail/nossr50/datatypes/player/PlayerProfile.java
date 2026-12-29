@@ -7,7 +7,7 @@ import java.util.UUID;
 import java.util.concurrent.DelayQueue;
 
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.datatypes.MobHealthbarType;
@@ -19,13 +19,14 @@ import com.gmail.nossr50.runnables.player.PlayerProfileSaveTask;
 import com.gmail.nossr50.skills.child.FamilyTree;
 import com.gmail.nossr50.util.player.UserManager;
 
-import com.google.common.collect.ImmutableMap;
 
 public class PlayerProfile {
     private final String playerName;
-    private UUID uuid;
+    private volatile UUID uuid;
     private boolean loaded;
-    private volatile boolean changed;
+    // Snapshot the profile under this lock, but never hold it during file or SQL I/O.
+    private final Object state = new Object();
+    private boolean changed;
 
     /* HUDs */
     private MobHealthbarType mobHealthbarType;
@@ -87,7 +88,9 @@ public class PlayerProfile {
     }
 
     public void scheduleAsyncSave() {
-        new PlayerProfileSaveTask(this).runTaskAsynchronously(mcMMO.p);
+        if (!loaded) return;
+        PendingProfileSaves.queue(this);
+        new PlayerProfileSaveTask(this).runTaskAsynchronously(MCMMO.p);
     }
 
     public void save() {
@@ -96,23 +99,27 @@ public class PlayerProfile {
 
     /** Report a failed write to callers that reserve currency before a level change. */
     public synchronized boolean saveChecked() {
-        if (!changed || !loaded) {
-            return loaded;
+        PlayerProfile snapshot;
+        synchronized (state) {
+            if (!loaded || !changed) {
+                PendingProfileSaves.complete(this);
+                return loaded;
+            }
+            // The constructor copies all three maps while the player state is stable.
+            snapshot = new PlayerProfile(playerName, uuid, skills, skillsXp, abilityDATS, mobHealthbarType, scoreboardTipsShown);
+            changed = false;
         }
-
-        // Mark this snapshot as claimed before writing. Changes made while an
-        // asynchronous save is in progress must still trigger the next save.
-        changed = false;
         boolean saved = false;
         try {
-            PlayerProfile profileCopy = new PlayerProfile(playerName, uuid, ImmutableMap.copyOf(skills), ImmutableMap.copyOf(skillsXp), ImmutableMap.copyOf(abilityDATS), mobHealthbarType, scoreboardTipsShown);
-            saved = mcMMO.getDatabaseManager().saveUser(profileCopy);
+            saved = MCMMO.getDatabaseManager().saveUser(snapshot);
             return saved;
-        }
-        finally {
+        } finally {
+            synchronized (state) {
+                if (!saved) changed = true;
+                if (!changed) PendingProfileSaves.complete(this);
+            }
             if (!saved) {
-                changed = true;
-                mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Profile.SaveFailed", playerName, uuid));
+                MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Profile.SaveFailed", playerName, uuid));
             }
         }
     }
@@ -126,9 +133,10 @@ public class PlayerProfile {
     }
 
     public void setUniqueId(UUID uuid) {
-        changed = true;
-
-        this.uuid = uuid;
+        synchronized (state) {
+            changed = true;
+            this.uuid = uuid;
+        }
     }
 
     public boolean isLoaded() {
@@ -144,9 +152,10 @@ public class PlayerProfile {
     }
 
     public void setMobHealthbarType(MobHealthbarType mobHealthbarType) {
-        changed = true;
-
-        this.mobHealthbarType = mobHealthbarType;
+        synchronized (state) {
+            changed = true;
+            this.mobHealthbarType = mobHealthbarType;
+        }
     }
 
     public int getScoreboardTipsShown() {
@@ -154,13 +163,16 @@ public class PlayerProfile {
     }
 
     public void setScoreboardTipsShown(int scoreboardTipsShown) {
-        changed = true;
-
-        this.scoreboardTipsShown = scoreboardTipsShown;
+        synchronized (state) {
+            changed = true;
+            this.scoreboardTipsShown = scoreboardTipsShown;
+        }
     }
 
     public void increaseTipsShown() {
-        setScoreboardTipsShown(getScoreboardTipsShown() + 1);
+        synchronized (state) {
+            setScoreboardTipsShown(getScoreboardTipsShown() + 1);
+        }
     }
 
     /*
@@ -184,19 +196,21 @@ public class PlayerProfile {
      * @param DATS the DATS of the ability
      */
     protected void setAbilityDATS(AbilityType ability, long DATS) {
-        changed = true;
-
-        abilityDATS.put(ability, (int) (DATS * .001D));
+        synchronized (state) {
+            changed = true;
+            abilityDATS.put(ability, (int) (DATS * .001D));
+        }
     }
 
     /**
      * Reset all ability cooldowns.
      */
     protected void resetCooldowns() {
-        changed = true;
-
-        for (AbilityType ability : abilityDATS.keySet()) {
-            abilityDATS.put(ability, 0);
+        synchronized (state) {
+            changed = true;
+            for (AbilityType ability : abilityDATS.keySet()) {
+                abilityDATS.put(ability, 0);
+            }
         }
     }
 
@@ -221,20 +235,22 @@ public class PlayerProfile {
             return;
         }
 
-        changed = true;
-
-        skillsXp.put(skill, xpLevel);
+        synchronized (state) {
+            changed = true;
+            skillsXp.put(skill, xpLevel);
+        }
     }
 
     protected float levelUp(SkillType skill) {
         float xpRemoved = getXpToLevel(skill);
 
-        changed = true;
+        synchronized (state) {
+            changed = true;
+            skills.put(skill, skills.get(skill) + 1);
+            skillsXp.put(skill, skillsXp.get(skill) - xpRemoved);
 
-        skills.put(skill, skills.get(skill) + 1);
-        skillsXp.put(skill, skillsXp.get(skill) - xpRemoved);
-
-        return xpRemoved;
+            return xpRemoved;
+        }
     }
 
     /**
@@ -244,13 +260,7 @@ public class PlayerProfile {
      * @param xp Amount of xp to remove
      */
     public void removeXp(SkillType skill, int xp) {
-        if (skill.isChildSkill()) {
-            return;
-        }
-
-        changed = true;
-
-        skillsXp.put(skill, skillsXp.get(skill) - xp);
+        removeXp(skill, (float) xp);
     }
 
     public void removeXp(SkillType skill, float xp) {
@@ -258,9 +268,10 @@ public class PlayerProfile {
             return;
         }
 
-        changed = true;
-
-        skillsXp.put(skill, skillsXp.get(skill) - xp);
+        synchronized (state) {
+            changed = true;
+            skillsXp.put(skill, skillsXp.get(skill) - xp);
+        }
     }
 
     /**
@@ -274,10 +285,11 @@ public class PlayerProfile {
             return;
         }
 
-        changed = true;
-
-        skills.put(skill, level);
-        skillsXp.put(skill, 0F);
+        synchronized (state) {
+            changed = true;
+            skills.put(skill, level);
+            skillsXp.put(skill, 0F);
+        }
     }
 
     /**
@@ -290,7 +302,9 @@ public class PlayerProfile {
         if (!skill.isAvailable() || skill.isChildSkill()) {
             return;
         }
-        modifySkill(skill, skills.get(skill) + levels);
+        synchronized (state) {
+            modifySkill(skill, skills.get(skill) + levels);
+        }
     }
 
     /**
@@ -303,20 +317,21 @@ public class PlayerProfile {
         if (!skill.isAvailable()) {
             return;
         }
-        changed = true;
+        synchronized (state) {
+            changed = true;
+            if (skill.isChildSkill()) {
+                Set<SkillType> parentSkills = FamilyTree.getParents(skill);
+                float dividedXP = (xp / parentSkills.size());
 
-        if (skill.isChildSkill()) {
-            Set<SkillType> parentSkills = FamilyTree.getParents(skill);
-            float dividedXP = (xp / parentSkills.size());
-
-            for (SkillType parentSkill : parentSkills) {
-                if (parentSkill.isAvailable()) {
-                    skillsXp.put(parentSkill, skillsXp.get(parentSkill) + dividedXP);
+                for (SkillType parentSkill : parentSkills) {
+                    if (parentSkill.isAvailable()) {
+                        skillsXp.put(parentSkill, skillsXp.get(parentSkill) + dividedXP);
+                    }
                 }
             }
-        }
-        else {
-            skillsXp.put(skill, skillsXp.get(skill) + xp);
+            else {
+                skillsXp.put(skill, skillsXp.get(skill) + xp);
+            }
         }
     }
 
@@ -327,13 +342,7 @@ public class PlayerProfile {
      * @return xp Experience amount registered
      */
     public float getRegisteredXpGain(SkillType skillType) {
-        float xp = 0F;
-
-        if (rollingSkillsXp.get(skillType) != null) {
-            xp = rollingSkillsXp.get(skillType);
-        }
-
-        return xp;
+        return rollingSkillsXp.getOrDefault(skillType, 0F);
     }
 
     /**
@@ -366,10 +375,24 @@ public class PlayerProfile {
      * @return the total amount of Xp until next level
      */
     public int getXpToLevel(SkillType skillType) {
-        int level = (ExperienceConfig.getInstance().getCumulativeCurveEnabled()) ? UserManager.getPlayer(playerName).getPowerLevel() : skills.get(skillType);
+        int level = ExperienceConfig.getInstance().getCumulativeCurveEnabled() ? cumulativeLevel() : skills.get(skillType);
         FormulaType formulaType = ExperienceConfig.getInstance().getFormulaType();
 
-        return mcMMO.getFormulaManager().getCachedXpToLevel(level, formulaType);
+        return MCMMO.getFormulaManager().getCachedXpToLevel(level, formulaType);
+    }
+
+    private int cumulativeLevel() {
+        // An offline inspection has no Bukkit permissions to query. Match the stored ranking
+        // calculation rather than borrowing permissions from a different player with this name.
+        if (MCMMO.p.getServer().isPrimaryThread()) {
+            McMMOPlayer online = UserManager.getOfflinePlayer(playerName);
+            if (online != null && online.getProfile() == this) return online.getPowerLevel();
+        }
+        int level = 0;
+        for (SkillType type : SkillType.NON_CHILD_SKILLS) {
+            if (type.isAvailable()) level += getSkillLevel(type);
+        }
+        return level;
     }
 
     private int getChildSkillLevel(SkillType skillType) {

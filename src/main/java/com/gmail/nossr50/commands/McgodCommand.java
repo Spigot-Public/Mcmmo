@@ -18,9 +18,9 @@ public class McgodCommand extends ToggleCommand {
     }
 
     @Override
-    protected void applyCommandAction(McMMOPlayer mcMMOPlayer) {
-        mcMMOPlayer.getPlayer().sendMessage(LocaleLoader.getString("Commands.GodMode." + (mcMMOPlayer.getGodMode() ? "Disabled" : "Enabled")));
-        mcMMOPlayer.toggleGodMode();
+    protected void applyCommandAction(McMMOPlayer skillPlayer) {
+        skillPlayer.getPlayer().sendMessage(LocaleLoader.getString("Commands.GodMode." + (skillPlayer.getGodMode() ? "Disabled" : "Enabled")));
+        skillPlayer.toggleGodMode();
     }
 
     @Override

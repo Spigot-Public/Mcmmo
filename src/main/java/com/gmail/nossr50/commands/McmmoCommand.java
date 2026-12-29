@@ -22,14 +22,10 @@ public class McmmoCommand implements CommandExecutor {
             CommandUtils.noPermission(sender);
             return true;
         }
-        if (args.length != 1) {
-            return false;
-        }
-        if (help) {
-            sender.sendMessage(LocaleLoader.getString("Commands.mcc.Header"));
-            displayGeneralCommands(sender);
-            displayOtherCommands(sender);
-        }
+        if (!help || args.length != 1) return false;
+        sender.sendMessage(LocaleLoader.getString("Commands.mcc.Header"));
+        displayGeneralCommands(sender);
+        displayOtherCommands(sender);
         return true;
     }
 

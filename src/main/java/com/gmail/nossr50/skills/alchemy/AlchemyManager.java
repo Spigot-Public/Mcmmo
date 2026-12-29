@@ -2,6 +2,7 @@ package com.gmail.nossr50.skills.alchemy;
 
 import java.util.List;
 
+import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 import com.gmail.nossr50.config.experience.ExperienceConfig;
@@ -15,7 +16,7 @@ import com.gmail.nossr50.skills.SkillManager;
 import com.gmail.nossr50.util.StringUtils;
 
 public class AlchemyManager extends SkillManager {
-    private final double LUCKY_MODIFIER = 4.0 / 3.0;
+    private static final double LUCKY_MODIFIER = 4.0 / 3.0;
 
     public AlchemyManager(McMMOPlayer mcMMOPlayer) {
         super(mcMMOPlayer, SkillType.ALCHEMY);
@@ -39,34 +40,42 @@ public class AlchemyManager extends SkillManager {
         StringBuilder list = new StringBuilder();
 
         for (ItemStack ingredient : getIngredients()) {
+            Material material = ingredient.getType();
             short durability = ingredient.getDurability();
+            String name;
 
-            String string = StringUtils.getPrettyItemString(ingredient.getType()) + (durability != 0 ? ":" + durability : "");
-
-            if (string.equals("Long Grass:2")) {
-                string = LocaleLoader.getString("Alchemy.Ingredient.Fern");
+            if (material == Material.LONG_GRASS && durability == 2) {
+                name = LocaleLoader.getString("Alchemy.Ingredient.Fern");
             }
-            else if (string.equals("Raw Fish:3")) {
-                string = LocaleLoader.getString("Alchemy.Ingredient.Pufferfish");
+            else if (material == Material.RAW_FISH && durability == 3) {
+                name = LocaleLoader.getString("Alchemy.Ingredient.Pufferfish");
+            }
+            else {
+                name = StringUtils.getPrettyItemString(material);
+                if (durability != 0) {
+                    name = LocaleLoader.getString("Alchemy.Ingredient.WithData", name, Short.toString(durability));
+                }
             }
 
             if (list.length() > 0) {
                 list.append(LocaleLoader.getString("Alchemy.Ingredient.Separator"));
             }
-            list.append(string);
+            list.append(name);
         }
 
         return list.toString();
     }
 
     public double calculateBrewSpeed(boolean isLucky) {
-        int skillLevel = getSkillLevel();
+        return brewSpeed(getSkillLevel(), isLucky, Alchemy.catalysisUnlockLevel,
+                Alchemy.catalysisMaxBonusLevel, Alchemy.catalysisMinSpeed, Alchemy.catalysisMaxSpeed);
+    }
 
-        if (skillLevel < Alchemy.catalysisUnlockLevel) {
-            return Alchemy.catalysisMinSpeed;
-        }
-
-        return Math.min(Alchemy.catalysisMaxSpeed, Alchemy.catalysisMinSpeed + (Alchemy.catalysisMaxSpeed - Alchemy.catalysisMinSpeed) * (skillLevel - Alchemy.catalysisUnlockLevel) / (Alchemy.catalysisMaxBonusLevel - Alchemy.catalysisUnlockLevel)) * (isLucky ? LUCKY_MODIFIER : 1.0);
+    static double brewSpeed(int level, boolean lucky, int unlock, int cap, double minimum, double maximum) {
+        if (level < unlock) return minimum;
+        double speed = cap <= unlock ? maximum
+                : Math.min(maximum, minimum + (maximum - minimum) * (level - unlock) / (cap - unlock));
+        return speed * (lucky ? LUCKY_MODIFIER : 1.0);
     }
 
     public void handlePotionBrewSuccesses(PotionStage potionStage, int amount) {

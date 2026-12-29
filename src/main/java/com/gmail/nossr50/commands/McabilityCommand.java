@@ -18,9 +18,9 @@ public class McabilityCommand extends ToggleCommand {
     }
 
     @Override
-    protected void applyCommandAction(McMMOPlayer mcMMOPlayer) {
-        mcMMOPlayer.getPlayer().sendMessage(LocaleLoader.getString("Commands.Ability." + (mcMMOPlayer.getAbilityUse() ? "Off" : "On")));
-        mcMMOPlayer.toggleAbilityUse();
+    protected void applyCommandAction(McMMOPlayer skillPlayer) {
+        skillPlayer.getPlayer().sendMessage(LocaleLoader.getString("Commands.Ability." + (skillPlayer.getAbilityUse() ? "Off" : "On")));
+        skillPlayer.toggleAbilityUse();
     }
 
     @Override

@@ -6,7 +6,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.material.SmoothBrick;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.AdvancedConfig;
 import com.gmail.nossr50.util.skills.SkillUtils;
 
@@ -56,7 +56,7 @@ public class Herbalism {
     protected static int calculateCatciAndSugarDrops(BlockState blockState) {
         Block block = blockState.getBlock();
         Material blockType = blockState.getType();
-        int dropAmount = mcMMO.getPlaceStore().isTrue(block) ? 0 : 1;
+        int dropAmount = MCMMO.getPlaceStore().isTrue(block) ? 0 : 1;
 
         // Handle the two blocks above it - cacti & sugar cane can only grow 3 high naturally
         for (int y = 1; y < 3; y++) {
@@ -66,8 +66,8 @@ public class Herbalism {
                 break;
             }
 
-            if (mcMMO.getPlaceStore().isTrue(relativeBlock)) {
-                mcMMO.getPlaceStore().setFalse(relativeBlock);
+            if (MCMMO.getPlaceStore().isTrue(relativeBlock)) {
+                MCMMO.getPlaceStore().setFalse(relativeBlock);
             }
             else {
                 dropAmount++;
@@ -102,6 +102,6 @@ public class Herbalism {
      * @return true if the block is recently regrown, false otherwise
      */
     public static boolean isRecentlyRegrown(BlockState blockState) {
-        return blockState.hasMetadata(mcMMO.greenThumbDataKey) && !SkillUtils.cooldownExpired(blockState.getMetadata(mcMMO.greenThumbDataKey).get(0).asInt(), 1);
+        return blockState.hasMetadata(MCMMO.greenThumbDataKey) && !SkillUtils.cooldownExpired(blockState.getMetadata(MCMMO.greenThumbDataKey).get(0).asInt(), 1);
     }
 }

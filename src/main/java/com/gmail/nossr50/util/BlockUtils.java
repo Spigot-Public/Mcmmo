@@ -12,7 +12,7 @@ import org.bukkit.material.Crops;
 import org.bukkit.material.NetherWarts;
 import org.bukkit.material.SmoothBrick;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.skills.repair.Repair;
 import com.gmail.nossr50.skills.salvage.Salvage;
 
@@ -85,7 +85,7 @@ public final class BlockUtils {
                 return false;
 
             default:
-                return !isMcMMOAnvil(blockState) && !mcMMO.getModManager().isCustomAbilityBlock(blockState);
+                return !isMcMMOAnvil(blockState) && !MCMMO.getModManager().isCustomAbilityBlock(blockState);
         }
     }
 
@@ -158,7 +158,7 @@ public final class BlockUtils {
                 return ((CocoaPlant) blockState.getData()).getSize() == CocoaPlantSize.LARGE;
 
             default:
-                return mcMMO.getModManager().isCustomHerbalismBlock(blockState);
+                return MCMMO.getModManager().isCustomHerbalismBlock(blockState);
         }
     }
 
@@ -185,7 +185,7 @@ public final class BlockUtils {
                 return true;
 
             default:
-                return isOre(blockState) || mcMMO.getModManager().isCustomMiningBlock(blockState);
+                return isOre(blockState) || MCMMO.getModManager().isCustomMiningBlock(blockState);
         }
     }
 
@@ -209,7 +209,7 @@ public final class BlockUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomExcavationBlock(blockState);
+                return MCMMO.getModManager().isCustomExcavationBlock(blockState);
         }
     }
 
@@ -228,7 +228,7 @@ public final class BlockUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomLog(blockState);
+                return MCMMO.getModManager().isCustomLog(blockState);
         }
     }
 
@@ -245,7 +245,7 @@ public final class BlockUtils {
                 return true;
 
             default:
-                return mcMMO.getModManager().isCustomLeaf(blockState);
+                return MCMMO.getModManager().isCustomLeaf(blockState);
         }
     }
 
@@ -318,10 +318,10 @@ public final class BlockUtils {
     }
 
     /**
-     * Determine if a given block is an mcMMO anvil
+     * Determine if a given block is an MCMMO anvil
      *
      * @param blockState The {@link BlockState} of the block to check
-     * @return true if the block is an mcMMO anvil, false otherwise
+     * @return true if the block is an MCMMO anvil, false otherwise
      */
     public static boolean isMcMMOAnvil(BlockState blockState) {
         Material type = blockState.getType();

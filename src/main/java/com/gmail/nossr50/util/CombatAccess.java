@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.locale.LocaleLoader;
 
 /** Read the optional MineageCombat service on demand, including after a plugin restart. */
@@ -35,8 +35,7 @@ public final class CombatAccess {
         catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             if (!warned) {
                 warned = true;
-                mcMMO.p.getLogger().log(Level.WARNING,
-                        "Cannot check MineageCombat tags. Blocking Chimaera Wing teleports until the service is available.", failure);
+                MCMMO.p.getLogger().log(Level.WARNING, LocaleLoader.getString("Console.MineageCombat.Unavailable"), failure);
             }
         }
 

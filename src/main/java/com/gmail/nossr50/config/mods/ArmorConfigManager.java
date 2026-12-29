@@ -4,15 +4,16 @@ import java.io.File;
 import java.util.regex.Pattern;
 
 import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.util.ModManager;
 
 public class ArmorConfigManager {
     public ArmorConfigManager(mcMMO plugin) {
         Pattern middlePattern = Pattern.compile("armor\\.(?:.+)\\.yml");
         Pattern startPattern = Pattern.compile("(?:.+)\\.armor\\.yml");
-        File dataFolder = new File(mcMMO.getModDirectory());
+        File dataFolder = new File(MCMMO.getModDirectory());
         File vanilla = new File(dataFolder, "armor.default.yml");
-        ModManager modManager = mcMMO.getModManager();
+        ModManager modManager = MCMMO.getModManager();
 
         if (!vanilla.exists()) {
             plugin.saveResource(vanilla.getParentFile().getName() + File.separator + "armor.default.yml", false);

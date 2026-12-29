@@ -35,8 +35,11 @@ public class LanguageCatalogTest {
         String yaml = LanguageFile.render(messages, "en_US");
         assertEquals(messages, LanguageFile.parse(yaml, warnings::add));
         assertTrue(warnings.toString(), warnings.isEmpty());
-        assertTrue(yaml.contains("NoPermission: \"&4Insufficient permissions.\""));
-        assertEquals(17, messages.get("mcMMO.Description").split("\n").length);
+        assertTrue(yaml.contains("NoPermission: \"&cInsufficient permissions\""));
+        assertFalse(messages.containsKey("MCMMO.Description"));
+        assertFalse(yaml.contains("/mmoupdate"));
+        assertEquals("Show the current database type", messages.get("Commands.Description.mmoshowdb"));
+        assertEquals("{0}'s {1}", messages.get("Taming.Summon.Name.Format"));
     }
 
     @Test public void publishedEnglishExampleMatchesFreshInstall() throws Exception {
@@ -53,14 +56,14 @@ public class LanguageCatalogTest {
         assertEquals(published.replace("\r\n", "\n"), generated.replace("\r\n", "\n"));
     }
 
-    @Test public void retiredAnniversaryMessagesAreOmittedAndExistingFilesArePreserved() throws Exception {
+    @Test public void upgradeBacksUpThenPrunesWithoutLosingEdits() throws Exception {
         Map<String, String> messages = english();
         assertFalse(LanguageFile.render(messages, "en_US").contains("Holiday:"));
         assertNull(LanguageCatalog.class.getResource("locale_extra_holiday.properties"));
         String fallback = messages.remove("Commands.mcconvert.Failed");
         assertNotNull(fallback);
         messages.put("Holiday.Anniversary.Greeting", "&aOld greeting");
-        messages.put("mcMMO.NoPermission", "&cCustom denial");
+        messages.put("MCMMO.NoPermission", "&cCustom denial");
         Path file = dir.newFile().toPath();
         byte[] original = LanguageFile.render(messages, "en_US").getBytes(StandardCharsets.UTF_8);
         Files.write(file, original);
@@ -68,27 +71,37 @@ public class LanguageCatalogTest {
         LanguageCatalog upgraded = new LanguageCatalog(Locale.US, null, file, warnings::add);
         assertNull(upgraded.text("Holiday.Anniversary.Greeting"));
         assertEquals(upgraded.original("Commands.mcconvert.Failed"), upgraded.text("Commands.mcconvert.Failed"));
-        assertEquals("§cCustom denial", upgraded.text("mcMMO.NoPermission"));
+        assertEquals("§cCustom denial", upgraded.text("MCMMO.NoPermission"));
         assertTrue(warnings.toString(), warnings.isEmpty());
-        assertArrayEquals(original, Files.readAllBytes(file));
+        assertBackup(file, original);
+        String updated = read(file);
+        assertFalse(updated.contains("Holiday:"));
+        assertEquals(fallback, LanguageFile.parse(updated, warnings::add).get("Commands.mcconvert.Failed"));
+        assertTrue(updated.contains("&cCustom denial"));
+        new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertEquals(updated, read(file));
+        assertBackup(file, original);
     }
 
-    @Test public void oldGeneratedFilesIgnoreRetiredSectionsWithoutRewriting() throws Exception {
-        byte[] old = ("# mcMMO | lang.yml\r\n# Generated from locale en_US\r\n"
+    @Test public void oldGeneratedFilesLoseOnlyRetiredSections() throws Exception {
+        byte[] old = ("# MCMMO | lang.yml\r\n# Generated from locale en_US\r\n"
                 + "Chat:\n  PartyPrefix: '[P]'\n  AllyPrefix: '[A]'\n  AdminPrefix: '&cStaff'\n"
                 + "Commands:\n  Party:\n    Header: 'Old'\n  ptp:\n    Enabled: 'Old'\n"
-                + "Party:\n  LevelUp: 'Old'\nmcMMO:\n  NoInvites: 'Old'\n").getBytes(StandardCharsets.UTF_8);
+                + "Party:\n  LevelUp: 'Old'\nMCMMO:\n  NoInvites: 'Old'\n").getBytes(StandardCharsets.UTF_8);
         Path file = dir.newFile().toPath();
         Files.write(file, old);
         LanguageCatalog upgraded = new LanguageCatalog(Locale.US, null, file, warnings::add);
         for (String key : Arrays.asList("Chat.PartyPrefix", "Chat.AllyPrefix", "Commands.Party.Header",
-                "Commands.ptp.Enabled", "Party.LevelUp", "mcMMO.NoInvites")) {
+                "Commands.ptp.Enabled", "Party.LevelUp", "MCMMO.NoInvites")) {
             assertNull(key, upgraded.text(key));
         }
         assertEquals("§cStaff", upgraded.text("Chat.AdminPrefix"));
         assertNotNull(upgraded.text("Commands.mcconvert.Failed"));
         assertTrue(warnings.toString(), warnings.isEmpty());
-        assertArrayEquals(old, Files.readAllBytes(file));
+        assertBackup(file, old);
+        assertFalse(read(file).contains("Party"));
+        assertTrue(read(file).contains("&cStaff"));
+        assertEquals(english().keySet(), LanguageFile.parse(read(file), warnings::add).keySet());
     }
 
     @Test public void currentCatalogStillWarnsAboutMisspelledKeys() throws Exception {
@@ -96,9 +109,9 @@ public class LanguageCatalogTest {
         String yaml = LanguageFile.render(english(), "en_US").replace("NoPermission:", "NoPermision:");
         Files.write(file, yaml.getBytes(StandardCharsets.UTF_8));
         LanguageCatalog catalog = new LanguageCatalog(Locale.US, null, file, warnings::add);
-        assertEquals("§4Insufficient permissions.", catalog.text("mcMMO.NoPermission"));
+        assertEquals("§cInsufficient permissions", catalog.text("MCMMO.NoPermission"));
         assertEquals(warnings.toString(), 1, warnings.size());
-        assertTrue(warnings.get(0).contains("mcMMO.NoPermision"));
+        assertTrue(warnings.get(0).contains("MCMMO.NoPermision"));
     }
 
     @Test public void firstBootImportsExistingEditsAndNeverOverwrites() throws Exception {
@@ -124,13 +137,13 @@ public class LanguageCatalogTest {
 
     @Test public void partialOverrideListsAndMalformedArguments() throws Exception {
         Path file = dir.newFile().toPath();
-        String yaml = "mcMMO:\n  Description:\n    - \"&cOne, two\"\n    - \"O'Brien\"\n"
+        String yaml = "MCMMO:\n  Description:\n    - \"&cOne, two\"\n    - \"O'Brien\"\n"
                 + "  NoPermission: '&cPermission denied'\nMOTD:\n  Version: 'Bad {4}'\n"
                 + "  PerksPrefix: 42\nScoreboard:\n  Header.PowerLevel: ''\n";
         Files.write(file, yaml.getBytes(StandardCharsets.UTF_8));
         LanguageCatalog custom = new LanguageCatalog(Locale.US, null, file, warnings::add);
-        assertEquals("§cOne, two\nO'Brien", custom.text("mcMMO.Description"));
-        assertEquals("§cPermission denied", custom.text("mcMMO.NoPermission"));
+        assertNull(custom.text("MCMMO.Description"));
+        assertEquals("§cPermission denied", custom.text("MCMMO.NoPermission"));
         for (String key : Arrays.asList("MOTD.Version", "MOTD.PerksPrefix", "Scoreboard.Header.PowerLevel", "Commands.Stats"))
             assertEquals(key, custom.original(key), custom.text(key));
         assertEquals(warnings.toString(), 3, warnings.size());
@@ -139,13 +152,13 @@ public class LanguageCatalogTest {
 
     @Test public void rejectInvalidWithoutTouchingIt() throws Exception {
         Path file = dir.newFile().toPath();
-        for (String invalid : Arrays.asList("", "mcMMO: [", "mcMMO:\n  NoPermission: 'a'\n  NoPermission: 'b'",
-                "mcMMO: &a\n  x: *a", "!!java.lang.Runtime {}")) {
+        for (String invalid : Arrays.asList("", "MCMMO: [", "MCMMO:\n  NoPermission: 'a'\n  NoPermission: 'b'",
+                "MCMMO: &a\n  x: *a", "!!java.lang.Runtime {}")) {
             byte[] bytes = invalid.getBytes(StandardCharsets.UTF_8);
             Files.write(file, bytes);
             warnings.clear();
             LanguageCatalog catalog = new LanguageCatalog(Locale.US, null, file, warnings::add);
-            assertEquals("§4Insufficient permissions.", catalog.text("mcMMO.NoPermission"));
+            assertEquals("§cInsufficient permissions", catalog.text("MCMMO.NoPermission"));
             assertFalse(warnings.isEmpty());
             assertArrayEquals(bytes, Files.readAllBytes(file));
         }
@@ -164,10 +177,10 @@ public class LanguageCatalogTest {
 
     @Test public void changingLocaleKeepsOnlyEdits() throws Exception {
         Path file = dir.newFile().toPath();
-        String yaml = LanguageFile.render(english(), "en_US").replace("&4Insufficient permissions.", "&cMine!");
+        String yaml = LanguageFile.render(english(), "en_US").replace("&cInsufficient permissions", "&cMine!");
         Files.write(file, yaml.getBytes(StandardCharsets.UTF_8));
         LanguageCatalog translated = new LanguageCatalog(Locale.GERMAN, null, file, warnings::add);
-        assertEquals("§cMine!", translated.text("mcMMO.NoPermission"));
+        assertEquals("§cMine!", translated.text("MCMMO.NoPermission"));
         assertEquals(translated.original("MOTD.Version"), translated.text("MOTD.Version"));
         assertEquals(Locale.GERMAN, translated.locale);
         assertTrue(warnings.toString(), warnings.isEmpty());
@@ -180,7 +193,7 @@ public class LanguageCatalogTest {
         assertEquals("1,234", LocaleLoader.formatString("{0}", 1234));
         assertEquals("1.0.0", LocaleLoader.formatString("{0}", "1.0.0"));
         assertEquals("§cBroken {", LocaleLoader.formatString("&cBroken {", "A"));
-        assertTrue(LocaleLoader.hasKey("mcMMO.NoPermission"));
+        assertTrue(LocaleLoader.hasKey("MCMMO.NoPermission"));
         assertFalse(LocaleLoader.hasKey("Guides.Mining.Section.99999"));
     }
 
@@ -189,7 +202,16 @@ public class LanguageCatalogTest {
             Locale locale = LanguageCatalog.parseLocale(name);
             ResourceBundle b = ResourceBundle.getBundle("com.gmail.nossr50.locale.locale",locale);
             Map<String,String> expected = LanguageCatalog.defaults(b);
-            assertFalse(name, expected.keySet().stream().anyMatch(key -> key.startsWith("Holiday.Anniversary.")));
+            String rendered = LanguageFile.render(expected, name);
+            assertTrue(name, rendered.startsWith("# MCMMO | lang.yml | format 5"));
+            assertTrue(name, rendered.contains("\nMCMMO:\n  Prefix:"));
+            assertEquals(name, rendered, LanguageUpgrade.normalizeBrand(rendered));
+            assertFalse(name, rendered.contains("Vault:"));
+            assertFalse(name, expected.keySet().stream().anyMatch(key -> key.startsWith("Holiday.")
+                    || key.equals("MCMMO.Description") || key.contains("mchud") || key.contains("xplock")
+                    || key.equals("Commands.ModDescription") || key.equals("Commands.Description.mmoupdate")));
+            assertFalse(name, expected.get("Commands.Description.mmoshowdb").contains("/mmoupdate"));
+            assertTrue(name, expected.get("Commands.Description.mcmmo").contains("/mcmmo help"));
             for (String key : expected.keySet()) {
                 assertFalse(name + " " + key, key.matches("(?i).*(party|parties|ptp|allyprefix|invite|password|itemshare|xpshare|usage\\.teleport).*"));
             }
@@ -198,5 +220,161 @@ public class LanguageCatalogTest {
             assertEquals(name, expected, LanguageFile.parse(LanguageFile.render(expected, name), warnings::add));
         }
         assertTrue(warnings.toString(), warnings.isEmpty());
+    }
+
+    private static String read(Path file) throws Exception {
+        return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+    }
+
+    private static void assertBackup(Path file, byte[] bytes) throws Exception {
+        try (java.util.stream.Stream<Path> files = Files.list(file.resolveSibling("recovery"))) {
+            Path[] copies = files.toArray(Path[]::new);
+            assertEquals(1, copies.length);
+            assertArrayEquals(bytes, Files.readAllBytes(copies[0]));
+        }
+    }
+
+    @Test public void upgradeRecognizesExactDefaultsButKeepsCustomTextAndNotes() throws Exception {
+        Path file = dir.newFile().toPath();
+        String old = "# MCMMO | lang.yml | format 2\n# Generated from locale en_US\n"
+                + "# My notes\nMCMMO:\n  Description: ['Obsolete']\n"
+                + "  NoPermission: '&cAccess #1' # custom denial\n"
+                + "Commands:\n  Description:\n    mcmmo: 'Our own text'\n"
+                + "    mmoshowdb: 'Show the name of the current database type (for later use with /mmoupdate)'\n"
+                + "  xplock:\n    locked: 'obsolete'\nKraken:\n  Name: 'obsolete'\n"
+                + "Head_Rewards:\n  Lore: ['First', '', 'Last']\nLocal:\n  Note: 'Keep me'\n";
+        byte[] bytes = old.replace("\n", "\r\n").getBytes(StandardCharsets.UTF_8);
+        Files.write(file, bytes);
+        LanguageCatalog active = new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertBackup(file, bytes);
+        assertEquals(1, warnings.size());
+        assertTrue(warnings.get(0).contains("Local.Note"));
+        String output = read(file);
+        Map<String, String> values = LanguageFile.parse(output, warnings::add);
+        assertEquals("Keep me", values.get("Local.Note"));
+        assertNull(active.text("Local.Note"));
+        assertTrue(output.contains("# My notes\r\n"));
+        assertTrue(output.contains("# custom denial\r\n"));
+        assertFalse(values.containsValue("obsolete"));
+        assertFalse(values.containsKey("MCMMO.Description"));
+        assertFalse(output.contains("/mmoupdate"));
+        assertFalse(output.contains("Kraken"));
+        assertEquals("Our own text", values.get("Commands.Description.mcmmo"));
+        assertEquals("&cAccess #1", values.get("MCMMO.NoPermission"));
+        assertEquals("First\n\nLast", values.get("Head_Rewards.Lore"));
+        assertEquals(active.original("Commands.Description.mmoshowdb"), active.text("Commands.Description.mmoshowdb"));
+        assertEquals("flatfile", values.get("Commands.Database.Flatfile"));
+    }
+
+    @Test public void editedTextMatchingAnOldDefaultRemainsEditableAfterUpgrade() throws Exception {
+        Path file = dir.newFile("lang.yml").toPath();
+        Map<String, String> data = english();
+        data.put("Commands.Help.Skill", "&3 /<skill>{0}");
+        String current = LanguageFile.render(data, "en_US");
+        Files.write(file, current.getBytes(StandardCharsets.UTF_8));
+        LanguageCatalog live = new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertEquals("§3 /<skill>{0}", live.text("Commands.Help.Skill"));
+        assertEquals(current, read(file));
+        assertFalse(Files.exists(file.resolveSibling("recovery")));
+    }
+
+    @Test public void overwriteDisabledStagesACompleteCopyAndKeepsTheOriginal() throws Exception {
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("General.Config_Update_Overwrite", false);
+        Path file = dir.newFile("lang.yml").toPath();
+        Path preview = file.resolveSibling("lang.yml.new");
+        String old = "# MCMMO | lang.yml | format 2\n# Generated from locale en_US\n"
+                + "MCMMO:\n  Description: 'Old'\n  NoPermission: 'Custom'\n";
+        Files.write(file, old.getBytes(StandardCharsets.UTF_8));
+        for (int i = 0; i < 2; i++) {
+            new LanguageCatalog(Locale.US, config, file, warnings::add);
+            assertEquals(old, read(file));
+            assertFalse(Files.exists(file.resolveSibling("recovery")));
+            Map<String, String> data = LanguageFile.parse(read(preview), warnings::add);
+            assertEquals(english().keySet(), data.keySet());
+            assertEquals("Custom", data.get("MCMMO.NoPermission"));
+            assertTrue(warnings.toString(), warnings.isEmpty());
+        }
+        Files.write(preview, "my edits".getBytes(StandardCharsets.UTF_8));
+        new LanguageCatalog(Locale.US, config, file, warnings::add);
+        assertEquals(old, read(file));
+        assertEquals("my edits", read(preview));
+        assertEquals(1, warnings.size());
+    }
+
+    @Test public void unsafeUpgradesPreserveTheOriginal() throws Exception {
+        Path file = dir.newFile().toPath();
+        String header = "# MCMMO | lang.yml | format 2\n# Generated from locale en_US\n";
+        for (String yaml : Arrays.asList(header + "MOTD:\n  Version: 'Bad {4}'\n",
+                header + "MCMMO:\n  NoPermission: 123\n", header + "MCMMO: [\n",
+                header.replace("format 2", "format 9") + "MCMMO:\n  NoPermission: 'Future'\n",
+                "MCMMO:\n  NoPermission: 'Handwritten'\n")) {
+            Files.write(file, yaml.getBytes(StandardCharsets.UTF_8));
+            new LanguageCatalog(Locale.US, null, file, warnings::add);
+            assertEquals(yaml, read(file));
+            assertFalse(Files.exists(file.resolveSibling("recovery")));
+        }
+        warnings.clear();
+        Files.createFile(file.resolveSibling("recovery"));
+        String yaml = header + "MCMMO:\n  NoPermission: 'Keep this'\n";
+        Files.write(file, yaml.getBytes(StandardCharsets.UTF_8));
+        LanguageCatalog loaded = new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertEquals("Keep this", loaded.text("MCMMO.NoPermission"));
+        assertEquals(yaml, read(file));
+        assertEquals(1, warnings.size());
+        assertTrue(warnings.get(0).contains("update skipped"));
+    }
+
+    @Test public void mixedCaseHeaderAndCustomMessagesSurviveRenameOnce() throws Exception {
+        Path file = dir.newFile("lang.yml").toPath();
+        String text = "# mcMMO | lang.yml | format 4\n# Generated from locale en_US\n"
+                + "mcMMO:\n  Prefix: '&7[mcMMO]'\n  NoPermission: '&4None'\n"
+                + "  PlayerNotFound: '&eCustom'\n  IncorrectUsage: 'Try %usage%'\n"
+                + "MOTD:\n  Version: '&bmcMMO v{0}'\n";
+        Files.write(file, text.getBytes(StandardCharsets.UTF_8));
+        LanguageCatalog catalog = new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertEquals("§7[MCMMO]", catalog.text("MCMMO.Prefix"));
+        assertEquals("§4None", catalog.display("MCMMO.NoPermission"));
+        assertEquals("§eCustom", catalog.display("MCMMO.PlayerNotFound"));
+        assertEquals("Try %usage%", catalog.display("MCMMO.IncorrectUsage"));
+        assertEquals("§bMCMMO v{0}", catalog.display("MOTD.Version"));
+        assertEquals(LocaleLoader.getString("MCMMO.InGameOnly"), LocaleLoader.getString("mcMMO.InGameOnly"));
+        byte[] upgraded = Files.readAllBytes(file);
+        assertTrue(new String(upgraded, StandardCharsets.UTF_8).startsWith("# MCMMO | lang.yml | format 5"));
+        new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertArrayEquals(upgraded, Files.readAllBytes(file));
+        try (java.util.stream.Stream<Path> paths = Files.list(file.getParent().resolve("recovery"))) {
+            Path[] backups = paths.toArray(Path[]::new);
+            assertEquals(1, backups.length);
+            assertArrayEquals(text.getBytes(StandardCharsets.UTF_8), Files.readAllBytes(backups[0]));
+        }
+        assertTrue(warnings.toString(), warnings.isEmpty());
+    }
+
+    @Test public void retireOnlyVaultNoticesEvenInAnOtherwiseCurrentLanguageFile() throws Exception {
+        Path file = dir.newFile("lang.yml").toPath();
+        String previous = new String(Files.readAllBytes(Paths.get("docs", "lang.yml")), StandardCharsets.UTF_8)
+                .replace("Console:\n", "Console:\n  Vault:\n    Connected: 'Old connection {0}'\n    LookupFailed: 'Old failure'\n")
+                .replace("&cInsufficient permissions", "&eServer denial");
+        Files.write(file, previous.getBytes(StandardCharsets.UTF_8));
+        LanguageCatalog catalog = new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertNull(catalog.text("Console.Vault.Connected"));
+        assertNull(catalog.text("Console.Vault.LookupFailed"));
+        assertEquals("§eServer denial", catalog.text("MCMMO.NoPermission"));
+        assertFalse(new String(Files.readAllBytes(file), StandardCharsets.UTF_8).contains("Vault:"));
+        assertTrue(warnings.toString(), warnings.isEmpty());
+        try (java.util.stream.Stream<Path> paths = Files.list(file.getParent().resolve("recovery"))) {
+            assertArrayEquals(previous.getBytes(StandardCharsets.UTF_8), Files.readAllBytes(paths.findFirst().get()));
+        }
+    }
+
+    @Test public void conflictingLanguageSectionsCannotOverwriteEitherSet() throws Exception {
+        Path file = dir.newFile("lang.yml").toPath();
+        String text = "# mcMMO | lang.yml | format 4\n# Generated from locale en_US\n"
+                + "mcMMO:\n  Prefix: 'One'\nMCMMO:\n  Prefix: 'Two'\n";
+        Files.write(file, text.getBytes(StandardCharsets.UTF_8));
+        new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertArrayEquals(text.getBytes(StandardCharsets.UTF_8), Files.readAllBytes(file));
+        assertTrue(warnings.toString(), warnings.stream().anyMatch(w -> w.contains("Duplicate key")));
     }
 }

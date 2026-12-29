@@ -10,19 +10,21 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
 import org.bukkit.OfflinePlayer;
 
 import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.MobHealthbarType;
 import com.gmail.nossr50.datatypes.database.DatabaseType;
 import com.gmail.nossr50.datatypes.database.PlayerStat;
 import com.gmail.nossr50.datatypes.database.UpgradeType;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
+import com.gmail.nossr50.datatypes.player.PendingProfileSaves;
 import com.gmail.nossr50.datatypes.skills.AbilityType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.runnables.database.UUIDUpdateAsyncTask;
@@ -32,7 +34,7 @@ import com.gmail.nossr50.util.Misc;
 public final class FlatfileDatabaseManager implements DatabaseManager {
     private final HashMap<SkillType, List<PlayerStat>> playerStatHash = new HashMap<SkillType, List<PlayerStat>>();
     private final List<PlayerStat> powerLevels = new ArrayList<PlayerStat>();
-    private long lastUpdate = 0;
+    private volatile long lastUpdate = 0;
 
     private final long UPDATE_WAIT_TIME = 600000L; // 10 minutes
     private final UserFile users;
@@ -41,17 +43,17 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     protected FlatfileDatabaseManager() {
         synchronized (fileWritingLock) {
             try {
-                users = new UserFile(new File(mcMMO.getUsersFilePath()).toPath());
+                users = new UserFile(new File(MCMMO.getUsersFilePath()).toPath());
                 checkStructure();
             } catch (IOException e) {
-                throw new IllegalStateException("Cannot safely load " + mcMMO.getUsersFilePath()
+                throw new IllegalStateException("Cannot safely load " + MCMMO.getUsersFilePath()
                         + ". " + e.getMessage() + ". Original data preserved. Check the file before restarting.", e);
             }
         }
         updateLeaderboards();
 
-        if (mcMMO.getUpgradeManager().shouldUpgrade(UpgradeType.ADD_UUIDS)) {
-            new UUIDUpdateAsyncTask(mcMMO.p, getStoredUsers()).runTaskAsynchronously(mcMMO.p);
+        if (MCMMO.getUpgradeManager().shouldUpgrade(UpgradeType.ADD_UUIDS)) {
+            new UUIDUpdateAsyncTask(MCMMO.p, getStoredUsers()).runTaskAsynchronously(MCMMO.p);
         }
     }
 
@@ -64,19 +66,21 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     }
 
     private void purge(boolean byAge) {
-        mcMMO.p.getLogger().info(LocaleLoader.getString(byAge ? "Console.Database.PurgeOld" : "Console.Database.PurgePowerless"));
+        MCMMO.p.getLogger().info(LocaleLoader.getString(byAge ? "Console.Database.PurgeOld" : "Console.Database.PurgePowerless"));
         long now = System.currentTimeMillis();
         int[] removed = {0};
+        PurgeProtection protectedUsers = PurgeProtection.snapshot();
         synchronized (fileWritingLock) {
             try {
                 users.rewrite((line, number) -> {
                     String[] fields = line.split(":");
+                    if (protectedUsers.contains(fields[USERNAME], fields[UUID_INDEX])) return line;
                     if (byAge) {
                         long last = Long.parseLong(fields[LAST_LOGIN]);
                         // Older purge jobs sometimes wrote milliseconds instead of seconds.
                         if (last > 0 && last < 100000000000L) last *= Misc.TIME_CONVERSION_FACTOR;
                         if (last == 0) {
-                            OfflinePlayer player = mcMMO.p.getServer().getOfflinePlayer(fields[USERNAME]);
+                            OfflinePlayer player = MCMMO.p.getServer().getOfflinePlayer(fields[USERNAME]);
                             last = player.getLastPlayed();
                             fields[LAST_LOGIN] = String.valueOf(last / Misc.TIME_CONVERSION_FACTOR);
                             line = UserRecords.serialize(fields);
@@ -95,14 +99,16 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                 return;
             }
         }
-        mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Purged", String.valueOf(removed[0])));
+        if (removed[0] > 0) lastUpdate = 0;
+        MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.Purged", String.valueOf(removed[0])));
     }
 
     private void reportFailure(Exception e) {
-        mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.ReadFailed", mcMMO.getUsersFilePath(), e.toString()));
+        MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.ReadFailed", MCMMO.getUsersFilePath(), e.toString()));
     }
 
     public boolean removeUser(String playerName) {
+        if (!PendingProfileSaves.flush(playerName, null)) return false;
         boolean[] found = {false};
         synchronized (fileWritingLock) {
             try {
@@ -117,7 +123,10 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                 return false;
             }
         }
-        if (found[0]) Misc.profileCleanup(playerName);
+        if (found[0]) {
+            lastUpdate = 0;
+            Misc.profileCleanup(playerName);
+        }
         return found[0];
     }
 
@@ -142,12 +151,26 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                     found[0] = true;
                     return replacement;
                 }, null, false);
-                if (!found[0]) mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.UserMissing", playerName));
+                if (!found[0]) MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.UserMissing", playerName));
                 return found[0];
             } catch (Exception e) {
-                mcMMO.p.getLogger().log(java.util.logging.Level.SEVERE, LocaleLoader.getString("Console.Database.SaveFailed", playerName), e);
+                MCMMO.p.getLogger().log(java.util.logging.Level.SEVERE, LocaleLoader.getString("Console.Database.SaveFailed", playerName), e);
                 return false;
             }
+        }
+    }
+
+    /** SQL imports are one validated, atomic rewrite, not one rewrite per account. */
+    void importProfiles(Iterable<PlayerProfile> profiles) throws IOException {
+        Map<String, String> rows = new LinkedHashMap<>();
+        for (PlayerProfile profile : profiles) {
+            if (!UserRecords.validName(profile.getPlayerName())) throw new IOException("Invalid account name");
+            String row = serializeProfile(profile);
+            if (rows.put(UserRecords.key(row), row) != null) throw new IOException("Duplicate account in SQL import");
+        }
+        synchronized (fileWritingLock) {
+            users.importRows(rows);
+            lastUpdate = 0;
         }
     }
 
@@ -241,7 +264,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     }
 
     private void insertUser(String name, UUID uuid) throws IOException {
-        if (!UserRecords.validName(name)) throw new IOException("Invalid mcMMO username");
+        if (!UserRecords.validName(name)) throw new IOException("Invalid MCMMO username");
         String[] empty = new String[SCOREBOARD_TIPS + 1];
         Arrays.fill(empty, "0");
         empty[USERNAME] = name;
@@ -262,7 +285,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
 
     @Deprecated
     public PlayerProfile loadPlayerProfile(String playerName, boolean create) {
-        return loadPlayerProfile(playerName, null, false);
+        return loadPlayerProfile(playerName, null, create);
     }
 
     public PlayerProfile loadPlayerProfile(UUID uuid) {
@@ -270,6 +293,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
     }
 
     public PlayerProfile loadPlayerProfile(String playerName, UUID uuid, boolean create) {
+        if (!PendingProfileSaves.flush(playerName, uuid)) return new PlayerProfile(playerName, uuid);
         synchronized (fileWritingLock) {
             try {
                 String[] match = null;
@@ -287,7 +311,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                     }
                 }
                 if (match != null) {
-                    if (!playerName.isEmpty()) match[USERNAME] = playerName;
+                    if (create && uuid != null && UserRecords.validName(playerName)) match[USERNAME] = playerName;
                     return loadFromLine(match);
                 }
                 if (create) {
@@ -366,7 +390,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                     records.identity(fields, number);
                     return line;
                 }, null, true);
-                if (!single) mcMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.BatchSaved", String.valueOf(count[0])));
+                if (!single) MCMMO.p.getLogger().info(LocaleLoader.getString("Console.Database.BatchSaved", String.valueOf(count[0])));
                 return !single || count[0] == 1;
             } catch (IOException e) {
                 reportFailure(e);
@@ -382,7 +406,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                 String line;
                 while ((line = in.readLine()) != null) names.add(line.split(":", 2)[USERNAME]);
             } catch (IOException e) {
-                throw new IllegalStateException("Cannot read " + mcMMO.getUsersFilePath(), e);
+                throw new IllegalStateException("Cannot read " + MCMMO.getUsersFilePath(), e);
             }
         }
         return names;
@@ -397,9 +421,9 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
             return;
         }
 
-        String usersFilePath = mcMMO.getUsersFilePath();
-        lastUpdate = System.currentTimeMillis(); // Log when the last update was run
-        powerLevels.clear(); // Clear old values from the power levels
+        String usersFilePath = MCMMO.getUsersFilePath();
+        long started = System.currentTimeMillis();
+        List<PlayerStat> totals = new ArrayList<>();
 
         // Filter once per refresh. Do not modify the stored level columns.
         Map<SkillType, List<PlayerStat>> rankings = new EnumMap<SkillType, List<PlayerStat>>(SkillType.class);
@@ -428,11 +452,12 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                         powerLevel += putStat(entry.getValue(), playerName, skills.get(entry.getKey()));
                     }
 
-                    putStat(powerLevels, playerName, powerLevel);
+                    putStat(totals, playerName, powerLevel);
                 }
             }
             catch (Exception e) {
-                mcMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.UserReadFailed", usersFilePath, playerName, e.toString()));
+                MCMMO.p.getLogger().severe(LocaleLoader.getString("Console.Database.UserReadFailed", usersFilePath, playerName, e.toString()));
+                return;
             }
             finally {
                 if (in != null) {
@@ -451,8 +476,12 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
         for (List<PlayerStat> ranking : rankings.values()) {
             Collections.sort(ranking, c);
         }
-        Collections.sort(powerLevels, c);
+        Collections.sort(totals, c);
+        powerLevels.clear();
+        powerLevels.addAll(totals);
+        playerStatHash.clear();
         playerStatHash.putAll(rankings);
+        lastUpdate = started;
     }
 
     /**
@@ -470,7 +499,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
                     int index = getSkillIndex(skill);
                     int cap = config.getLevelCap(skill);
                     if (Integer.parseInt(fields[index]) > cap) {
-                        mcMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.LimitSkill", skill.getName(), fields[USERNAME]));
+                        MCMMO.p.getLogger().warning(LocaleLoader.getString("Console.Database.LimitSkill", skill.getName(), fields[USERNAME]));
                         fields[index] = Integer.toString(cap);
                     }
                 }
@@ -481,7 +510,7 @@ public final class FlatfileDatabaseManager implements DatabaseManager {
         for (UpgradeType upgrade : new UpgradeType[]{UpgradeType.ADD_FISHING, UpgradeType.ADD_BLAST_MINING_COOLDOWN,
                 UpgradeType.ADD_SQL_INDEXES, UpgradeType.ADD_MOB_HEALTHBARS,
                 UpgradeType.DROP_SPOUT, UpgradeType.ADD_ALCHEMY}) {
-            mcMMO.getUpgradeManager().setUpgradeCompleted(upgrade);
+            MCMMO.getUpgradeManager().setUpgradeCompleted(upgrade);
         }
     }
 

@@ -1,73 +1,39 @@
 package com.gmail.nossr50;
 
-import com.gmail.nossr50.locale.LocaleLoader;
-import com.gmail.nossr50.skills.heads.HeadRewards;
-
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
-import org.bukkit.Material;
-import org.bukkit.entity.Player;
-import org.bukkit.event.HandlerList;
-import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.plugin.PluginManager;
-import org.bukkit.plugin.java.JavaPlugin;
-
-import com.gmail.nossr50.config.AdvancedConfig;
 import com.gmail.nossr50.config.Config;
-import com.gmail.nossr50.config.HiddenConfig;
-import com.gmail.nossr50.config.experience.ExperienceConfig;
-import com.gmail.nossr50.config.mods.ArmorConfigManager;
-import com.gmail.nossr50.config.mods.BlockConfigManager;
-import com.gmail.nossr50.config.mods.EntityConfigManager;
-import com.gmail.nossr50.config.mods.ToolConfigManager;
-import com.gmail.nossr50.config.skills.alchemy.PotionConfig;
-import com.gmail.nossr50.config.skills.repair.RepairConfigManager;
-import com.gmail.nossr50.config.skills.salvage.SalvageConfigManager;
-import com.gmail.nossr50.config.treasure.TreasureConfig;
+import com.gmail.nossr50.config.GameConfiguration;
 import com.gmail.nossr50.database.DatabaseManager;
 import com.gmail.nossr50.database.DatabaseManagerFactory;
 import com.gmail.nossr50.database.LegacyDataMigration;
-import com.gmail.nossr50.listeners.BlockListener;
-import com.gmail.nossr50.listeners.EntityListener;
-import com.gmail.nossr50.listeners.InventoryListener;
-import com.gmail.nossr50.listeners.PlayerListener;
-import com.gmail.nossr50.listeners.SelfListener;
-import com.gmail.nossr50.listeners.WorldListener;
-import com.gmail.nossr50.runnables.SaveTimerTask;
-import com.gmail.nossr50.runnables.UpdaterResultAsyncTask;
-import com.gmail.nossr50.runnables.backups.CleanBackupsTask;
-import com.gmail.nossr50.runnables.database.UserPurgeTask;
-import com.gmail.nossr50.runnables.player.ClearRegisteredXPGainTask;
-import com.gmail.nossr50.runnables.player.PlayerProfileLoadingTask;
-import com.gmail.nossr50.runnables.player.PowerLevelUpdatingTask;
-import com.gmail.nossr50.runnables.skills.BleedTimerTask;
-import com.gmail.nossr50.skills.alchemy.Alchemy;
-import com.gmail.nossr50.skills.child.ChildConfig;
-import com.gmail.nossr50.skills.repair.repairables.Repairable;
+import com.gmail.nossr50.lifecycle.PluginTasks;
+import com.gmail.nossr50.lifecycle.ServerBindings;
+import com.gmail.nossr50.lifecycle.Shutdown;
+import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.skills.heads.HeadRewards;
 import com.gmail.nossr50.skills.repair.repairables.RepairableManager;
-import com.gmail.nossr50.skills.repair.repairables.SimpleRepairableManager;
-import com.gmail.nossr50.skills.salvage.salvageables.Salvageable;
 import com.gmail.nossr50.skills.salvage.salvageables.SalvageableManager;
-import com.gmail.nossr50.skills.salvage.salvageables.SimpleSalvageableManager;
-import com.gmail.nossr50.skills.smelting.SmeltingManager;
-import com.gmail.nossr50.util.ChimaeraWing;
 import com.gmail.nossr50.util.LogFilter;
-import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.ModManager;
 import com.gmail.nossr50.util.VaultEconomy;
 import com.gmail.nossr50.util.blockmeta.chunkmeta.ChunkManager;
 import com.gmail.nossr50.util.blockmeta.chunkmeta.ChunkManagerFactory;
 import com.gmail.nossr50.util.commands.CommandRegistrationManager;
 import com.gmail.nossr50.util.experience.FormulaManager;
-import com.gmail.nossr50.util.player.UserManager;
-import com.gmail.nossr50.util.scoreboards.ScoreboardManager;
 import com.gmail.nossr50.util.upgrade.UpgradeManager;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import org.bukkit.entity.Player;
+import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.plugin.java.JavaPlugin;
 
-import net.shatteredlands.shatt.backup.ZipLibrary;
-
+/**
+ * Binary compatibility for integrations that use the original singleton and
+ * static methods. The Bukkit entry point is {@link com.gmail.nossr50.plugin.MCMMO}.
+ */
 public class mcMMO extends JavaPlugin {
     /* Managers */
     private static ChunkManager       placeStore;
@@ -90,7 +56,7 @@ public class mcMMO extends JavaPlugin {
     public static File mcmmo;
 
     // Update Check
-    private boolean updateAvailable;
+    private volatile boolean updateAvailable;
 
     /* Plugin Checks */
     private static boolean healthBarPluginEnabled;
@@ -101,7 +67,7 @@ public class mcMMO extends JavaPlugin {
     // XP Event Check
     private boolean xpEventEnabled;
 
-    /* Metadata Values */
+    /* External plugins use these exact, case-sensitive metadata keys. */
     public final static String entityMetadataKey   = "mcMMO: Spawned Entity";
     public final static String blockMetadataKey    = "mcMMO: Piston Tracking";
     public final static String furnaceMetadataKey  = "mcMMO: Tracked Furnace";
@@ -142,7 +108,9 @@ public class mcMMO extends JavaPlugin {
 
             modManager = new ModManager();
 
-            loadConfigFiles();
+            GameConfiguration configuration = new GameConfiguration(this, modManager);
+            repairableManager = configuration.repairs();
+            salvageableManager = configuration.salvage();
 
             if (!noErrorsInConfigFiles) {
                 if (isEnabled()) {
@@ -152,51 +120,25 @@ public class mcMMO extends JavaPlugin {
             }
 
             if (getServer().getName().equals("Cauldron") || getServer().getName().equals("MCPC+")) {
-                checkModConfigs();
+                GameConfiguration.checkModConfigs(this);
             }
 
-            if (healthBarPluginEnabled) {
-                getLogger().info(LocaleLoader.getString("Console.Plugin.HealthBar"));
-            }
-
-            if (pluginManager.getPlugin("NoCheatPlus") != null && pluginManager.getPlugin("CompatNoCheatPlus") == null) {
-                getLogger().warning(LocaleLoader.getString("Console.Plugin.CompatMissing"));
-                getLogger().warning(LocaleLoader.getString("Console.Plugin.CompatWarning"));
-            }
+            ServerBindings bindings = new ServerBindings(this);
+            bindings.reportIntegrations(healthBarPluginEnabled);
 
             LegacyDataMigration.migrate(getDataFolder().toPath(), getLogger()::info);
             formulaManager = new FormulaManager();
             databaseManager = DatabaseManagerFactory.getDatabaseManager();
 
-            registerEvents();
-            headRewards = new HeadRewards(this);
-            registerCustomRecipes();
-
-
-            for (Player player : getServer().getOnlinePlayers()) {
-                new PlayerProfileLoadingTask(player).runTaskLaterAsynchronously(mcMMO.p, 1); // 1 Tick delay to ensure the player is marked as online before we begin loading
-            }
-
-            debug("Version " + getDescription().getVersion() + " is enabled!");
-
-            scheduleTasks();
+            placeStore = ChunkManagerFactory.getChunkManager();
+            headRewards = bindings.register();
             CommandRegistrationManager.registerCommands();
-
-            placeStore = ChunkManagerFactory.getChunkManager(); // Get our ChunkletManager
-
-            // STARTUP precedes the enable phase of providers such as EssentialsX.
-            if (pluginManager.getPlugin("Vault") != null) {
-                getServer().getScheduler().runTask(this, economy::logConnection);
-            }
-            checkForUpdates();
+            PluginTasks.start(this);
+            debug("Version " + getDescription().getVersion() + " is enabled!");
         }
         catch (Throwable t) {
-            getLogger().severe(LocaleLoader.getString("Console.Plugin.EnableFailed"));
-
-            if (!(t instanceof ExceptionInInitializerError)) {
-                t.printStackTrace();
-            }
-            else {
+            getLogger().log(java.util.logging.Level.SEVERE, LocaleLoader.getString("Console.Plugin.EnableFailed"), t);
+            if (t instanceof ExceptionInInitializerError) {
                 getLogger().info(LocaleLoader.getString("Console.Plugin.JarWarning"));
             }
 
@@ -209,63 +151,8 @@ public class mcMMO extends JavaPlugin {
      */
     @Override
     public void onDisable() {
-        if (headRewards != null) {
-            headRewards.close();
-            headRewards = null;
-        }
-        // Startup can fail before profiles or formula data have been loaded.
-        // Never save empty replacements or try to read the broken config again.
-        if (databaseManager == null || formulaManager == null || placeStore == null) {
-            getServer().getScheduler().cancelTasks(this);
-            HandlerList.unregisterAll(this);
-            if (databaseManager != null) {
-                databaseManager.onDisable();
-            }
-            return;
-        }
-        // A failure in one subsystem must not skip the remaining saves.
-        finish("brewing", Alchemy::finishAllBrews);
-        finish("player profiles", UserManager::saveAll);
-        finish("player cleanup", UserManager::clearAll);
-        finish("scoreboards", ScoreboardManager::teardownAll);
-        finish("formula.yml", formulaManager::saveFormula);
-        finish("placed blocks", placeStore::saveAll);
-        finish("block cleanup", placeStore::cleanUp);
-
-        debug("Canceling all tasks...");
-        getServer().getScheduler().cancelTasks(this); // This removes our tasks
-        debug("Unregister all events...");
-        HandlerList.unregisterAll(this); // Cancel event registrations
-
-        if (Config.getInstance().getBackupsEnabled()) {
-            // Remove other tasks BEFORE starting the Backup, or we just cancel it straight away.
-            try {
-                ZipLibrary.mcMMOBackup();
-            }
-            catch (IOException e) {
-                getLogger().severe(e.toString());
-            }
-            catch (Throwable e) {
-                if (e instanceof NoClassDefFoundError) {
-                    getLogger().severe(LocaleLoader.getString("Console.Plugin.BackupMissing"));
-                    getLogger().info(LocaleLoader.getString("Console.Plugin.JarWarning"));
-                }
-                else {
-                    getLogger().severe(e.toString());
-                }
-            }
-        }
-
-        databaseManager.onDisable();
-        debug("Was disabled."); // How informative!
-    }
-
-    private void finish(String action, Runnable task) {
-        try {
-            task.run();
-        } catch (RuntimeException e) {
-            getLogger().log(java.util.logging.Level.SEVERE, "Shutdown failed for " + action, e);
-        }
+        new Shutdown(this).stop(headRewards);
+        headRewards = null;
     }
 
     public static String getMainDirectory() {
@@ -363,167 +250,23 @@ public class mcMMO extends JavaPlugin {
     }
 
     private void fixFilePaths() {
-        File oldModPath = new File(mainDirectory + "ModConfigs" + File.separator);
-
-        if (oldModPath.exists()) {
-            if (!oldModPath.renameTo(new File(modDirectory))) {
-                getLogger().warning(LocaleLoader.getString("Console.Config.RenameFailed", "ModConfigs", "mods"));
-            }
-        }
-
-        File oldArmorFile    = new File(modDirectory + "armor.yml");
-        File oldBlocksFile   = new File(modDirectory + "blocks.yml");
-        File oldEntitiesFile = new File(modDirectory + "entities.yml");
-        File oldToolsFile    = new File(modDirectory + "tools.yml");
-
-        if (oldArmorFile.exists()) {
-            if (!oldArmorFile.renameTo(new File(modDirectory + "armor.default.yml"))) {
-                getLogger().warning(LocaleLoader.getString("Console.Config.RenameFailed", "armor.yml", "armor.default.yml"));
-            }
-        }
-
-        if (oldBlocksFile.exists()) {
-            if (!oldBlocksFile.renameTo(new File(modDirectory + "blocks.default.yml"))) {
-                getLogger().warning(LocaleLoader.getString("Console.Config.RenameFailed", "blocks.yml", "blocks.default.yml"));
-            }
-        }
-
-        if (oldEntitiesFile.exists()) {
-            if (!oldEntitiesFile.renameTo(new File(modDirectory + "entities.default.yml"))) {
-                getLogger().warning(LocaleLoader.getString("Console.Config.RenameFailed", "entities.yml", "entities.default.yml"));
-            }
-        }
-
-        if (oldToolsFile.exists()) {
-            if (!oldToolsFile.renameTo(new File(modDirectory + "tools.default.yml"))) {
-                getLogger().warning(LocaleLoader.getString("Console.Config.RenameFailed", "tools.yml", "tools.default.yml"));
-            }
+        Path root = getDataFolder().toPath();
+        migratePath(root, "ModConfigs", "mods");
+        Path mods = root.resolve("mods");
+        if (!Files.isDirectory(mods, LinkOption.NOFOLLOW_LINKS)) return;
+        for (String name : new String[] {"armor", "blocks", "entities", "tools"}) {
+            migratePath(mods, name + ".yml", name + ".default.yml");
         }
     }
 
-    private void checkForUpdates() {
-        if (!Config.getInstance().getUpdateCheckEnabled()) {
-            return;
-        }
-
-        new UpdaterResultAsyncTask(this).runTaskAsynchronously(mcMMO.p);
-    }
-
-    private void loadConfigFiles() {
-        // Force the loading of config files
-        TreasureConfig.getInstance();
-        HiddenConfig.getInstance();
-        AdvancedConfig.getInstance();
-        PotionConfig.getInstance();
-        new ChildConfig();
-
-        List<Repairable> repairables = new ArrayList<Repairable>();
-        List<Salvageable> salvageables = new ArrayList<Salvageable>();
-
-        if (Config.getInstance().getToolModsEnabled()) {
-            new ToolConfigManager(this);
-        }
-
-        if (Config.getInstance().getArmorModsEnabled()) {
-            new ArmorConfigManager(this);
-        }
-
-        if (Config.getInstance().getBlockModsEnabled()) {
-            new BlockConfigManager(this);
-        }
-
-        if (Config.getInstance().getEntityModsEnabled()) {
-            new EntityConfigManager(this);
-        }
-
-        // Load repair configs, make manager, and register them at this time
-        repairables.addAll(new RepairConfigManager(this).getLoadedRepairables());
-        repairables.addAll(modManager.getLoadedRepairables());
-        repairableManager = new SimpleRepairableManager(repairables.size());
-        repairableManager.registerRepairables(repairables);
-
-        // Load salvage configs, make manager and register them at this time
-        SalvageConfigManager sManager = new SalvageConfigManager(this);
-        salvageables.addAll(sManager.getLoadedSalvageables());
-        salvageableManager = new SimpleSalvageableManager(salvageables.size());
-        salvageableManager.registerSalvageables(salvageables);
-    }
-
-    private void registerEvents() {
-        PluginManager pluginManager = getServer().getPluginManager();
-
-        // Register events
-        pluginManager.registerEvents(new PlayerListener(this), this);
-        pluginManager.registerEvents(new BlockListener(this), this);
-        pluginManager.registerEvents(new EntityListener(this), this);
-        pluginManager.registerEvents(new InventoryListener(this), this);
-        pluginManager.registerEvents(new SelfListener(), this);
-        pluginManager.registerEvents(new WorldListener(this), this);
-    }
-
-    private void registerCustomRecipes() {
-        if (Config.getInstance().getChimaeraEnabled()) {
-            getServer().addRecipe(ChimaeraWing.getChimaeraWingRecipe());
-        }
-
-        if (Config.getInstance().getFluxPickaxeEnabled()) {
-            getServer().addRecipe(SmeltingManager.getFluxPickaxeRecipe(Material.DIAMOND_PICKAXE));
-            getServer().addRecipe(SmeltingManager.getFluxPickaxeRecipe(Material.GOLD_PICKAXE));
-            getServer().addRecipe(SmeltingManager.getFluxPickaxeRecipe(Material.IRON_PICKAXE));
-            getServer().addRecipe(SmeltingManager.getFluxPickaxeRecipe(Material.STONE_PICKAXE));
-            getServer().addRecipe(SmeltingManager.getFluxPickaxeRecipe(Material.WOOD_PICKAXE));
-        }
-    }
-
-    private void scheduleTasks() {
-        // Periodic save timer (Saves every 10 minutes by default)
-        long saveIntervalTicks = Config.getInstance().getSaveInterval() * 1200;
-        new SaveTimerTask().runTaskTimer(this, saveIntervalTicks, saveIntervalTicks);
-
-        // Cleanup the backups folder
-        new CleanBackupsTask().runTaskAsynchronously(mcMMO.p);
-
-        // Bleed timer (Runs every two seconds)
-        new BleedTimerTask().runTaskTimer(this, 2 * Misc.TICK_CONVERSION_FACTOR, 2 * Misc.TICK_CONVERSION_FACTOR);
-
-        // Old & Powerless User remover
-        long purgeIntervalTicks = Config.getInstance().getPurgeInterval() * 60L * 60L * Misc.TICK_CONVERSION_FACTOR;
-
-        if (purgeIntervalTicks == 0) {
-            new UserPurgeTask().runTaskLaterAsynchronously(this, 2 * Misc.TICK_CONVERSION_FACTOR); // Start 2 seconds after startup.
-        }
-        else if (purgeIntervalTicks > 0) {
-            new UserPurgeTask().runTaskTimerAsynchronously(this, purgeIntervalTicks, purgeIntervalTicks);
-        }
-
-        // Update power level tag scoreboards
-        new PowerLevelUpdatingTask().runTaskTimer(this, 2 * Misc.TICK_CONVERSION_FACTOR, 2 * Misc.TICK_CONVERSION_FACTOR);
-
-        // Clear the registered XP data so players can earn XP again
-        if (ExperienceConfig.getInstance().getDiminishedReturnsEnabled()) {
-            new ClearRegisteredXPGainTask().runTaskTimer(this, 60, 60);
-        }
-    }
-
-    private void checkModConfigs() {
-        if (!Config.getInstance().getToolModsEnabled()) {
-            getLogger().warning(LocaleLoader.getString("Console.Mods.Disabled", "tool"));
-            getLogger().info(LocaleLoader.getString("Console.Mods.Enable", "Mods.Tool_Mods_Enabled"));
-        }
-
-        if (!Config.getInstance().getArmorModsEnabled()) {
-            getLogger().warning(LocaleLoader.getString("Console.Mods.Disabled", "armor"));
-            getLogger().info(LocaleLoader.getString("Console.Mods.Enable", "Mods.Armor_Mods_Enabled"));
-        }
-
-        if (!Config.getInstance().getBlockModsEnabled()) {
-            getLogger().warning(LocaleLoader.getString("Console.Mods.Disabled", "block"));
-            getLogger().info(LocaleLoader.getString("Console.Mods.Enable", "Mods.Block_Mods_Enabled"));
-        }
-
-        if (!Config.getInstance().getEntityModsEnabled()) {
-            getLogger().warning(LocaleLoader.getString("Console.Mods.Disabled", "entity"));
-            getLogger().info(LocaleLoader.getString("Console.Mods.Enable", "Mods.Entity_Mods_Enabled"));
+    // File.renameTo can overwrite a server owner's existing default on Unix.
+    private void migratePath(Path folder, String from, String to) {
+        Path source = folder.resolve(from);
+        if (Files.notExists(source, LinkOption.NOFOLLOW_LINKS)) return;
+        try {
+            Files.move(source, folder.resolve(to));
+        } catch (IOException e) {
+            getLogger().warning(LocaleLoader.getString("Console.Config.RenameFailed", from, to));
         }
     }
 }

@@ -87,7 +87,7 @@ public final class LegacyPotionData {
             if (effects.isEmpty()) {
                 throw new IllegalArgumentException("UNCRAFTABLE requires at least one effect");
             }
-            // mcMMO reserves bits 8-12 for the primary effect ID. These potions omit bit 13.
+            // MCMMO reserves bits 8-12 for the primary effect ID. These potions omit bit 13.
             return (effects.get(0).getType().getId() << 8) | variant | (splash ? SPLASH : 0);
         }
 

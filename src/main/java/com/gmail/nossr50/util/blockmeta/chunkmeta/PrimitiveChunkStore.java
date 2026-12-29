@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import org.bukkit.World;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.util.blockmeta.ChunkletStore;
 
 public class PrimitiveChunkStore implements ChunkStore {
@@ -122,7 +122,7 @@ public class PrimitiveChunkStore implements ChunkStore {
         cz = in.readInt();
 
         // Constructor is not invoked, need to set these fields
-        World world = mcMMO.p.getServer().getWorld(this.worldUid);
+        World world = MCMMO.p.getServer().getWorld(this.worldUid);
 
         this.worldHeight = world.getMaxHeight();
 

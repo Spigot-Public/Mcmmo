@@ -9,7 +9,6 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
 
-import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
@@ -17,7 +16,7 @@ import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.commands.CommandUtils;
-import com.gmail.nossr50.util.player.UserManager;
+import com.gmail.nossr50.util.commands.CommandTarget;
 import com.gmail.nossr50.util.scoreboards.ScoreboardManager;
 
 import com.google.common.collect.ImmutableList;
@@ -27,20 +26,13 @@ public class InspectCommand implements TabExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         switch (args.length) {
             case 1:
-                String playerName = CommandUtils.getMatchedPlayerName(args[0]);
-                McMMOPlayer mcMMOPlayer = UserManager.getOfflinePlayer(playerName);
+                CommandTarget inspected = CommandTarget.resolve(sender, args[0], Permissions.inspectOffline(sender));
+                if (inspected == null) return true;
+                String playerName = inspected.name();
+                McMMOPlayer skillPlayer = inspected.online();
 
-                if (mcMMOPlayer == null) {
-                    if (!Permissions.inspectOffline(sender)) {
-                        CommandUtils.noPermission(sender);
-                        return true;
-                    }
-
-                    PlayerProfile profile = mcMMO.getDatabaseManager().loadPlayerProfile(playerName, false);
-                    if (!CommandUtils.isLoaded(sender, profile)) {
-                        return true;
-                    }
-
+                if (skillPlayer == null) {
+                    PlayerProfile profile = inspected.profile();
                     if (sender instanceof Player && Config.getInstance().getInspectUseBoard()) {
                         ScoreboardManager.enablePlayerInspectScoreboard((Player) sender, profile);
 
@@ -70,7 +62,7 @@ public class InspectCommand implements TabExecutor {
 
                 }
                 else {
-                    Player target = mcMMOPlayer.getPlayer();
+                    Player target = skillPlayer.getPlayer();
 
                     if (CommandUtils.hidden(sender, target, Permissions.inspectHidden(sender))) {
                         CommandUtils.noPermission(sender);
@@ -81,7 +73,7 @@ public class InspectCommand implements TabExecutor {
                     }
 
                     if (sender instanceof Player && Config.getInstance().getInspectUseBoard()) {
-                        ScoreboardManager.enablePlayerInspectScoreboard((Player) sender, mcMMOPlayer.getProfile());
+                        ScoreboardManager.enablePlayerInspectScoreboard((Player) sender, skillPlayer.getProfile());
 
                         if (!Config.getInstance().getInspectUseChat()) {
                             return true;
@@ -92,7 +84,7 @@ public class InspectCommand implements TabExecutor {
                     CommandUtils.printGatheringSkills(target, sender);
                     CommandUtils.printCombatSkills(target, sender);
                     CommandUtils.printMiscSkills(target, sender);
-                    sender.sendMessage(LocaleLoader.getString("Commands.PowerLevel", mcMMOPlayer.getPowerLevel()));
+                    sender.sendMessage(LocaleLoader.getString("Commands.PowerLevel", skillPlayer.getPowerLevel()));
                 }
 
                 return true;

@@ -12,6 +12,7 @@ import org.bukkit.util.StringUtil;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.util.StringUtils;
 import com.gmail.nossr50.util.commands.CommandUtils;
+import com.gmail.nossr50.locale.LocaleLoader;
 
 import com.google.common.collect.ImmutableList;
 
@@ -66,7 +67,13 @@ public abstract class HardcoreModeCommand implements TabExecutor {
                     return true;
                 }
 
-                modify(sender, Double.parseDouble(args[0]));
+                double amount = Double.parseDouble(args[0]);
+                // Match the bounds enforced by Config on startup.
+                if (amount < 0.01D || amount > 100.0D) {
+                    sender.sendMessage(LocaleLoader.getString("Commands.InvalidPercentage"));
+                    return true;
+                }
+                modify(sender, amount);
                 return true;
 
             case 2:

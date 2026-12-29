@@ -3,6 +3,8 @@ package com.gmail.nossr50.util.scoreboards;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 
@@ -11,7 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.database.PlayerStat;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
@@ -22,7 +24,6 @@ import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.player.UserManager;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 
@@ -47,6 +48,7 @@ public class ScoreboardManager {
     static final String LABEL_ABILITY_COOLDOWN = limitText(LocaleLoader.getString("Scoreboard.Misc.Cooldown"), 40);
     static final String LABEL_OVERALL = limitText(LocaleLoader.getString("Scoreboard.Misc.Overall"), 40);
     static final String LABEL_SELF = limitText(LocaleLoader.getString("Scoreboard.Misc.Self"), 40);
+    private static final String TRUNCATION_SUFFIX = limitText(LocaleLoader.getString("Scoreboard.Misc.TruncationSuffix"), 2);
 
     static final Map<SkillType, String>   skillLabels;
     static final Map<AbilityType, String> abilityLabelsColored;
@@ -118,7 +120,7 @@ public class ScoreboardManager {
         abilityLabelsSkill = abilityLabelSkillBuilder.build();
     }
 
-    private static List<String> dirtyPowerLevels = new ArrayList<String>();
+    private static final Set<String> dirtyPowerLevels = new HashSet<>();
 
     public enum SidebarType {
         NONE,
@@ -146,9 +148,10 @@ public class ScoreboardManager {
         return getShortenedName(name, true);
     }
 
-    private static String getShortenedName(String name, boolean useDots) {
+    private static String getShortenedName(String name, boolean showSuffix) {
         if (name.length() > 16) {
-            name = useDots ? limitText(name, 14) + ".." : limitText(name, 16);
+            String suffix = showSuffix ? TRUNCATION_SUFFIX : "";
+            name = limitText(name, 16 - suffix.length()) + suffix;
         }
 
         return name;
@@ -170,62 +173,49 @@ public class ScoreboardManager {
 
     // Called by PlayerJoinEvent listener
     public static void setupPlayer(Player player) {
-        PLAYER_SCOREBOARDS.put(player.getName(), ScoreboardWrapper.create(player));
-        dirtyPowerLevels.add(player.getName());
+        ScoreboardWrapper previous = PLAYER_SCOREBOARDS.put(player.getName(), ScoreboardWrapper.create(player));
+        if (previous != null) previous.dispose(player);
+        if (Config.getInstance().getPowerLevelTagsEnabled()) dirtyPowerLevels.add(player.getName());
     }
 
-    // Called by PlayerQuitEvent listener
     public static void teardownPlayer(Player player) {
-        ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.remove(player.getName());
-
-        if (wrapper != null && wrapper.revertTask != null) {
-            wrapper.revertTask.cancel();
-        }
+        String name = player.getName();
+        dirtyPowerLevels.remove(name);
+        ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.remove(name);
+        if (wrapper != null) wrapper.dispose(player);
     }
 
-    // Called in onDisable()
     public static void teardownAll() {
-        ImmutableList<Player> onlinePlayers = ImmutableList.copyOf(mcMMO.p.getServer().getOnlinePlayers());
-        mcMMO.p.debug("Tearing down scoreboards... (" + onlinePlayers.size() + ")");
-        for (Player player : onlinePlayers) {
-            teardownPlayer(player);
+        for (ScoreboardWrapper wrapper : new ArrayList<>(PLAYER_SCOREBOARDS.values())) {
+            wrapper.dispose(MCMMO.p.getServer().getPlayerExact(wrapper.playerName));
         }
+        PLAYER_SCOREBOARDS.clear();
+        dirtyPowerLevels.clear();
     }
 
-    // Called by ScoreboardWrapper when its Player logs off and an action tries to be performed
     public static void cleanup(ScoreboardWrapper wrapper) {
-        PLAYER_SCOREBOARDS.remove(wrapper.playerName);
-
-        if (wrapper.revertTask != null) {
-            wrapper.revertTask.cancel();
-        }
+        // A delayed update for the previous connection cannot remove a newer player's board.
+        if (PLAYER_SCOREBOARDS.remove(wrapper.playerName, wrapper)) dirtyPowerLevels.remove(wrapper.playerName);
+        wrapper.dispose(null);
     }
 
-    // Called by internal level-up event listener
     public static void handleLevelUp(Player player, SkillType skill) {
-        // Selfboards
-        ScoreboardWrapper selfboardWrapper = PLAYER_SCOREBOARDS.get(player.getName());
-
-        if ((selfboardWrapper.isSkillScoreboard() && selfboardWrapper.targetSkill == skill) || (selfboardWrapper.isStatsScoreboard()) && selfboardWrapper.isBoardShown()) {
-            selfboardWrapper.doSidebarUpdateSoon();
+        String name = player.getName();
+        ScoreboardWrapper self = PLAYER_SCOREBOARDS.get(name);
+        if (self != null && (self.isSkillScoreboard() && self.targetSkill == skill
+                || self.isStatsScoreboard() && self.targetPlayer == null) && self.isBoardShown()) {
+            self.doSidebarUpdateSoon();
         }
 
-        // Otherboards
-        String playerName = player.getName();
-
-        for (ScoreboardWrapper wrapper : PLAYER_SCOREBOARDS.values()) {
-            if (wrapper.isStatsScoreboard() && playerName.equals(wrapper.targetPlayer) && selfboardWrapper.isBoardShown()) {
-                selfboardWrapper.doSidebarUpdateSoon();
+        // Refresh the viewer inspecting the player who levelled up. Avoid mutating
+        // the wrapper map during iteration when a viewer is already disconnecting.
+        for (ScoreboardWrapper viewer : PLAYER_SCOREBOARDS.values()) {
+            if (viewer.isStatsScoreboard() && name.equalsIgnoreCase(viewer.targetPlayer) && viewer.visible()) {
+                viewer.doSidebarUpdateSoon();
             }
         }
-
-        if (Config.getInstance().getPowerLevelTagsEnabled() && !dirtyPowerLevels.contains(playerName)) {
-            dirtyPowerLevels.add(playerName);
-        }
-
-        if (Config.getInstance().getSkillLevelUpBoard()) {
-            enablePlayerSkillLevelUpScoreboard(player, skill);
-        }
+        if (Config.getInstance().getPowerLevelTagsEnabled()) dirtyPowerLevels.add(name);
+        if (self != null && Config.getInstance().getSkillLevelUpBoard()) enablePlayerSkillLevelUpScoreboard(player, skill);
     }
 
     // Called by internal xp event listener
@@ -252,6 +242,7 @@ public class ScoreboardManager {
 
     public static void enablePlayerSkillScoreboard(Player player, SkillType skill) {
         ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(player.getName());
+        if (wrapper == null) return;
 
         wrapper.setOldScoreboard();
         wrapper.setTypeSkill(skill);
@@ -261,6 +252,7 @@ public class ScoreboardManager {
 
     public static void enablePlayerSkillLevelUpScoreboard(Player player, SkillType skill) {
         ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(player.getName());
+        if (wrapper == null) return;
 
         // Do NOT run if already shown
         if (wrapper.isBoardShown()) {
@@ -275,6 +267,7 @@ public class ScoreboardManager {
 
     public static void enablePlayerStatsScoreboard(Player player) {
         ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(player.getName());
+        if (wrapper == null) return;
 
         wrapper.setOldScoreboard();
         wrapper.setTypeSelfStats();
@@ -284,6 +277,7 @@ public class ScoreboardManager {
 
     public static void enablePlayerInspectScoreboard(Player player, PlayerProfile targetProfile) {
         ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(player.getName());
+        if (wrapper == null) return;
 
         wrapper.setOldScoreboard();
         wrapper.setTypeInspectStats(targetProfile);
@@ -293,6 +287,7 @@ public class ScoreboardManager {
 
     public static void enablePlayerCooldownScoreboard(Player player) {
         ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(player.getName());
+        if (wrapper == null) return;
 
         wrapper.setOldScoreboard();
         wrapper.setTypeCooldowns();
@@ -302,6 +297,7 @@ public class ScoreboardManager {
 
     public static void showPlayerRankScoreboard(Player player, Map<SkillType, Integer> rank) {
         ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(player.getName());
+        if (wrapper == null) return;
 
         wrapper.setOldScoreboard();
         wrapper.setTypeSelfRank();
@@ -312,6 +308,7 @@ public class ScoreboardManager {
 
     public static void showPlayerRankScoreboardOthers(Player player, String targetName, Map<SkillType, Integer> rank) {
         ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(player.getName());
+        if (wrapper == null) return;
 
         wrapper.setOldScoreboard();
         wrapper.setTypeInspectRank(targetName);
@@ -322,6 +319,7 @@ public class ScoreboardManager {
 
     public static void showTopScoreboard(Player player, SkillType skill, int pageNumber, List<PlayerStat> stats) {
         ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(player.getName());
+        if (wrapper == null) return;
 
         wrapper.setOldScoreboard();
         wrapper.setTypeTop(skill, pageNumber);
@@ -332,6 +330,7 @@ public class ScoreboardManager {
 
     public static void showTopPowerScoreboard(Player player, int pageNumber, List<PlayerStat> stats) {
         ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(player.getName());
+        if (wrapper == null) return;
 
         wrapper.setOldScoreboard();
         wrapper.setTypeTopPower(pageNumber);
@@ -349,18 +348,19 @@ public class ScoreboardManager {
         Objective mainObjective = getPowerLevelObjective();
 
         if (mainObjective == null) {
-            return false; // indicates
+            dirtyPowerLevels.clear();
+            return false;
         }
 
         for (String playerName : dirtyPowerLevels) {
-            McMMOPlayer mcMMOPlayer = UserManager.getPlayer(playerName);
+            McMMOPlayer skillPlayer = UserManager.getPlayer(playerName);
 
-            if (mcMMOPlayer == null) {
+            if (skillPlayer == null) {
                 continue;
             }
 
-            Player player = mcMMOPlayer.getPlayer();
-            int power = mcMMOPlayer.getPowerLevel();
+            Player player = skillPlayer.getPlayer();
+            int power = skillPlayer.getPowerLevel();
 
             mainObjective.getScore(playerName).setScore(power);
 
@@ -383,20 +383,20 @@ public class ScoreboardManager {
      */
     public static Objective getPowerLevelObjective() {
         if (!Config.getInstance().getPowerLevelTagsEnabled()) {
-            Objective objective = mcMMO.p.getServer().getScoreboardManager().getMainScoreboard().getObjective(POWER_OBJECTIVE);
+            Objective objective = MCMMO.p.getServer().getScoreboardManager().getMainScoreboard().getObjective(POWER_OBJECTIVE);
 
             if (objective != null) {
                 objective.unregister();
-                mcMMO.p.debug("Removed leftover scoreboard objects from Power Level Tags.");
+                MCMMO.p.debug("Removed leftover scoreboard objects from Power Level Tags.");
             }
 
             return null;
         }
 
-        Objective powerObjective = mcMMO.p.getServer().getScoreboardManager().getMainScoreboard().getObjective(POWER_OBJECTIVE);
+        Objective powerObjective = MCMMO.p.getServer().getScoreboardManager().getMainScoreboard().getObjective(POWER_OBJECTIVE);
 
         if (powerObjective == null) {
-            powerObjective = mcMMO.p.getServer().getScoreboardManager().getMainScoreboard().registerNewObjective(POWER_OBJECTIVE, "dummy");
+            powerObjective = MCMMO.p.getServer().getScoreboardManager().getMainScoreboard().registerNewObjective(POWER_OBJECTIVE, "dummy");
             powerObjective.setDisplayName(TAG_POWER_LEVEL);
             powerObjective.setDisplaySlot(DisplaySlot.BELOW_NAME);
         }
@@ -409,23 +409,27 @@ public class ScoreboardManager {
             wrapper.showBoardWithNoRevert();
         }
         else {
-            wrapper.showBoardAndScheduleRevert(displayTime * Misc.TICK_CONVERSION_FACTOR);
+            wrapper.showBoardAndScheduleRevert(displayTime * (long) Misc.TICK_CONVERSION_FACTOR);
         }
     }
 
     public static boolean isBoardShown(String playerName) {
-        return PLAYER_SCOREBOARDS.get(playerName).isBoardShown();
+        ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(playerName);
+        return wrapper != null && wrapper.isBoardShown();
     }
 
     public static void clearBoard(String playerName) {
-        PLAYER_SCOREBOARDS.get(playerName).tryRevertBoard();
+        ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(playerName);
+        if (wrapper != null) wrapper.tryRevertBoard();
     }
 
     public static void keepBoard(String playerName) {
-        PLAYER_SCOREBOARDS.get(playerName).cancelRevert();
+        ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(playerName);
+        if (wrapper != null) wrapper.cancelRevert();
     }
 
     public static void setRevertTimer(String playerName, int seconds) {
-        PLAYER_SCOREBOARDS.get(playerName).showBoardAndScheduleRevert(seconds * Misc.TICK_CONVERSION_FACTOR);
+        ScoreboardWrapper wrapper = PLAYER_SCOREBOARDS.get(playerName);
+        if (wrapper != null) wrapper.showBoardAndScheduleRevert(seconds * (long) Misc.TICK_CONVERSION_FACTOR);
     }
 }

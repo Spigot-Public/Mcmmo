@@ -7,19 +7,16 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
-import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.util.StringUtil;
 
-import com.gmail.nossr50.mcMMO;
 import com.gmail.nossr50.config.Config;
-import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.runnables.commands.MctopCommandAsyncTask;
 import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.StringUtils;
+import com.gmail.nossr50.util.scoreboards.LeaderboardPage;
 import com.gmail.nossr50.util.commands.CommandUtils;
-import com.gmail.nossr50.util.player.UserManager;
 import com.google.common.collect.ImmutableList;
 
 public class MctopCommand implements TabExecutor {
@@ -34,7 +31,7 @@ public class MctopCommand implements TabExecutor {
 
             case 1:
                 if (StringUtils.isInt(args[0])) {
-                    display(Math.abs(Integer.parseInt(args[0])), skill, sender);
+                    display(Integer.parseInt(args[0]), skill, sender);
                     return true;
                 }
 
@@ -54,7 +51,7 @@ public class MctopCommand implements TabExecutor {
                     return true;
                 }
 
-                display(Math.abs(Integer.parseInt(args[1])), skill, sender);
+                display(Integer.parseInt(args[1]), skill, sender);
                 return true;
 
             default:
@@ -72,34 +69,19 @@ public class MctopCommand implements TabExecutor {
         }
     }
 
+    static boolean validPage(int page) {
+        return page > 0 && page <= Integer.MAX_VALUE / LeaderboardPage.SIZE;
+    }
+
     private void display(int page, SkillType skill, CommandSender sender) {
-        if (sender instanceof Player) {
-            if (!CommandUtils.hasPlayerDataKey(sender)) {
-                return;
-            }
-
-            McMMOPlayer mcMMOPlayer = UserManager.getPlayer(sender.getName());
-            long cooldownMillis = Math.max(Config.getInstance().getDatabasePlayerCooldown(), 1750);
-
-            if (mcMMOPlayer.getDatabaseATS() + cooldownMillis > System.currentTimeMillis()) {
-                sender.sendMessage(LocaleLoader.getString("Commands.Database.Cooldown"));
-                return;
-            }
-
-            if (((Player) sender).hasMetadata(mcMMO.databaseCommandKey)) {
-                sender.sendMessage(LocaleLoader.getString("Commands.Database.Processing"));
-                return;
-            } else {
-                ((Player) sender).setMetadata(mcMMO.databaseCommandKey, new FixedMetadataValue(mcMMO.p, null));
-            }
-
-            mcMMOPlayer.actualizeDatabaseATS();
+        if (!validPage(page)) {
+            sender.sendMessage(LocaleLoader.getString("Guides.Page.Invalid"));
+            return;
         }
-
         boolean useBoard = (sender instanceof Player) && (Config.getInstance().getTopUseBoard());
         boolean useChat = !useBoard || Config.getInstance().getTopUseChat();
 
-        new MctopCommandAsyncTask(page, skill, sender, useBoard, useChat).runTaskAsynchronously(mcMMO.p);
+        new MctopCommandAsyncTask(page, skill, sender, useBoard, useChat).submit();
     }
 
     private SkillType extractSkill(CommandSender sender, String skillName) {

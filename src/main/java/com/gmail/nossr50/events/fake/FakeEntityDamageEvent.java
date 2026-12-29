@@ -10,7 +10,7 @@ import com.google.common.base.Function;
 import com.google.common.base.Functions;
 
 /**
- * Called when mcMMO applies damage due to special abilities.
+ * Called when MCMMO applies damage due to special abilities.
  */
 public class FakeEntityDamageEvent extends EntityDamageEvent {
 

@@ -84,6 +84,29 @@ public class VaultEconomyTest {
         logger.setLevel(Level.OFF);
     }
 
+    @Test public void connectionAndFailureDiagnosticsGoStraightToTheConsole() {
+        register(10);
+        java.util.List<java.util.logging.LogRecord> output = new java.util.ArrayList<>();
+        logger.setUseParentHandlers(false);
+        logger.setLevel(Level.ALL);
+        logger.setFilter(record -> { output.add(record); return false; });
+        hook.logConnection();
+        fail = true;
+        assertFalse(hook.balance(player).isPresent());
+        assertFalse(hook.balance(player).isPresent());
+        assertEquals(2, output.size());
+        assertEquals(Level.INFO, output.get(0).getLevel());
+        assertEquals("Vault economy connected to Test economy.", output.get(0).getMessage());
+        assertEquals(Level.WARNING, output.get(1).getLevel());
+        assertEquals("Vault economy lookup failed. Skill progression is unaffected.", output.get(1).getMessage());
+        assertTrue(output.get(1).getThrown() instanceof IllegalStateException);
+        fail = false;
+        assertTrue(hook.balance(player).isPresent());
+        fail = true;
+        assertFalse(hook.balance(player).isPresent());
+        assertEquals(3, output.size());
+    }
+
     @Test public void resolvesLateEnableReplacementAndRemovalOnDemand() {
         assertFalse(hook.isAvailable());
         register(10);

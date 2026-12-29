@@ -8,7 +8,7 @@ import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.events.skills.McMMOPlayerSkillEvent;
 
 /**
- * Called just before a player repairs an object with mcMMO.
+ * Called just before a player repairs an object with MCMMO.
  */
 public class McMMOPlayerRepairCheckEvent extends McMMOPlayerSkillEvent implements Cancellable {
     private short repairAmount;

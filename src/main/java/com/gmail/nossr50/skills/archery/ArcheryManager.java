@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-import com.gmail.nossr50.mcMMO;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.SecondaryAbility;
@@ -45,11 +45,11 @@ public class ArcheryManager extends SkillManager {
      */
     public void distanceXpBonus(LivingEntity target, Entity damager) {
         boolean pvp = SkillType.isPvpTarget(target);
-        if (!skill.shouldProcess(target) || !damager.hasMetadata(mcMMO.arrowDistanceKey)
+        if (!skill.shouldProcess(target) || !damager.hasMetadata(MCMMO.arrowDistanceKey)
                 || (pvp && !ExperienceConfig.getInstance().getExperienceGainsPlayerVersusPlayerEnabled())) {
             return;
         }
-        Location firedLocation = (Location) damager.getMetadata(mcMMO.arrowDistanceKey).get(0).value();
+        Location firedLocation = (Location) damager.getMetadata(MCMMO.arrowDistanceKey).get(0).value();
         Location targetLocation = target.getLocation();
 
         if (firedLocation.getWorld() != targetLocation.getWorld()) {

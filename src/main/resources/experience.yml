@@ -16,7 +16,7 @@ Experience_Formula:
     # EXPONENTIAL: multiplier * level ^ exponent + base
     Curve: LINEAR
 
-    # If invalid values are entered mcMMO will not start and print an error in the console
+    # If invalid values are entered MCMMO will not start and print an error in the console
     Linear_Values:
         base: 1020
         multiplier: 20

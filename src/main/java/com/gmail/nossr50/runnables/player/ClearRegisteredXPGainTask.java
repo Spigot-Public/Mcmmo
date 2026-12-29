@@ -8,8 +8,8 @@ import com.gmail.nossr50.util.player.UserManager;
 public class ClearRegisteredXPGainTask extends BukkitRunnable {
     @Override
     public void run() {
-        for (McMMOPlayer mcMMOPlayer : UserManager.getPlayers()) {
-            mcMMOPlayer.getProfile().purgeExpiredXpGains();
+        for (McMMOPlayer skillPlayer : UserManager.getPlayers()) {
+            skillPlayer.getProfile().purgeExpiredXpGains();
         }
     }
 }

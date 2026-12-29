@@ -7,24 +7,24 @@ import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.ToolType;
 
 public class ToolLowerTask extends BukkitRunnable {
-    private McMMOPlayer mcMMOPlayer;
-    private ToolType tool;
+    private final McMMOPlayer skillPlayer;
+    private final ToolType tool;
 
-    public ToolLowerTask(McMMOPlayer mcMMOPlayer, ToolType tool) {
-        this.mcMMOPlayer = mcMMOPlayer;
+    public ToolLowerTask(McMMOPlayer skillPlayer, ToolType tool) {
+        this.skillPlayer = skillPlayer;
         this.tool = tool;
     }
 
     @Override
     public void run() {
-        if (!mcMMOPlayer.getToolPreparationMode(tool)) {
+        if (!skillPlayer.getToolPreparationMode(tool)) {
             return;
         }
 
-        mcMMOPlayer.setToolPreparationMode(tool, false);
+        skillPlayer.setToolPreparationMode(tool, false);
 
         if (Config.getInstance().getAbilityMessagesEnabled()) {
-            mcMMOPlayer.getPlayer().sendMessage(tool.getLowerTool());
+            skillPlayer.getPlayer().sendMessage(tool.getLowerTool());
         }
     }
 }

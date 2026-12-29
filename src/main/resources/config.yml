@@ -1,11 +1,11 @@
 #
-#  mcMMO configuration
+#  MCMMO configuration
 #  Last updated on 1.0.0
 #
 #####
 
 #
-#  Settings for mcMMO in general
+#  Settings for MCMMO in general
 ###
 General:
     Locale: en_US
@@ -14,17 +14,17 @@ General:
     Show_Profile_Loaded: false
     # Amount of time (in minutes) to wait between saves of player information
     Save_Interval: 10
-    # Allow mcMMO to report on basic anonymous usage
+    # Allow MCMMO to report on basic anonymous usage
     Stats_Tracking: true
-    # Allow mcMMO to check if a new version is available
+    # Allow MCMMO to check if a new version is available
     Update_Check: false
     Prefer_Beta: false
     Power_Level_Cap: 0
-    # Should mcMMO truncate levels if you lower your max level cap for a skillname
+    # Should MCMMO truncate levels if you lower your max level cap for a skillname
     TruncateSkills: false
-    # Should mcMMO print out debug messages?
+    # Should MCMMO print out debug messages?
     Verbose_Logging: false
-    # Should mcMMO over-write configs to update, or make new ones ending in .new?
+    # Should MCMMO over-write configs to update, or make new ones ending in .new?
     Config_Update_Overwrite: true
     # Play level-up sounds
     LevelUp_Sounds: false
@@ -35,7 +35,7 @@ General:
     Refresh_Chunks: false
 
 #
-#  Settings for the mcMMO scoreboards
+#  Settings for the MCMMO scoreboards
 ###
 Scoreboard:
     # Display player's power levels below their names?
@@ -118,7 +118,7 @@ Database_Purging:
 
 #
 #  Settings for Backups
-#  Allow mcMMO to create zip backups for config files and flatfile data on shutdown.
+#  Allow MCMMO to create zip backups for config files and flatfile data on shutdown.
 ###
 Backups:
     Enabled: true
@@ -204,7 +204,7 @@ Mods:
     Entity_Mods_Enabled: false
 
 #
-#  Settings for mcMMO items
+#  Settings for MCMMO items
 ###
 Items:
     Chimaera_Wing:
@@ -419,19 +419,17 @@ Double_Drops:
 ###
 Commands:
     Generic:
-        # If true, when using partial names in commands mcMMO will try to look for a match from
+        # If true, when using partial names in commands MCMMO will try to look for a match from
         # the offline players. Enabling this might slow the server down if there are a lot of offline players.
         Match_OfflinePlayers: false
     Database:
         # Database command cooldown in milliseconds, cannot be changed below the default value. (1750)
         # Prevents players from spamming /mctop or /mcrank
         Player_Cooldown: 1750
-    mcmmo:
-        Donate_Message: false
     inspect:
         Max_Distance: 30.0
     adminchat:
-        Chat_Prefix_Format: '[[AQUA]][[[WHITE]]{0}[[AQUA]]]'
+        # Edit the admin chat prefix under Chat in lang.yml.
         Use_Display_Names: true
 
 #
@@ -471,11 +469,4 @@ Head_Rewards:
     Percentage: 15.0
     Drop_Chance: 5.0
     Cooldown_Seconds: 3600
-    Name: "&6%victim%'s Head"
-    Lore:
-        - "&fRight-Click to redeem &a%credits% credits"
-    Messages:
-        Redeemed: "&8+&a%credits% credits have been added to your account"
-        Invalid: "&c&l[!] &cThis head cannot be redeemed"
-        Unavailable: "&c&l[!] &cThis head cannot be redeemed"
-        Own_Head: "&c&l[!] &cYou cannot redeem your own head"
+    # Edit the head name, lore and messages under Head_Rewards in lang.yml.

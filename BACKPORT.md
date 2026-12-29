@@ -1,9 +1,9 @@
-# mcMMO 1.0.0 for Minecraft 1.8.8
+# MCMMO 1.0.0 for Minecraft 1.8.8
 
 This custom build for DebuffPvP uses the January 28, 2016
-[mcMMO 1.5.04-SNAPSHOT source](https://github.com/mcMMO-Dev/mcMMO/commit/6a0529f02de3d798fa861a5b2302ac80bf3241f3).
+[MCMMO 1.5.04-SNAPSHOT source](https://github.com/MCMMO-Dev/MCMMO/commit/6a0529f02de3d798fa861a5b2302ac80bf3241f3).
 It adapts selected changes from the later
-[1.5.04 release](https://github.com/mcMMO-Dev/mcMMO/commit/31b83becada7404356c65e267765d2bb956e0e80).
+[1.5.04 release](https://github.com/MCMMO-Dev/MCMMO/commit/31b83becada7404356c65e267765d2bb956e0e80).
 The version shown by Bukkit is specific to this build. The original project
 credits and license are included. Changes were made on December 27, 2026.
 
@@ -12,7 +12,7 @@ credits and license are included. Changes were made on December 27, 2026.
 This build is paired with GuiRedeemMCMMO 1.0.0. Players buy access in /redeem
 and use the same menu to convert credits to levels. Nine primary skill caps
 default to 2000 for new installations. These caps are configurable individually.
-The access checks run in mcMMO. Operators bypass the purchase requirement.
+The access checks run in MCMMO. Operators bypass the purchase requirement.
 Archery, Axes, Swords and Unarmed default to disabled. Each uses its own
 `Enabled_For_PVP` and `Enabled_For_PVE` settings. Check both values when
 upgrading because existing configuration files keep their settings.
@@ -30,7 +30,7 @@ wolf PvP when protection cannot be verified.
 
 ## Installation
 
-1. Stop the server. Back up the old JAR and the entire mcMMO folder. Back up the database too if you use MySQL.
+1. Stop the server. Back up the old JAR and the entire MCMMO folder. Back up the database too if you use MySQL.
 2. Replace both old JARs. Use the matching GuiRedeemMCMMO with Vault and an economy provider. Keep existing player data and both plugin folders. See the companion README for migration and credit storage.
 3. Start the server and check the log for configuration warnings. Check a known player's skills and a brewing recipe before opening the server.
 
@@ -41,29 +41,53 @@ Sounds:
     MasterVolume: 0.5
 ```
 
-Use `0.0` to mute mcMMO effects or `0.5` for half volume. Individual sound
+Use `0.0` to mute MCMMO effects or `0.5` for half volume. Individual sound
 switches still apply. The upstream update check defaults to off for new installs.
 
 ## Editing messages
 
-On startup, mcMMO creates `plugins/mcMMO/lang.yml` from the selected language
-and the server's current settings. The first import reads head rewards and chat
-prefixes from `config.yml`. Your configuration stays intact. Edit messages in `lang.yml` after the first start. Restart to apply edits.
+On startup, MCMMO creates `plugins/MCMMO/lang.yml` using the server locale.
+On first creation it also imports any head reward text and admin chat prefix
+from older `config.yml` files. Edit `Head_Rewards` and `Chat.AdminPrefix` in
+`lang.yml` after that. Restart the server to load changes.
 
-- Use `mcMMO.NoPermission` for command and subcommand permission denials,
+Leave the first two lines in place. When a generated language file needs an
+update, MCMMO keeps an exact copy under `plugins/MCMMO/recovery/` before
+replacing the original. The new file includes missing keys, drops retired
+entries and refreshes known old default wording. Custom translations are
+preserved. Formatting is regenerated and comments can move to the top of
+their section. Files that already match require no writes. Set
+`General.Config_Update_Overwrite` to `false` to stage `lang.yml.new` instead.
+
+- Use `MCMMO.NoPermission` for command and subcommand permission denials,
   including aliases and locked skills. Cooldown and usage messages remain
   separate. Server filters and other plugins can block
-  commands before they reach mcMMO.
-- `/mcmmo` is silent and reserved for the future redeem menu. The plugin
-  keeps `mcMMO.Description` for compatibility with existing language files.
+  commands before they reach MCMMO.
+- `/mcmmo` is silent and reserved for the future redeem menu.
+  `Commands.Description.mcmmo` sets the command list description only.
 - `MOTD.Version` controls the version in the login message. Keep `{0}` for the version.
-- Use `Commands.Help` for help rows and `Commands.Usage` for usage messages.
-  Permission checks still determine which help rows appear.
+- `MCMMO.Prefix` applies once to regular notifications. Leave it blank to
+  turn it off. The shared command replies, version, headings, help, stats,
+  item text and admin chat keep their own formatting.
+- `MCMMO.InGameOnly` replaces `Commands.NoConsole`. `MCMMO.PlayerNotFound`
+  replaces `Commands.DoesNotExist`, `Commands.Offline` and `Commands.NotLoaded`.
+  Existing shared values take priority. Otherwise the first customized lookup
+  message in that order becomes the shared reply.
+- `MCMMO.IncorrectUsage` replaces the four numbered usage templates.
+  Keep `%usage%` to insert the complete command syntax. Use `Commands.Usage`
+  for argument labels and `Commands.Help` for help rows. Permission checks
+  still determine which help rows appear.
 - Keep the original placeholder numbers. Use `&` color codes or legacy color names
   such as `[[GOLD]]`. Head rewards use `%victim%` and `%credits%`.
-- A missing key uses its default. For invalid YAML, check the console, correct
-  the file and restart. mcMMO leaves your edited file in place. To regenerate
-  all entries, move the file aside before starting the server.
+- If the file is invalid, check the console, correct it and restart. Invalid
+  files, hand-written overrides without the generated header, symbolic links
+  and files generated for another locale are left in place. Missing entries
+  still use defaults in memory. Move a file aside to regenerate all entries.
+- Use `Commands.Database` for the storage names displayed by `/mmoshowdb`.
+  Editing usage text and display labels does not change command syntax.
+- `Console` groups server notices, including MineageCombat and database
+  messages. Vault connection and lookup diagnostics are built into the plugin.
+  Language loading errors can still appear when the file is unreadable.
 - Messages sent by other plugins remain in their own files. Keep potion recipes,
   treasure item definitions and gameplay settings in their existing files.
   Internal debug traces and exception details stay in the server log.
@@ -140,4 +164,4 @@ fuel and other mechanics introduced in Minecraft 1.9 are outside this build.
 
 Use JDK 8 with Maven 3.9.9 and run `mvn clean package` in the directory containing
 `pom.xml`. This runs the configuration and potion tests and produces
-`target/mcMMO.jar`. The file prefixed with `original-` lacks the bundled database libraries.
+`target/MCMMO.jar`. The file prefixed with `original-` lacks the bundled database libraries.

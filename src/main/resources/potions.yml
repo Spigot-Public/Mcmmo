@@ -48,7 +48,7 @@ Concoctions:
 # PotionData.PotionType accepts WATER, AWKWARD, THICK, MUNDANE, a Bukkit 1.8
 # PotionType (e.g. SPEED or STRENGTH), or UNCRAFTABLE for custom potions.
 # Set Extended or Upgraded under PotionData for a variant. Both default to false.
-# Each potion must have a unique 1.8 data value. For UNCRAFTABLE, mcMMO uses
+# Each potion must have a unique 1.8 data value. For UNCRAFTABLE, MCMMO uses
 # the first effect's type, the variant flags and the splash bit to identify it.
 #
 # Optional fields (on the same level as Material):

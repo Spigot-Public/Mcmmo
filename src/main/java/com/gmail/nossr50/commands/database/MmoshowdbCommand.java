@@ -24,7 +24,10 @@ public class MmoshowdbCommand implements TabExecutor {
                     return true;
                 }
 
-                sender.sendMessage(LocaleLoader.getString("Commands.mmoshowdb", (Config.getInstance().getUseMySQL() ? "sql" : "flatfile")));
+                String database = Config.getInstance().getUseMySQL()
+                        ? LocaleLoader.getString("Commands.Database.Sql")
+                        : LocaleLoader.getString("Commands.Database.Flatfile");
+                sender.sendMessage(LocaleLoader.getString("Commands.mmoshowdb", database));
                 return true;
 
             default:
