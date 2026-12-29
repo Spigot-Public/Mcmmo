@@ -8,7 +8,6 @@ Axes:
     X10145:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X10150
         Repair_Material_Data_Value: 9
@@ -18,7 +17,6 @@ Axes:
     X10167:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: 10161
         Repair_Material_Data_Value: 2
@@ -33,7 +31,6 @@ Hoes:
     X10144:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X10150
         Repair_Material_Data_Value: 9
@@ -43,7 +40,6 @@ Hoes:
     X10166:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: 10161
         Repair_Material_Data_Value: 2
@@ -57,7 +53,6 @@ Pickaxes:
     X10142:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X10150
         Repair_Material_Data_Value: 9
@@ -67,7 +62,6 @@ Pickaxes:
     X10164:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: 10161
         Repair_Material_Data_Value: 2
@@ -81,7 +75,6 @@ Shovels:
     X10143:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X10150
         Repair_Material_Data_Value: 9
@@ -91,7 +84,6 @@ Shovels:
     X10165:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: 10161
         Repair_Material_Data_Value: 2
@@ -105,7 +97,6 @@ Swords:
     X10141:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 4
         Repairable: true
         Repair_Material: X10150
         Repair_Material_Data_Value: 9
@@ -115,7 +106,6 @@ Swords:
     X10163:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: 10161
         Repair_Material_Data_Value: 2

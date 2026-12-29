@@ -1,18 +1,15 @@
 package com.gmail.nossr50.datatypes.skills;
 
-import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.ItemUtils;
 
 public enum ToolType {
-    AXE("Axes.Ability.Lower", "Axes.Ability.Ready"),
-    FISTS("Unarmed.Ability.Lower", "Unarmed.Ability.Ready"),
+    AXE("Woodcutting.Ability.Lower", "Woodcutting.Ability.Ready"),
     HOE("Herbalism.Ability.Lower", "Herbalism.Ability.Ready"),
     PICKAXE("Mining.Ability.Lower", "Mining.Ability.Ready"),
-    SHOVEL("Excavation.Ability.Lower", "Excavation.Ability.Ready"),
-    SWORD("Swords.Ability.Lower", "Swords.Ability.Ready");
+    SHOVEL("Excavation.Ability.Lower", "Excavation.Ability.Ready");
 
     // Other plugins can reference SkillType before MCMMO is enabled.
     // Resolve locale keys when sending a message, after configuration loads.
@@ -43,9 +40,6 @@ public enum ToolType {
             case AXE:
                 return ItemUtils.isAxe(itemStack);
 
-            case FISTS:
-                return itemStack.getType() == Material.AIR;
-
             case HOE:
                 return ItemUtils.isHoe(itemStack);
 
@@ -54,9 +48,6 @@ public enum ToolType {
 
             case SHOVEL:
                 return ItemUtils.isShovel(itemStack);
-
-            case SWORD:
-                return ItemUtils.isSword(itemStack);
 
             default:
                 return false;

@@ -1,17 +1,12 @@
 package com.gmail.nossr50.util;
 
-import org.bukkit.CoalType;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.FurnaceRecipe;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.material.Coal;
-import org.bukkit.material.Dye;
 
 import com.gmail.nossr50.plugin.MCMMO;
-import com.gmail.nossr50.config.Config;
 
 public final class ItemUtils {
     private ItemUtils() {}
@@ -142,20 +137,6 @@ public final class ItemUtils {
             default:
                 return MCMMO.getModManager().isCustomPickaxe(type);
         }
-    }
-
-    /**
-     * Checks if the item counts as unarmed.
-     *
-     * @param item Item to check
-     * @return true if the item counts as unarmed, false otherwise
-     */
-    public static boolean isUnarmed(ItemStack item) {
-        if (Config.getInstance().getUnarmedItemsAsUnarmed()) {
-            return !isMinecraftTool(item);
-        }
-
-        return item.getType() == Material.AIR;
     }
 
     /**
@@ -527,180 +508,6 @@ public final class ItemUtils {
         }
 
         return false;
-    }
-
-    /** Drops that would put an item in the player's empty hand during Unarmed. */
-    public static boolean isUnarmedDrop(ItemStack item) {
-        if (item == null || item.getType() == Material.AIR) {
-            return false;
-        }
-
-        return isMiningDrop(item) || isWoodcuttingDrop(item) || isMobDrop(item) || isHerbalismDrop(item) || isEquipmentDrop(item);
-    }
-
-    /**
-     * Checks to see if an item is a mining drop.
-     *
-     * @param item Item to check
-     * @return true if the item is a mining drop, false otherwise
-     */
-    public static boolean isMiningDrop(ItemStack item) {
-        switch (item.getType()) {
-            case COAL:
-            case COAL_ORE:
-            case DIAMOND:
-            case DIAMOND_ORE:
-            case EMERALD:
-            case EMERALD_ORE:
-            case GOLD_ORE:
-            case IRON_ORE:
-            case LAPIS_ORE:
-            case REDSTONE_ORE: // Should we also have Glowing Redstone Ore here?
-            case REDSTONE:
-            case GLOWSTONE_DUST: // Should we also have Glowstone here?
-            case QUARTZ:
-            case QUARTZ_ORE:
-                return true;
-
-            case INK_SACK:
-                return ((Dye) item.getData()).getColor() == DyeColor.BLUE;
-
-            default:
-                return false;
-        }
-    }
-
-    /**
-     * Checks to see if an item is a herbalism drop.
-     *
-     * @param item Item to check
-     * @return true if the item is a herbalism drop, false otherwise
-     */
-    public static boolean isHerbalismDrop(ItemStack item) {
-        switch (item.getType()) {
-            case WHEAT:
-            case SEEDS:
-            case CARROT_ITEM:
-            case POTATO_ITEM:
-            case NETHER_WARTS:
-            case BROWN_MUSHROOM:
-            case RED_MUSHROOM:
-            case RED_ROSE:
-            case YELLOW_FLOWER:
-            case CACTUS:
-            case SUGAR_CANE:
-            case MELON:
-            case MELON_SEEDS:
-            case PUMPKIN:
-            case PUMPKIN_SEEDS:
-            case WATER_LILY:
-            case VINE:
-            case LONG_GRASS:
-            case DOUBLE_PLANT:
-                return true;
-
-            case INK_SACK:
-                return ((Dye) item.getData()).getColor() == DyeColor.BROWN;
-
-            default:
-                return false;
-        }
-    }
-
-    /**
-     * Checks to see if an item is a mob drop.
-     *
-     * @param item Item to check
-     * @return true if the item is a mob drop, false otherwise
-     */
-    public static boolean isMobDrop(ItemStack item) {
-        switch (item.getType()) {
-            case STRING:
-            case FEATHER:
-            case RAW_CHICKEN:
-            case COOKED_CHICKEN:
-            case LEATHER:
-            case RAW_BEEF:
-            case COOKED_BEEF:
-            case PORK:
-            case GRILLED_PORK:
-            case WOOL:
-            case IRON_INGOT:
-            case SNOW_BALL:
-            case BLAZE_ROD:
-            case SPIDER_EYE:
-            case SULPHUR:
-            case ENDER_PEARL:
-            case GHAST_TEAR:
-            case MAGMA_CREAM:
-            case BONE:
-            case ARROW:
-            case SLIME_BALL:
-            case NETHER_STAR:
-            case ROTTEN_FLESH:
-            case GOLD_NUGGET:
-            case EGG:
-                return true;
-
-            case COAL: // Not sure we should include this, as it will also trigger when mining
-                return (((Coal) item.getData()).getType() == CoalType.COAL);
-
-            case RED_ROSE: // Not sure we should include this, as it will also trigger from herbalism
-                return (item.getData().getData() == 0x0);
-
-            default:
-                return false;
-        }
-    }
-
-    /**
-     * Checks to see if an item is a woodcutting drop.
-     *
-     * @param item Item to check
-     * @return true if the item is a woodcutting drop, false otherwise
-     */
-    public static boolean isWoodcuttingDrop(ItemStack item) {
-        switch (item.getType()) {
-            case LOG:
-            case LOG_2:
-            case LEAVES:
-            case LEAVES_2:
-            case SAPLING:
-            case APPLE:
-                return true;
-
-            default:
-                return false;
-        }
-    }
-
-    private static boolean isEquipmentDrop(ItemStack item) {
-        switch (item.getType()) {
-            case DIAMOND_SWORD:
-            case DIAMOND_SPADE:
-            case DIAMOND_PICKAXE:
-            case DIAMOND_AXE:
-            case GOLD_SWORD:
-            case GOLD_SPADE:
-            case GOLD_PICKAXE:
-            case GOLD_AXE:
-            case IRON_SWORD:
-            case IRON_SPADE:
-            case IRON_PICKAXE:
-            case IRON_AXE:
-            case STONE_SWORD:
-            case STONE_SPADE:
-            case STONE_PICKAXE:
-            case STONE_AXE:
-            case WOOD_SWORD:
-            case WOOD_SPADE:
-            case WOOD_PICKAXE:
-            case WOOD_AXE:
-            case BOW:
-                return true;
-            default:
-                return isLeatherArmor(item) || isGoldArmor(item) || isIronArmor(item) || isDiamondArmor(item);
-        }
     }
 
     public static boolean isMcMMOItem(ItemStack item) {

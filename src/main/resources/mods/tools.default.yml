@@ -13,11 +13,6 @@
 ## Valid values are > 0
 ## This defaults to 1.0.
 #
-# Tier: The tier of the tool
-## Used to determine the capabilities of AoE abilities with certain skills
-## Valid values range from 1 to 4
-## This defaults to 1
-#
 # Ability_Enabled: Whether or not abilities are enabled with this tool
 ## This defaults to true
 #
@@ -57,7 +52,6 @@ Axes:
     Axe_1:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -69,7 +63,6 @@ Axes:
     Axe_2:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -85,7 +78,6 @@ Bows:
     Bow_1:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -97,7 +89,6 @@ Bows:
     Bow_2:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -113,7 +104,6 @@ Hoes:
     Hoe_1:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -125,7 +115,6 @@ Hoes:
     Hoe_2:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -141,7 +130,6 @@ Pickaxes:
     Pickaxe_1:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -153,7 +141,6 @@ Pickaxes:
     Pickaxe_2:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -169,7 +156,6 @@ Shovels:
     Shovel_1:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -181,7 +167,6 @@ Shovels:
     Shovel_2:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -197,7 +182,6 @@ Swords:
     Sword_1:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0
@@ -209,7 +193,6 @@ Swords:
     Sword_2:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: REPAIR_MATERIAL_NAME
         Repair_Material_Data_Value: 0

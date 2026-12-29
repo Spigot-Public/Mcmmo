@@ -34,8 +34,22 @@ final class LanguageUpgrade {
                 .replace("的mcmmo统计", "的MCMMO统计");
     }
 
+    // These shared effects still exist. Apply normal validation and locale switching
+    // to the translated text under the skill that now owns it.
+    String currentKey(String key) {
+        switch (key) {
+            case "Axes.Ability.Lower": return "Woodcutting.Ability.Lower";
+            case "Axes.Ability.Ready": return "Woodcutting.Ability.Ready";
+            case "Swords.Combat.Bleeding.Stopped": return "Taming.Combat.Bleeding.Stopped";
+            default: return key;
+        }
+    }
+
     boolean retired(String key) {
         return "".equals(previous.getProperty(key)) || key.startsWith("Party.") || key.startsWith("Commands.Party.")
+                || key.startsWith("Archery.") || key.startsWith("Axes.") || key.startsWith("Swords.") || key.startsWith("Unarmed.")
+                || key.startsWith("Guides.Archery.") || key.startsWith("Guides.Axes.")
+                || key.startsWith("Guides.Swords.") || key.startsWith("Guides.Unarmed.")
                 || key.startsWith("Commands.ptp.") || key.startsWith("Console.") || key.startsWith("Validation.")
                 || key.startsWith("UpdateChecker.") || key.equals("Profile.Loading.AdminFailureNotice")
                 || key.startsWith("Holiday.Anniversary.") || key.startsWith("Holiday.April.") || key.startsWith("Kraken.");

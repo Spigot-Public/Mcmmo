@@ -1,6 +1,5 @@
 package com.gmail.nossr50.datatypes.skills;
 
-import org.bukkit.Material;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Player;
 
@@ -11,13 +10,6 @@ import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.StringUtils;
 
 public enum AbilityType {
-    BERSERK(
-            "Unarmed.Skills.Berserk.On",
-            "Unarmed.Skills.Berserk.Off",
-            "Unarmed.Skills.Berserk.Other.On",
-            "Unarmed.Skills.Berserk.Refresh",
-            "Unarmed.Skills.Berserk.Other.Off"),
-
     SUPER_BREAKER(
             "Mining.Skills.SuperBreaker.On",
             "Mining.Skills.SuperBreaker.Off",
@@ -39,26 +31,12 @@ public enum AbilityType {
             "Herbalism.Skills.GTe.Refresh",
             "Herbalism.Skills.GTe.Other.Off"),
 
-    SKULL_SPLITTER(
-            "Axes.Skills.SS.On",
-            "Axes.Skills.SS.Off",
-            "Axes.Skills.SS.Other.On",
-            "Axes.Skills.SS.Refresh",
-            "Axes.Skills.SS.Other.Off"),
-
     TREE_FELLER(
             "Woodcutting.Skills.TreeFeller.On",
             "Woodcutting.Skills.TreeFeller.Off",
             "Woodcutting.Skills.TreeFeller.Other.On",
             "Woodcutting.Skills.TreeFeller.Refresh",
             "Woodcutting.Skills.TreeFeller.Other.Off"),
-
-    SERRATED_STRIKES(
-            "Swords.Skills.SS.On",
-            "Swords.Skills.SS.Off",
-            "Swords.Skills.SS.Other.On",
-            "Swords.Skills.SS.Refresh",
-            "Swords.Skills.SS.Other.Off"),
 
     /**
      * Has cooldown - but has to share a skill with Super Breaker, so needs special treatment
@@ -150,9 +128,6 @@ public enum AbilityType {
      */
     public boolean getPermissions(Player player) {
         switch (this) {
-            case BERSERK:
-                return Permissions.berserk(player);
-
             case BLAST_MINING:
                 return Permissions.remoteDetonation(player);
 
@@ -161,12 +136,6 @@ public enum AbilityType {
 
             case GREEN_TERRA:
                 return Permissions.greenTerra(player);
-
-            case SERRATED_STRIKES:
-                return Permissions.serratedStrikes(player);
-
-            case SKULL_SPLITTER:
-                return Permissions.skullSplitter(player);
 
             case SUPER_BREAKER:
                 return Permissions.superBreaker(player);
@@ -187,9 +156,6 @@ public enum AbilityType {
      */
     public boolean blockCheck(BlockState blockState) {
         switch (this) {
-            case BERSERK:
-                return (BlockUtils.affectedByGigaDrillBreaker(blockState) || blockState.getType() == Material.SNOW);
-
             case GIGA_DRILL_BREAKER:
                 return BlockUtils.affectedByGigaDrillBreaker(blockState);
 

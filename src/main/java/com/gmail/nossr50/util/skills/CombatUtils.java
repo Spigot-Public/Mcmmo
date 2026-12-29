@@ -31,18 +31,9 @@ import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.datatypes.skills.XPGainReason;
 import com.gmail.nossr50.events.fake.FakeEntityDamageByEntityEvent;
 import com.gmail.nossr50.events.fake.FakeEntityDamageEvent;
-import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.runnables.skills.AwardCombatXpTask;
-import com.gmail.nossr50.runnables.skills.BleedTimerTask;
 import com.gmail.nossr50.skills.acrobatics.AcrobaticsManager;
-import com.gmail.nossr50.skills.archery.ArcheryManager;
-import com.gmail.nossr50.skills.axes.AxesManager;
-import com.gmail.nossr50.skills.swords.Swords;
-import com.gmail.nossr50.skills.swords.SwordsManager;
 import com.gmail.nossr50.skills.taming.TamingManager;
-import com.gmail.nossr50.skills.unarmed.UnarmedManager;
-import com.gmail.nossr50.util.EventUtils;
-import com.gmail.nossr50.util.ItemUtils;
 import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.MobHealthbarUtils;
 import com.gmail.nossr50.util.player.UserManager;
@@ -51,92 +42,10 @@ import com.google.common.collect.ImmutableMap;
 public final class CombatUtils {
     private CombatUtils() {}
 
-    private static void processSwordCombat(LivingEntity target, Player player, EntityDamageByEntityEvent event) {
-        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
-        SwordsManager swordsManager = skillPlayer.getSwordsManager();
-        double initialDamage = event.getDamage();
-
-        if (swordsManager.canActivateAbility()) {
-            skillPlayer.checkAbilityActivation(SkillType.SWORDS);
-        }
-
-        if (swordsManager.canUseBleed()) {
-            swordsManager.bleedCheck(target);
-        }
-
-        if (swordsManager.canUseSerratedStrike()) {
-            swordsManager.serratedStrikes(target, initialDamage, getModifiers(event));
-        }
-
-        startGainXp(skillPlayer, target, SkillType.SWORDS, 1.0, event);
-    }
-
-    private static void processAxeCombat(LivingEntity target, Player player, EntityDamageByEntityEvent event) {
+    private static void processTamingCombat(LivingEntity target, McMMOPlayer skillPlayer, Wolf wolf, EntityDamageByEntityEvent event) {
         double initialDamage = event.getDamage();
         double finalDamage = initialDamage;
 
-        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
-        AxesManager axesManager = skillPlayer.getAxesManager();
-
-        if (axesManager.canActivateAbility()) {
-            skillPlayer.checkAbilityActivation(SkillType.AXES);
-        }
-
-        if (axesManager.canUseAxeMastery()) {
-            finalDamage += axesManager.axeMastery();
-        }
-
-        if (axesManager.canCriticalHit(target)) {
-            finalDamage += axesManager.criticalHit(target, initialDamage);
-        }
-
-        if (axesManager.canImpact(target)) {
-            axesManager.impactCheck(target);
-        }
-        else if (axesManager.canGreaterImpact(target)) {
-            finalDamage += axesManager.greaterImpact(target);
-        }
-
-        if (axesManager.canUseSkullSplitter(target)) {
-            axesManager.skullSplitterCheck(target, initialDamage, getModifiers(event));
-        }
-
-        applyScaledModifiers(initialDamage, finalDamage, event);
-        startGainXp(skillPlayer, target, SkillType.AXES, 1.0, event);
-    }
-
-    private static void processUnarmedCombat(LivingEntity target, Player player, EntityDamageByEntityEvent event) {
-        double initialDamage = event.getDamage();
-        double finalDamage = initialDamage;
-
-        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
-        UnarmedManager unarmedManager = skillPlayer.getUnarmedManager();
-
-        if (unarmedManager.canActivateAbility()) {
-            skillPlayer.checkAbilityActivation(SkillType.UNARMED);
-        }
-
-        if (unarmedManager.canUseIronArm()) {
-            finalDamage += unarmedManager.ironArm();
-        }
-
-        if (unarmedManager.canUseBerserk()) {
-            finalDamage += unarmedManager.berserkDamage(initialDamage);
-        }
-
-        if (unarmedManager.canDisarm(target)) {
-            unarmedManager.disarmCheck((Player) target);
-        }
-
-        applyScaledModifiers(initialDamage, finalDamage, event);
-        startGainXp(skillPlayer, target, SkillType.UNARMED, 1.0, event);
-    }
-
-    private static void processTamingCombat(LivingEntity target, Player master, Wolf wolf, EntityDamageByEntityEvent event) {
-        double initialDamage = event.getDamage();
-        double finalDamage = initialDamage;
-
-        McMMOPlayer skillPlayer = UserManager.getPlayer(master);
         TamingManager tamingManager = skillPlayer.getTamingManager();
 
         if (tamingManager.canUseFastFoodService()) {
@@ -154,38 +63,11 @@ public final class CombatUtils {
         }
 
         applyScaledModifiers(initialDamage, finalDamage, event);
-        startGainXp(skillPlayer, target, SkillType.TAMING, 1.0, event);
-    }
-
-    private static void processArcheryCombat(LivingEntity target, Player player, EntityDamageByEntityEvent event, Arrow arrow) {
-        double initialDamage = event.getDamage();
-        double finalDamage = initialDamage;
-
-        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
-        ArcheryManager archeryManager = skillPlayer.getArcheryManager();
-
-        if (archeryManager.canSkillShot()) {
-            finalDamage += archeryManager.skillShot(initialDamage);
-        }
-
-        if (archeryManager.canDaze(target)) {
-            finalDamage += archeryManager.daze((Player) target);
-        }
-
-        if (!arrow.hasMetadata(MCMMO.infiniteArrowKey) && archeryManager.canRetrieveArrows()) {
-            archeryManager.retrieveArrows(target);
-        }
-
-        archeryManager.distanceXpBonus(target, arrow);
-
-        applyScaledModifiers(initialDamage, finalDamage, event);
-        if (arrow.hasMetadata(MCMMO.bowForceKey)) {
-            startGainXp(skillPlayer, target, SkillType.ARCHERY, arrow.getMetadata(MCMMO.bowForceKey).get(0).asDouble(), event);
-        }
+        startGainXp(skillPlayer, target, SkillType.TAMING, event);
     }
 
     /**
-     * Apply combat modifiers and process and XP gain.
+     * Apply Taming effects and the defending player's Acrobatics dodge.
      *
      * @param event The event to run the combat checks on.
      */
@@ -196,91 +78,37 @@ public final class CombatUtils {
         Entity damager = event.getDamager();
         EntityType entityType = damager.getType();
 
-        if (attacker instanceof Player && entityType == EntityType.PLAYER) {
-            Player player = (Player) attacker;
-
-            if (!UserManager.hasPlayerDataKey(player)) {
-                return;
-            }
-
+        if (damager instanceof Player && target instanceof Tameable) {
+            Player player = (Player) damager;
             ItemStack heldItem = player.getItemInHand();
-
-            if (target instanceof Tameable) {
-                if (heldItem.getType() == Material.BONE && SkillType.TAMING.getPermissions(player)) {
-                    TamingManager tamingManager = UserManager.getPlayer(player).getTamingManager();
-
-                    if (tamingManager.canUseBeastLore()) {
-                        tamingManager.beastLore(target);
-                        event.setCancelled(true);
-                        return;
-                    }
-                }
-
-                if (isFriendlyPet(player, (Tameable) target)) {
-                    return;
-                }
-            }
-
-            // The attacker's disabled skill must not suppress the defender's
-            // independently enabled Dodge or Counter Attack.
-            if (ItemUtils.isSword(heldItem)) {
-                if (SkillType.SWORDS.shouldProcess(target) && SkillType.SWORDS.getPermissions(player)) {
-                    processSwordCombat(target, player, event);
-                }
-            }
-            else if (ItemUtils.isAxe(heldItem)) {
-                if (SkillType.AXES.shouldProcess(target) && SkillType.AXES.getPermissions(player)) {
-                    processAxeCombat(target, player, event);
-                }
-            }
-            else if (ItemUtils.isUnarmed(heldItem)) {
-                if (SkillType.UNARMED.shouldProcess(target) && SkillType.UNARMED.getPermissions(player)) {
-                    processUnarmedCombat(target, player, event);
-                }
-            }
-        }
-
-        else if (entityType == EntityType.WOLF) {
-            Wolf wolf = (Wolf) damager;
-            AnimalTamer tamer = wolf.getOwner();
-
-            if (tamer != null && tamer instanceof Player && SkillType.TAMING.shouldProcess(target)) {
-                Player master = (Player) tamer;
-
-                if (UserManager.hasPlayerDataKey(master) && !Misc.isNPCEntity(master) && SkillType.TAMING.getPermissions(master)) {
-                    processTamingCombat(target, master, wolf, event);
-                }
-            }
-        }
-        else if (entityType == EntityType.ARROW) {
-            Arrow arrow = (Arrow) damager;
-            ProjectileSource projectileSource = arrow.getShooter();
-
-            // Deflect belongs to the defender's Unarmed skill. Skeleton
-            // arrows use PvE and player arrows use PvP regardless of Archery.
-            if (target instanceof Player && projectileSource instanceof LivingEntity
-                    && SkillType.UNARMED.shouldProcess((LivingEntity) projectileSource)
-                    && !Misc.isNPCEntity((LivingEntity) projectileSource) && UserManager.hasPlayerDataKey(target)
-                    && SkillType.UNARMED.getPermissions((Player) target)) {
-                UnarmedManager unarmed = UserManager.getPlayer((Player) target).getUnarmedManager();
-                if (unarmed.canDeflect() && unarmed.deflectCheck()) {
+            if (heldItem != null && heldItem.getType() == Material.BONE) {
+                McMMOPlayer profile = UserManager.getPlayerIfLoaded(player);
+                if (profile != null && SkillType.TAMING.getPermissions(player) && profile.getTamingManager().canUseBeastLore()) {
+                    profile.getTamingManager().beastLore(target);
                     event.setCancelled(true);
                     return;
                 }
             }
-
-            if (projectileSource instanceof Player && UserManager.hasPlayerDataKey((Player) projectileSource)) {
-                Player player = (Player) projectileSource;
-
-                if (!Misc.isNPCEntity(player) && SkillType.ARCHERY.shouldProcess(target) && SkillType.ARCHERY.getPermissions(player)) {
-                    processArcheryCombat(target, player, event, arrow);
+        }
+        else if (entityType == EntityType.WOLF) {
+            Wolf wolf = (Wolf) damager;
+            AnimalTamer tamer = wolf.getOwner();
+            if (tamer instanceof Player && SkillType.TAMING.shouldProcess(target)) {
+                Player master = (Player) tamer;
+                McMMOPlayer profile = UserManager.getPlayerIfLoaded(master);
+                if (profile != null && !Misc.isNPCEntity(master) && SkillType.TAMING.getPermissions(master)) {
+                    processTamingCombat(target, profile, wolf, event);
                 }
-
-                if (target.getType() != EntityType.CREEPER && !Misc.isNPCEntity(player)
+            }
+        }
+        else if (entityType == EntityType.ARROW && target.getType() != EntityType.CREEPER) {
+            ProjectileSource shooter = ((Arrow) damager).getShooter();
+            if (shooter instanceof Player) {
+                Player player = (Player) shooter;
+                McMMOPlayer profile = UserManager.getPlayerIfLoaded(player);
+                if (profile != null && !Misc.isNPCEntity(player)
                         && SkillType.TAMING.shouldProcess(target) && SkillType.TAMING.getPermissions(player)) {
-                    McMMOPlayer skillPlayer = UserManager.getPlayer(player);
-                    TamingManager tamingManager = skillPlayer.getTamingManager();
-                    tamingManager.attackTarget(target);
+                    profile.getTamingManager().attackTarget(target);
                 }
             }
         }
@@ -291,26 +119,14 @@ public final class CombatUtils {
             }
 
             Player player = (Player) target;
-            if (!UserManager.hasPlayerDataKey(player)) {
+            McMMOPlayer skillPlayer = UserManager.getPlayerIfLoaded(player);
+            if (skillPlayer == null) {
                 return;
             }
-            McMMOPlayer skillPlayer = UserManager.getPlayer(player);
             AcrobaticsManager acrobaticsManager = skillPlayer.getAcrobaticsManager();
 
             if (SkillType.ACROBATICS.getPermissions(player) && acrobaticsManager.canDodge(attacker)) {
                 event.setDamage(acrobaticsManager.dodgeCheck(event.getDamage()));
-            }
-
-            if (ItemUtils.isSword(player.getItemInHand())) {
-                if (!SkillType.SWORDS.shouldProcess(attacker) || !SkillType.SWORDS.getPermissions(player)) {
-                    return;
-                }
-
-                SwordsManager swordsManager = skillPlayer.getSwordsManager();
-
-                if (swordsManager.canUseCounterAttack(damager)) {
-                    swordsManager.counterAttackChecks((LivingEntity) damager, event.getDamage());
-                }
             }
         }
     }
@@ -375,68 +191,8 @@ public final class CombatUtils {
         }
     }
 
-    /**
-     * Apply Area-of-Effect ability actions.
-     *
-     * @param attacker The attacking player
-     * @param target The defending entity
-     * @param damage The initial damage amount
-     * @param type The type of skill being used
-     */
-    public static void applyAbilityAoE(Player attacker, LivingEntity target, double damage, Map<DamageModifier, Double> modifiers, SkillType type) {
-        if (!type.shouldProcess(target)) {
-            return;
-        }
-        int numberOfTargets = getTier(attacker.getItemInHand()); // The higher the weapon tier, the more targets you hit
-        double damageAmount = Math.max(damage, 1);
-
-        for (Entity entity : target.getNearbyEntities(2.5, 2.5, 2.5)) {
-            if (numberOfTargets <= 0) {
-                break;
-            }
-
-            // Check the individual target before even firing the PvP damage probe.
-            if (!(entity instanceof LivingEntity) || !type.shouldProcess(entity)
-                    || Misc.isNPCEntity(entity) || !shouldBeAffected(attacker, entity)) {
-                continue;
-            }
-
-            LivingEntity livingEntity = (LivingEntity) entity;
-            if (livingEntity.isDead()) continue;
-
-            // Probe the actual amount once. A cancelled hit must not apply
-            // bleeding, display a hit, or consume a slot in the target limit.
-            double allowed = callFakeDamageEvent(attacker, livingEntity, DamageCause.ENTITY_ATTACK, damageAmount);
-            if (!(allowed > 0) || !Double.isFinite(allowed) || livingEntity.isDead()) continue;
-            EventUtils.callFakeArmSwingEvent(attacker);
-
-            switch (type) {
-                case SWORDS:
-                    if (entity instanceof Player) {
-                        ((Player) entity).sendMessage(LocaleLoader.getString("Swords.Combat.SS.Struck"));
-                    }
-
-                    BleedTimerTask.add(livingEntity, Swords.serratedStrikesBleedTicks);
-                    break;
-
-                case AXES:
-                    if (entity instanceof Player) {
-                        ((Player) entity).sendMessage(LocaleLoader.getString("Axes.Combat.SS.Struck"));
-                    }
-
-                    break;
-
-                default:
-                    break;
-            }
-
-            livingEntity.damage(allowed);
-            numberOfTargets--;
-        }
-    }
-
     public static void startGainXp(McMMOPlayer skillPlayer, LivingEntity target, SkillType skillType) {
-        startGainXp(skillPlayer, target, skillType, 1.0, null);
+        startGainXp(skillPlayer, target, skillType, null);
     }
 
     /**
@@ -446,13 +202,12 @@ public final class CombatUtils {
      * @param target The defending entity
      * @param skillType The skill being used
      */
-    private static void startGainXp(McMMOPlayer skillPlayer, LivingEntity target, SkillType skillType, double multiplier, EntityDamageEvent hit) {
+    private static void startGainXp(McMMOPlayer skillPlayer, LivingEntity target, SkillType skillType, EntityDamageEvent hit) {
         if (!skillType.shouldProcess(target)) {
             return;
         }
         double baseXP = 0;
-        // Keep a wolf's existing Taming XP source. Weapon skills classify
-        // tamed targets consistently with their PvP/PvE ability checks.
+        // Wolf attacks earn PvP XP only for hits on players.
         boolean pvp = skillType == SkillType.TAMING ? target instanceof Player : SkillType.isPvpTarget(target);
         XPGainReason xpGainReason = pvp ? XPGainReason.PVP : XPGainReason.PVE;
 
@@ -546,40 +301,9 @@ public final class CombatUtils {
             baseXP *= 10;
         }
 
-        baseXP *= multiplier;
-
         if (baseXP != 0) {
             new AwardCombatXpTask(skillPlayer, skillType, baseXP, target, xpGainReason, hit).runTaskLater(MCMMO.p, 0);
         }
-    }
-
-    /**
-     * Check to see if the given LivingEntity should be affected by a combat ability.
-     *
-     * @param player The attacking Player
-     * @param entity The defending Entity
-     * @return true if the Entity should be damaged, false otherwise.
-     */
-    private static boolean shouldBeAffected(Player player, Entity entity) {
-        if (entity instanceof Player) {
-            Player defender = (Player) entity;
-
-            if (!defender.getWorld().getPVP() || defender == player || !UserManager.hasPlayerDataKey(defender)
-                    || UserManager.getPlayer(defender).getGodMode()) {
-                return false;
-            }
-
-            // Vanished players should not be able to get hit by AoE effects
-            if (!player.canSee(defender)) {
-                return false;
-            }
-
-        }
-        else if (entity instanceof Tameable && isFriendlyPet(player, (Tameable) entity)) {
-            return false;
-        }
-
-        return true;
     }
 
     /**
@@ -642,15 +366,6 @@ public final class CombatUtils {
         return damageEvent.getFinalDamage();
     }
 
-    private static Map<DamageModifier, Double> getModifiers(EntityDamageEvent event) {
-        Map<DamageModifier, Double> modifiers = new HashMap<DamageModifier, Double>();
-        for (DamageModifier modifier : DamageModifier.values()) {
-            modifiers.put(modifier, event.getDamage(modifier));
-        }
-
-        return modifiers;
-    }
-
     private static Map<DamageModifier, Double> getScaledModifiers(double damage, Map<DamageModifier, Double> modifiers) {
         Map<DamageModifier, Double> scaledModifiers = new HashMap<DamageModifier, Double>();
 
@@ -688,37 +403,6 @@ public final class CombatUtils {
         }
 
         return event;
-    }
-
-    /**
-     * Get the upgrade tier of the item in hand.
-     *
-     * @param inHand The item to check the tier of
-     * @return the tier of the item
-     */
-    private static int getTier(ItemStack inHand) {
-        int tier = 0;
-
-        if (ItemUtils.isWoodTool(inHand)) {
-            tier = 1;
-        }
-        else if (ItemUtils.isStoneTool(inHand)) {
-            tier = 2;
-        }
-        else if (ItemUtils.isIronTool(inHand)) {
-            tier = 3;
-        }
-        else if (ItemUtils.isGoldTool(inHand)) {
-            tier = 1;
-        }
-        else if (ItemUtils.isDiamondTool(inHand)) {
-            tier = 4;
-        }
-        else if (MCMMO.getModManager().isCustomTool(inHand)) {
-            tier = MCMMO.getModManager().getTool(inHand).getTier();
-        }
-
-        return tier;
     }
 
     public static void handleHealthbars(Entity attacker, LivingEntity target, double damage) {

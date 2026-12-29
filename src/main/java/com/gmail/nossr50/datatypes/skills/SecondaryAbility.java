@@ -10,17 +10,6 @@ public enum SecondaryAbility {
     CATALYSIS,
     CONCOCTIONS,
 
-    /* ARCHERY */
-    DAZE,
-    RETRIEVE,
-    SKILL_SHOT,
-
-    /* Axes */
-    ARMOR_IMPACT,
-    AXE_MASTERY,
-    CRITICAL_HIT,
-    GREATER_IMPACT,
-
     /* Excavation */
     EXCAVATION_TREASURE_HUNTER,
 
@@ -57,10 +46,6 @@ public enum SecondaryAbility {
     FUEL_EFFICIENCY,
     SECOND_SMELT,
 
-    /* Swords */
-    BLEED,
-    COUNTER,
-
     /* Taming */
     BEAST_LORE,
     CALL_OF_THE_WILD,
@@ -72,13 +57,6 @@ public enum SecondaryAbility {
     SHOCK_PROOF,
     THICK_FUR,
     PUMMEL,
-
-    /* Unarmed */
-    BLOCK_CRACKER,
-    DEFLECT,
-    DISARM,
-    IRON_ARM,
-    IRON_GRIP,
 
     /* Woodcutting */
     LEAF_BLOWER,

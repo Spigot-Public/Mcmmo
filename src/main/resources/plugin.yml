@@ -1,14 +1,6 @@
 name: MCMMO
 version: ${project.version}
-description: >
-  The goal of MCMMO is to take core Minecraft game mechanics and expand them into
-  add an extensive and quality RPG experience. Everything in MCMMO has been carefully
-  thought out and is constantly being improved upon. Currently, MCMMO adds thirteen
-  unique skills to train and level in. Each of these skills is highly customizable
-  through our configuration files, allowing server admins to tweak MCMMO to best suit
-  the needs of his or her server. Know that the MCMMO team is dedicated to providing
-  an ever-evolving experience, and that we carefully read all feedback and bug reports
-  in order to evaluate and balance the mechanics of MCMMO in every update.
+description: Nine primary RPG skills and two derived skills for Minecraft.
 
 author: nossr50
 authors: [DebuffPvP, GJ, NuclearW, bm01, Glitchfinder, TfT_02, t00thpick1, Riking]
@@ -70,15 +62,7 @@ commands:
         description: Detailed MCMMO skill info
     woodcutting:
         description: Detailed MCMMO skill info
-    axes:
-        description: Detailed MCMMO skill info
-    archery:
-        description: Detailed MCMMO skill info
-    swords:
-        description: Detailed MCMMO skill info
     taming:
-        description: Detailed MCMMO skill info
-    unarmed:
         description: Detailed MCMMO skill info
     acrobatics:
         description: Detailed MCMMO skill info
@@ -121,12 +105,6 @@ permissions:
     mcmmo.unlock.alchemy:
         description: Allow Alchemy without purchasing it in /redeem.
         default: false
-    mcmmo.unlock.archery:
-        description: Allow Archery without purchasing it in /redeem when enabled.
-        default: false
-    mcmmo.unlock.axes:
-        description: Allow Axes without purchasing it in /redeem when enabled.
-        default: false
     mcmmo.unlock.excavation:
         description: Allow Excavation without purchasing it in /redeem.
         default: false
@@ -142,14 +120,8 @@ permissions:
     mcmmo.unlock.repair:
         description: Allow Repair without purchasing it in /redeem.
         default: false
-    mcmmo.unlock.swords:
-        description: Allow Swords without purchasing it in /redeem when enabled.
-        default: false
     mcmmo.unlock.taming:
         description: Allow Taming without purchasing it in /redeem.
-        default: false
-    mcmmo.unlock.unarmed:
-        description: Allow Unarmed without purchasing it in /redeem when enabled.
         default: false
     mcmmo.unlock.woodcutting:
         description: Allow Woodcutting without purchasing it in /redeem.
@@ -180,8 +152,6 @@ permissions:
         children:
             mcmmo.ability.acrobatics.all: true
             mcmmo.ability.alchemy.all: true
-            mcmmo.ability.archery.all: true
-            mcmmo.ability.axes.all: true
             mcmmo.ability.excavation.all: true
             mcmmo.ability.fishing.all: true
             mcmmo.ability.herbalism.all: true
@@ -189,9 +159,7 @@ permissions:
             mcmmo.ability.repair.all: true
             mcmmo.ability.salvage.all: true
             mcmmo.ability.smelting.all: true
-            mcmmo.ability.swords.all: true
             mcmmo.ability.taming.all: true
-            mcmmo.ability.unarmed.all: true
             mcmmo.ability.woodcutting.all: true
     mcmmo.ability.acrobatics.*:
         default: false
@@ -224,46 +192,6 @@ permissions:
         description: Allows access to the Catalysis ability
     mcmmo.ability.alchemy.concoctions:
         description: Allows access to the Concoctions ability
-    mcmmo.ability.archery.*:
-        default: false
-        description: Allows access to all Archery abilities
-        children:
-            mcmmo.ability.archery.all: true
-    mcmmo.ability.archery.all:
-        description: Allows access to all Archery abilities
-        children:
-            mcmmo.ability.archery.skillshot: true
-            mcmmo.ability.archery.daze: true
-            mcmmo.ability.archery.retrieve: true
-    mcmmo.ability.archery.skillshot:
-        description: Allows bonus damage from the Archery SkillShot ability
-    mcmmo.ability.archery.daze:
-        description: Allows access to the Daze ability
-    mcmmo.ability.archery.retrieve:
-        description: Allows tracking & retrieval of arrows
-    mcmmo.ability.axes.*:
-        default: false
-        description: Allows access to all Axes abilities
-        children:
-            mcmmo.ability.axes.all: true
-    mcmmo.ability.axes.all:
-        description: Allows access to all Axes abilities
-        children:
-            mcmmo.ability.axes.axemastery: true
-            mcmmo.ability.axes.criticalhit: true
-            mcmmo.ability.axes.greaterimpact: true
-            mcmmo.ability.axes.armorimpact: true
-            mcmmo.ability.axes.skullsplitter: true
-    mcmmo.ability.axes.axemastery:
-        description: Allows bonus damage from Axes
-    mcmmo.ability.axes.criticalhit:
-        description: Allows access to the Critical Hit ability
-    mcmmo.ability.axes.greaterimpact:
-        description: Allows access to the Greater Impact ability
-    mcmmo.ability.axes.armorimpact:
-        description: Allows access to the Impact ability
-    mcmmo.ability.axes.skullsplitter:
-        description: Allows access to the Skull Splitter ability
     mcmmo.ability.excavation.*:
         default: false
         description: Allows access to all Excavation abilities
@@ -533,23 +461,6 @@ permissions:
         description: Allows access to the Second Smelt ability
     mcmmo.ability.smelting.vanillaxpboost:
         description: Allows vanilla XP boost from Smelting
-    mcmmo.ability.swords.*:
-        default: false
-        description: Allows access to all Swords abilities
-        children:
-            mcmmo.ability.swords.all: true
-    mcmmo.ability.swords.all:
-        description: Allows access to all Swords abilities
-        children:
-            mcmmo.ability.swords.bleed: true
-            mcmmo.ability.swords.counter: true
-            mcmmo.ability.swords.serratedstrikes: true
-    mcmmo.ability.swords.bleed:
-        description: Allows access to the Bleed ability
-    mcmmo.ability.swords.counter:
-        description: Allows access to the Counter Attack ability
-    mcmmo.ability.swords.serratedstrikes:
-        description: Allows access to the Serrated Strikes ability
     mcmmo.ability.taming.*:
         default: false
         description: Allows access to all Taming abilities
@@ -611,32 +522,6 @@ permissions:
         description: Allows access to the Thick Fur ability
     mcmmo.ability.taming.pummel:
         description: Allows access to the Pummel ability
-    mcmmo.ability.unarmed.*:
-        default: false
-        description: Allows access to all Unarmed abilities
-        children:
-            mcmmo.ability.unarmed.all: true
-    mcmmo.ability.unarmed.all:
-        description: Allows access to all Unarmed abilities
-        children:
-            mcmmo.ability.unarmed.berserk: true
-            mcmmo.ability.unarmed.blockcracker: true
-            mcmmo.ability.unarmed.ironarm: true
-            mcmmo.ability.unarmed.deflect: true
-            mcmmo.ability.unarmed.disarm: true
-            mcmmo.ability.unarmed.irongrip: true
-    mcmmo.ability.unarmed.berserk:
-        description: Allows access to the Berserker ability
-    mcmmo.ability.unarmed.blockcracker:
-        description: Allows access to the Block Cracker ability
-    mcmmo.ability.unarmed.ironarm:
-        description: Allows bonus damage from the Iron Arm ability
-    mcmmo.ability.unarmed.deflect:
-        description: Allows access to the Deflect ability
-    mcmmo.ability.unarmed.disarm:
-        description: Allows access to the Disarm ability
-    mcmmo.ability.unarmed.irongrip:
-        description: Allows access to the Iron Grip ability
     mcmmo.ability.woodcutting.*:
         default: false
         description: Allows access to all Woodcutting abilities
@@ -713,8 +598,6 @@ permissions:
         children:
             mcmmo.commands.acrobatics: true
             mcmmo.commands.alchemy: true
-            mcmmo.commands.archery: true
-            mcmmo.commands.axes: true
             mcmmo.commands.excavation: true
             mcmmo.commands.fishing: true
             mcmmo.commands.herbalism: true
@@ -726,9 +609,7 @@ permissions:
             mcmmo.commands.repair: true
             mcmmo.commands.salvage: true
             mcmmo.commands.smelting: true
-            mcmmo.commands.swords: true
             mcmmo.commands.taming: true
-            mcmmo.commands.unarmed: true
             mcmmo.commands.woodcutting: true
     mcmmo.commands.defaultsop:
         description: Implies all default op mcmmo.commands permissions.
@@ -771,10 +652,6 @@ permissions:
         description: Allows access to the addxp command for other players
     mcmmo.commands.alchemy:
         description: Allows access to the alchemy command
-    mcmmo.commands.archery:
-        description: Allows access to the archery command
-    mcmmo.commands.axes:
-        description: Allows access to the axes command
     mcmmo.commands.excavation:
         description: Allows access to the excavation command
     mcmmo.commands.fishing:
@@ -903,8 +780,6 @@ permissions:
             mcmmo.commands.mctop: true
             mcmmo.commands.mctop.acrobatics: true
             mcmmo.commands.mctop.alchemy: true
-            mcmmo.commands.mctop.archery: true
-            mcmmo.commands.mctop.axes: true
             mcmmo.commands.mctop.excavation: true
             mcmmo.commands.mctop.fishing: true
             mcmmo.commands.mctop.herbalism: true
@@ -912,9 +787,7 @@ permissions:
             mcmmo.commands.mctop.repair: true
             mcmmo.commands.mctop.salvage: true
             mcmmo.commands.mctop.smelting: true
-            mcmmo.commands.mctop.swords: true
             mcmmo.commands.mctop.taming: true
-            mcmmo.commands.mctop.unarmed: true
             mcmmo.commands.mctop.woodcutting: true
     mcmmo.commands.mctop:
         description: Allows access to the mctop command. Requires mcmmo.commands.player.
@@ -922,10 +795,6 @@ permissions:
         description: Allows access to the mctop command for acrobatics
     mcmmo.commands.mctop.alchemy:
         description: Allows access to the mctop command for alchemy
-    mcmmo.commands.mctop.archery:
-        description: Allows access to the mctop command for archery
-    mcmmo.commands.mctop.axes:
-        description: Allows access to the mctop command for axes
     mcmmo.commands.mctop.excavation:
         description: Allows access to the mctop command for excavation
     mcmmo.commands.mctop.fishing:
@@ -940,12 +809,8 @@ permissions:
         description: Allows access to the mctop command for salvage
     mcmmo.commands.mctop.smelting:
         description: Allows access to the mctop command for smelting
-    mcmmo.commands.mctop.swords:
-        description: Allows access to the mctop command for swords
     mcmmo.commands.mctop.taming:
         description: Allows access to the mctop command for taming
-    mcmmo.commands.mctop.unarmed:
-        description: Allows access to the mctop command for unarmed
     mcmmo.commands.mctop.woodcutting:
         description: Allows access to the mctop command for woodcutting
     mcmmo.commands.mining:
@@ -982,8 +847,6 @@ permissions:
             mcmmo.commands.skillreset: true
             mcmmo.commands.skillreset.acrobatics: true
             mcmmo.commands.skillreset.alchemy: true
-            mcmmo.commands.skillreset.archery: true
-            mcmmo.commands.skillreset.axes: true
             mcmmo.commands.skillreset.excavation: true
             mcmmo.commands.skillreset.fishing: true
             mcmmo.commands.skillreset.herbalism: true
@@ -992,9 +855,7 @@ permissions:
             mcmmo.commands.skillreset.repair: true
             mcmmo.commands.skillreset.salvage: true
             mcmmo.commands.skillreset.smelting: true
-            mcmmo.commands.skillreset.swords: true
             mcmmo.commands.skillreset.taming: true
-            mcmmo.commands.skillreset.unarmed: true
             mcmmo.commands.skillreset.woodcutting: true
     mcmmo.commands.skillreset:
         description: Allows access to the skillreset command
@@ -1002,10 +863,6 @@ permissions:
         description: Allows access to the skillreset command for acrobatics
     mcmmo.commands.skillreset.alchemy:
         description: Allows access to the skillreset command for alchemy
-    mcmmo.commands.skillreset.archery:
-        description: Allows access to the skillreset command for archery
-    mcmmo.commands.skillreset.axes:
-        description: Allows access to the skillreset command for axes
     mcmmo.commands.skillreset.excavation:
         description: Allows access to the skillreset command for excavation
     mcmmo.commands.skillreset.fishing:
@@ -1025,8 +882,6 @@ permissions:
             mcmmo.commands.skillreset.others: true
             mcmmo.commands.skillreset.others.acrobatics: true
             mcmmo.commands.skillreset.others.alchemy: true
-            mcmmo.commands.skillreset.others.archery: true
-            mcmmo.commands.skillreset.others.axes: true
             mcmmo.commands.skillreset.others.excavation: true
             mcmmo.commands.skillreset.others.fishing: true
             mcmmo.commands.skillreset.others.herbalism: true
@@ -1034,9 +889,7 @@ permissions:
             mcmmo.commands.skillreset.others.repair: true
             mcmmo.commands.skillreset.others.salvage: true
             mcmmo.commands.skillreset.others.smelting: true
-            mcmmo.commands.skillreset.others.swords: true
             mcmmo.commands.skillreset.others.taming: true
-            mcmmo.commands.skillreset.others.unarmed: true
             mcmmo.commands.skillreset.others.woodcutting: true
     mcmmo.commands.skillreset.others:
         description: Allows access to the skillreset command for other players
@@ -1044,10 +897,6 @@ permissions:
         description: Allows access to the skillreset command for acrobatics for other players
     mcmmo.commands.skillreset.others.alchemy:
         description: Allows access to the skillreset command for alchemy for other players
-    mcmmo.commands.skillreset.others.archery:
-        description: Allows access to the skillreset command for archery for other players
-    mcmmo.commands.skillreset.others.axes:
-        description: Allows access to the skillreset command for axes for other players
     mcmmo.commands.skillreset.others.excavation:
         description: Allows access to the skillreset command for excavation for other players
     mcmmo.commands.skillreset.others.fishing:
@@ -1062,12 +911,8 @@ permissions:
         description: Allows access to the skillreset command for salvage for other players
     mcmmo.commands.skillreset.others.smelting:
         description: Allows access to the skillreset command for smelting for other players
-    mcmmo.commands.skillreset.others.swords:
-        description: Allows access to the skillreset command for swords for other players
     mcmmo.commands.skillreset.others.taming:
         description: Allows access to the skillreset command for taming for other players
-    mcmmo.commands.skillreset.others.unarmed:
-        description: Allows access to the skillreset command for unarmed for other players
     mcmmo.commands.skillreset.others.woodcutting:
         description: Allows access to the skillreset command for woodcutting for other players
     mcmmo.commands.skillreset.repair:
@@ -1076,24 +921,16 @@ permissions:
         description: Allows access to the skillreset command for smelting
     mcmmo.commands.skillreset.smelting:
         description: Allows access to the skillreset command for smelting
-    mcmmo.commands.skillreset.swords:
-        description: Allows access to the skillreset command for swords
     mcmmo.commands.skillreset.taming:
         description: Allows access to the skillreset command for taming
-    mcmmo.commands.skillreset.unarmed:
-        description: Allows access to the skillreset command for unarmed
     mcmmo.commands.skillreset.woodcutting:
         description: Allows access to the skillreset command for woodcutting
     mcmmo.commands.salvage:
         description: Allows access to the salvage command
     mcmmo.commands.smelting:
         description: Allows access to the smelting command
-    mcmmo.commands.swords:
-        description: Allows access to the swords command
     mcmmo.commands.taming:
         description: Allows access to the taming command
-    mcmmo.commands.unarmed:
-        description: Allows access to the unarmed command
     mcmmo.commands.vampirism.*:
         default: false
         description: Implies access to all mcmmo.commands.vampirism permissions
@@ -1226,8 +1063,6 @@ permissions:
         children:
             mcmmo.perks.lucky.acrobatics: true
             mcmmo.perks.lucky.alchemy: true
-            mcmmo.perks.lucky.archery: true
-            mcmmo.perks.lucky.axes: true
             mcmmo.perks.lucky.excavation: true
             mcmmo.perks.lucky.fishing: true
             mcmmo.perks.lucky.herbalism: true
@@ -1235,9 +1070,7 @@ permissions:
             mcmmo.perks.lucky.repair: true
             mcmmo.perks.lucky.salvage: true
             mcmmo.perks.lucky.smelting: true
-            mcmmo.perks.lucky.swords: true
             mcmmo.perks.lucky.taming: true
-            mcmmo.perks.lucky.unarmed: true
             mcmmo.perks.lucky.woodcutting: true
     mcmmo.perks.lucky.acrobatics:
         default: false
@@ -1245,12 +1078,6 @@ permissions:
     mcmmo.perks.lucky.alchemy:
         default: false
         description: Gives Alchemy abilities & skills a 33.3% better chance to activate.
-    mcmmo.perks.lucky.archery:
-        default: false
-        description: Gives Archery abilities & skills a 33.3% better chance to activate.
-    mcmmo.perks.lucky.axes:
-        default: false
-        description: Gives Axes abilities & skills a 33.3% better chance to activate.
     mcmmo.perks.lucky.excavation:
         default: false
         description: Gives Excavation abilities & skills a 33.3% better chance to activate.
@@ -1272,15 +1099,9 @@ permissions:
     mcmmo.perks.lucky.smelting:
         default: false
         description: Gives Smelting abilities & skills a 33.3% better chance to activate.
-    mcmmo.perks.lucky.swords:
-        default: false
-        description: Gives Swords abilities & skills a 33.3% better chance to activate.
     mcmmo.perks.lucky.taming:
         default: false
         description: Gives Taming abilities & skills a 33.3% better chance to activate.
-    mcmmo.perks.lucky.unarmed:
-        default: false
-        description: Gives Unarmed abilities & skills a 33.3% better chance to activate.
     mcmmo.perks.lucky.woodcutting:
         default: false
         description: Gives Woodcutting abilities & skills a 33.3% better chance to activate.
@@ -1316,17 +1137,13 @@ permissions:
         children:
             mcmmo.perks.xp.150percentboost.acrobatics: true
             mcmmo.perks.xp.150percentboost.alchemy: true
-            mcmmo.perks.xp.150percentboost.archery: true
-            mcmmo.perks.xp.150percentboost.axes: true
             mcmmo.perks.xp.150percentboost.excavation: true
             mcmmo.perks.xp.150percentboost.fishing: true
             mcmmo.perks.xp.150percentboost.herbalism: true
             mcmmo.perks.xp.150percentboost.mining: true
             mcmmo.perks.xp.150percentboost.repair: true
             mcmmo.perks.xp.150percentboost.smelting: true
-            mcmmo.perks.xp.150percentboost.swords: true
             mcmmo.perks.xp.150percentboost.taming: true
-            mcmmo.perks.xp.150percentboost.unarmed: true
             mcmmo.perks.xp.150percentboost.woodcutting: true
     mcmmo.perks.xp.150percentboost.acrobatics:
         default: false
@@ -1334,12 +1151,6 @@ permissions:
     mcmmo.perks.xp.150percentboost.alchemy:
         default: false
         description: Multiplies incoming Alchemy XP by 2.5
-    mcmmo.perks.xp.150percentboost.archery:
-        default: false
-        description: Multiplies incoming Archery XP by 2.5
-    mcmmo.perks.xp.150percentboost.axes:
-        default: false
-        description: Multiplies incoming Axes XP by 2.5
     mcmmo.perks.xp.150percentboost.excavation:
         default: false
         description: Multiplies incoming Excavation XP by 2.5
@@ -1358,15 +1169,9 @@ permissions:
     mcmmo.perks.xp.150percentboost.smelting:
         default: false
         description: Multiplies incoming Smelting XP by 2.5
-    mcmmo.perks.xp.150percentboost.swords:
-        default: false
-        description: Multiplies incoming Swords XP by 2.5
     mcmmo.perks.xp.150percentboost.taming:
         default: false
         description: Multiplies incoming Taming XP by 2.5
-    mcmmo.perks.xp.150percentboost.unarmed:
-        default: false
-        description: Multiplies incoming Unarmed XP by 2.5
     mcmmo.perks.xp.150percentboost.woodcutting:
         default: false
         description: Multiplies incoming Woodcutting XP by 2.5
@@ -1386,17 +1191,13 @@ permissions:
         children:
             mcmmo.perks.xp.50percentboost.acrobatics: true
             mcmmo.perks.xp.50percentboost.alchemy: true
-            mcmmo.perks.xp.50percentboost.archery: true
-            mcmmo.perks.xp.50percentboost.axes: true
             mcmmo.perks.xp.50percentboost.excavation: true
             mcmmo.perks.xp.50percentboost.fishing: true
             mcmmo.perks.xp.50percentboost.herbalism: true
             mcmmo.perks.xp.50percentboost.mining: true
             mcmmo.perks.xp.50percentboost.repair: true
             mcmmo.perks.xp.50percentboost.smelting: true
-            mcmmo.perks.xp.50percentboost.swords: true
             mcmmo.perks.xp.50percentboost.taming: true
-            mcmmo.perks.xp.50percentboost.unarmed: true
             mcmmo.perks.xp.50percentboost.woodcutting: true
     mcmmo.perks.xp.50percentboost.acrobatics:
         default: false
@@ -1404,12 +1205,6 @@ permissions:
     mcmmo.perks.xp.50percentboost.alchemy:
         default: false
         description: Multiplies incoming Acrobatics XP by 1.5
-    mcmmo.perks.xp.50percentboost.archery:
-        default: false
-        description: Multiplies incoming Archery XP by 1.5
-    mcmmo.perks.xp.50percentboost.axes:
-        default: false
-        description: Multiplies incoming Axes XP by 1.5
     mcmmo.perks.xp.50percentboost.excavation:
         default: false
         description: Multiplies incoming Excavation XP by 1.5
@@ -1428,15 +1223,9 @@ permissions:
     mcmmo.perks.xp.50percentboost.smelting:
         default: false
         description: Multiplies incoming Smelting XP by 1.5
-    mcmmo.perks.xp.50percentboost.swords:
-        default: false
-        description: Multiplies incoming Swords XP by 1.5
     mcmmo.perks.xp.50percentboost.taming:
         default: false
         description: Multiplies incoming Taming XP by 1.5
-    mcmmo.perks.xp.50percentboost.unarmed:
-        default: false
-        description: Multiplies incoming Unarmed XP by 1.5
     mcmmo.perks.xp.50percentboost.woodcutting:
         default: false
         description: Multiplies incoming Woodcutting XP by 1.5
@@ -1456,17 +1245,13 @@ permissions:
         children:
             mcmmo.perks.xp.10percentboost.acrobatics: true
             mcmmo.perks.xp.10percentboost.alchemy: true
-            mcmmo.perks.xp.10percentboost.archery: true
-            mcmmo.perks.xp.10percentboost.axes: true
             mcmmo.perks.xp.10percentboost.excavation: true
             mcmmo.perks.xp.10percentboost.fishing: true
             mcmmo.perks.xp.10percentboost.herbalism: true
             mcmmo.perks.xp.10percentboost.mining: true
             mcmmo.perks.xp.10percentboost.repair: true
             mcmmo.perks.xp.10percentboost.smelting: true
-            mcmmo.perks.xp.10percentboost.swords: true
             mcmmo.perks.xp.10percentboost.taming: true
-            mcmmo.perks.xp.10percentboost.unarmed: true
             mcmmo.perks.xp.10percentboost.woodcutting: true
     mcmmo.perks.xp.10percentboost.acrobatics:
         default: false
@@ -1474,12 +1259,6 @@ permissions:
     mcmmo.perks.xp.10percentboost.alchemy:
         default: false
         description: Multiplies incoming Acrobatics XP by 1.1
-    mcmmo.perks.xp.10percentboost.archery:
-        default: false
-        description: Multiplies incoming Archery XP by 1.1
-    mcmmo.perks.xp.10percentboost.axes:
-        default: false
-        description: Multiplies incoming Axes XP by 1.1
     mcmmo.perks.xp.10percentboost.excavation:
         default: false
         description: Multiplies incoming Excavation XP by 1.1
@@ -1498,15 +1277,9 @@ permissions:
     mcmmo.perks.xp.10percentboost.smelting:
         default: false
         description: Multiplies incoming Smelting XP by 1.1
-    mcmmo.perks.xp.10percentboost.swords:
-        default: false
-        description: Multiplies incoming Swords XP by 1.1
     mcmmo.perks.xp.10percentboost.taming:
         default: false
         description: Multiplies incoming Taming XP by 1.1
-    mcmmo.perks.xp.10percentboost.unarmed:
-        default: false
-        description: Multiplies incoming Unarmed XP by 1.1
     mcmmo.perks.xp.10percentboost.woodcutting:
         default: false
         description: Multiplies incoming Woodcutting XP by 1.1
@@ -1526,17 +1299,13 @@ permissions:
         children:
             mcmmo.perks.xp.customboost.acrobatics: true
             mcmmo.perks.xp.customboost.alchemy: true
-            mcmmo.perks.xp.customboost.archery: true
-            mcmmo.perks.xp.customboost.axes: true
             mcmmo.perks.xp.customboost.excavation: true
             mcmmo.perks.xp.customboost.fishing: true
             mcmmo.perks.xp.customboost.herbalism: true
             mcmmo.perks.xp.customboost.mining: true
             mcmmo.perks.xp.customboost.repair: true
             mcmmo.perks.xp.customboost.smelting: true
-            mcmmo.perks.xp.customboost.swords: true
             mcmmo.perks.xp.customboost.taming: true
-            mcmmo.perks.xp.customboost.unarmed: true
             mcmmo.perks.xp.customboost.woodcutting: true
     mcmmo.perks.xp.customboost.acrobatics:
         default: false
@@ -1544,12 +1313,6 @@ permissions:
     mcmmo.perks.xp.customboost.alchemy:
         default: false
         description: Multiplies incoming Acrobatics XP by the boost amount defined in the experience config
-    mcmmo.perks.xp.customboost.archery:
-        default: false
-        description: Multiplies incoming Archery XP by the boost amount defined in the experience config
-    mcmmo.perks.xp.customboost.axes:
-        default: false
-        description: Multiplies incoming Axes XP by the boost amount defined in the experience config
     mcmmo.perks.xp.customboost.excavation:
         default: false
         description: Multiplies incoming Excavation XP by the boost amount defined in the experience config
@@ -1568,15 +1331,9 @@ permissions:
     mcmmo.perks.xp.customboost.smelting:
         default: false
         description: Multiplies incoming Smelting XP by the boost amount defined in the experience config
-    mcmmo.perks.xp.customboost.swords:
-        default: false
-        description: Multiplies incoming Swords XP by the boost amount defined in the experience config
     mcmmo.perks.xp.customboost.taming:
         default: false
         description: Multiplies incoming Taming XP by the boost amount defined in the experience config
-    mcmmo.perks.xp.customboost.unarmed:
-        default: false
-        description: Multiplies incoming Unarmed XP by the boost amount defined in the experience config
     mcmmo.perks.xp.customboost.woodcutting:
         default: false
         description: Multiplies incoming Woodcutting XP by the boost amount defined in the experience config
@@ -1596,17 +1353,13 @@ permissions:
         children:
             mcmmo.perks.xp.double.acrobatics: true
             mcmmo.perks.xp.double.alchemy: true
-            mcmmo.perks.xp.double.archery: true
-            mcmmo.perks.xp.double.axes: true
             mcmmo.perks.xp.double.excavation: true
             mcmmo.perks.xp.double.fishing: true
             mcmmo.perks.xp.double.herbalism: true
             mcmmo.perks.xp.double.mining: true
             mcmmo.perks.xp.double.repair: true
             mcmmo.perks.xp.double.smelting: true
-            mcmmo.perks.xp.double.swords: true
             mcmmo.perks.xp.double.taming: true
-            mcmmo.perks.xp.double.unarmed: true
             mcmmo.perks.xp.double.woodcutting: true
     mcmmo.perks.xp.double.acrobatics:
         default: false
@@ -1614,12 +1367,6 @@ permissions:
     mcmmo.perks.xp.double.alchemy:
         default: false
         description: Doubles incoming Alchemy XP
-    mcmmo.perks.xp.double.archery:
-        default: false
-        description: Doubles incoming Archery XP
-    mcmmo.perks.xp.double.axes:
-        default: false
-        description: Doubles incoming Axes XP
     mcmmo.perks.xp.double.excavation:
         default: false
         description: Doubles incoming Excavation XP
@@ -1638,15 +1385,9 @@ permissions:
     mcmmo.perks.xp.double.smelting:
         default: false
         description: Doubles incoming Smelting XP
-    mcmmo.perks.xp.double.swords:
-        default: false
-        description: Doubles incoming Swords XP
     mcmmo.perks.xp.double.taming:
         default: false
         description: Doubles incoming Taming XP
-    mcmmo.perks.xp.double.unarmed:
-        default: false
-        description: Doubles incoming Unarmed XP
     mcmmo.perks.xp.double.woodcutting:
         default: false
         description: Doubles incoming Woodcutting XP
@@ -1666,17 +1407,13 @@ permissions:
         children:
             mcmmo.perks.xp.quadruple.acrobatics: true
             mcmmo.perks.xp.quadruple.alchemy: true
-            mcmmo.perks.xp.quadruple.archery: true
-            mcmmo.perks.xp.quadruple.axes: true
             mcmmo.perks.xp.quadruple.excavation: true
             mcmmo.perks.xp.quadruple.fishing: true
             mcmmo.perks.xp.quadruple.herbalism: true
             mcmmo.perks.xp.quadruple.mining: true
             mcmmo.perks.xp.quadruple.repair: true
             mcmmo.perks.xp.quadruple.smelting: true
-            mcmmo.perks.xp.quadruple.swords: true
             mcmmo.perks.xp.quadruple.taming: true
-            mcmmo.perks.xp.quadruple.unarmed: true
             mcmmo.perks.xp.quadruple.woodcutting: true
     mcmmo.perks.xp.quadruple.acrobatics:
         default: false
@@ -1684,12 +1421,6 @@ permissions:
     mcmmo.perks.xp.quadruple.alchemy:
         default: false
         description: Quadruples incoming Alchemy XP
-    mcmmo.perks.xp.quadruple.archery:
-        default: false
-        description: Quadruples incoming Archery XP
-    mcmmo.perks.xp.quadruple.axes:
-        default: false
-        description: Quadruples incoming Axes XP
     mcmmo.perks.xp.quadruple.excavation:
         default: false
         description: Quadruples incoming Excavation XP
@@ -1708,15 +1439,9 @@ permissions:
     mcmmo.perks.xp.quadruple.smelting:
         default: false
         description: Quadruples incoming Smelting XP
-    mcmmo.perks.xp.quadruple.swords:
-        default: false
-        description: Quadruples incoming Swords XP
     mcmmo.perks.xp.quadruple.taming:
         default: false
         description: Quadruples incoming Taming XP
-    mcmmo.perks.xp.quadruple.unarmed:
-        default: false
-        description: Quadruples incoming Unarmed XP
     mcmmo.perks.xp.quadruple.woodcutting:
         default: false
         description: Quadruples incoming Woodcutting XP
@@ -1736,17 +1461,13 @@ permissions:
         children:
             mcmmo.perks.xp.triple.acrobatics: true
             mcmmo.perks.xp.triple.alchemy: true
-            mcmmo.perks.xp.triple.archery: true
-            mcmmo.perks.xp.triple.axes: true
             mcmmo.perks.xp.triple.excavation: true
             mcmmo.perks.xp.triple.fishing: true
             mcmmo.perks.xp.triple.herbalism: true
             mcmmo.perks.xp.triple.mining: true
             mcmmo.perks.xp.triple.repair: true
             mcmmo.perks.xp.triple.smelting: true
-            mcmmo.perks.xp.triple.swords: true
             mcmmo.perks.xp.triple.taming: true
-            mcmmo.perks.xp.triple.unarmed: true
             mcmmo.perks.xp.triple.woodcutting: true
     mcmmo.perks.xp.triple.acrobatics:
         default: false
@@ -1754,12 +1475,6 @@ permissions:
     mcmmo.perks.xp.triple.alchemy:
         default: false
         description: Triples incoming Acrobatics XP
-    mcmmo.perks.xp.triple.archery:
-        default: false
-        description: Triples incoming Archery XP
-    mcmmo.perks.xp.triple.axes:
-        default: false
-        description: Triples incoming Axes XP
     mcmmo.perks.xp.triple.excavation:
         default: false
         description: Triples incoming Excavation XP
@@ -1778,15 +1493,9 @@ permissions:
     mcmmo.perks.xp.triple.smelting:
         default: false
         description: Triples incoming Smelting XP
-    mcmmo.perks.xp.triple.swords:
-        default: false
-        description: Triples incoming Swords XP
     mcmmo.perks.xp.triple.taming:
         default: false
         description: Triples incoming Taming XP
-    mcmmo.perks.xp.triple.unarmed:
-        default: false
-        description: Triples incoming Unarmed XP
     mcmmo.perks.xp.triple.woodcutting:
         default: false
         description: Triples incoming Woodcutting XP
@@ -1806,18 +1515,14 @@ permissions:
         children:
             mcmmo.skills.acrobatics: true
             mcmmo.skills.alchemy: true
-            mcmmo.skills.archery: true
-            mcmmo.skills.axes: true
             mcmmo.skills.excavation: true
             mcmmo.skills.fishing: true
             mcmmo.skills.herbalism: true
             mcmmo.skills.mining: true
             mcmmo.skills.repair: true
             mcmmo.skills.salvage: true
-            mcmmo.skills.swords: true
             mcmmo.skills.smelting: true
             mcmmo.skills.taming: true
-            mcmmo.skills.unarmed: true
             mcmmo.skills.woodcutting: true
     mcmmo.skills.acrobatics:
         description: Allows access to the Acrobatics skill
@@ -1829,16 +1534,6 @@ permissions:
         children:
             mcmmo.ability.alchemy.all: true
             mcmmo.commands.alchemy: true
-    mcmmo.skills.archery:
-        description: Allows access to the Archery skill
-        children:
-            mcmmo.ability.archery.all: true
-            mcmmo.commands.archery: true
-    mcmmo.skills.axes:
-        description: Allows access to the Axes skill
-        children:
-            mcmmo.ability.axes.all: true
-            mcmmo.commands.axes: true
     mcmmo.skills.excavation:
         description: Allows access to the Excavation skill
         children:
@@ -1874,21 +1569,11 @@ permissions:
         children:
             mcmmo.ability.smelting.all: true
             mcmmo.commands.smelting: true
-    mcmmo.skills.swords:
-        description: Allows access to the Swords skill
-        children:
-            mcmmo.ability.swords.all: true
-            mcmmo.commands.swords: true
     mcmmo.skills.taming:
         description: Allows access to the Taming skill
         children:
             mcmmo.ability.taming.all: true
             mcmmo.commands.taming: true
-    mcmmo.skills.unarmed:
-        description: Allows access to the Unarmed skill
-        children:
-            mcmmo.ability.unarmed.all: true
-            mcmmo.commands.unarmed: true
     mcmmo.skills.woodcutting:
         description: Allows access to the Woodcutting skill
         children:

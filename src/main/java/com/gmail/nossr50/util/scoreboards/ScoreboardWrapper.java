@@ -522,7 +522,7 @@ public class ScoreboardWrapper {
                 Player subject = MCMMO.p.getServer().getPlayerExact(newProfile.getPlayerName());
                 int powerLevel = 0;
                 for (SkillType skill : SkillType.NON_CHILD_SKILLS) { // Don't include child skills, makes the list too long
-                    if (subject == null ? !skill.isAvailable() : !skill.getPermissions(subject)) {
+                    if (subject != null && !skill.getPermissions(subject)) {
                         continue;
                     }
                     int level = newProfile.getSkillLevel(skill);
@@ -554,7 +554,7 @@ public class ScoreboardWrapper {
             player = MCMMO.p.getServer().getPlayerExact(targetPlayer);
         }
         for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
-            if (player == null ? !skill.isAvailable() : !skill.getPermissions(player)) {
+            if (player != null && !skill.getPermissions(player)) {
                 continue;
             }
 

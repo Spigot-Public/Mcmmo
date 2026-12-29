@@ -5,7 +5,6 @@ Pickaxes:
     X13261:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X5261
         Repair_Material_Pretty_Name: "Bronze Ingot"
@@ -18,7 +17,6 @@ Shovels:
     X13264:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X5261
         Repair_Material_Pretty_Name: "Bronze Ingot"

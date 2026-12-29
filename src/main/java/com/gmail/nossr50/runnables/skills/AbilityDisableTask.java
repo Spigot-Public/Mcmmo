@@ -29,20 +29,11 @@ public class AbilityDisableTask extends BukkitRunnable {
 
         Player player = skillPlayer.getPlayer();
 
-        switch (ability) {
-            case SUPER_BREAKER:
-            case GIGA_DRILL_BREAKER:
-                SkillUtils.handleAbilitySpeedDecrease(player);
-                // Fallthrough
-
-            case BERSERK:
-                if (Config.getInstance().getRefreshChunksEnabled()) {
-                    resendChunkRadiusAt(player, 1);
-                }
-                // Fallthrough
-
-            default:
-                break;
+        if (ability == AbilityType.SUPER_BREAKER || ability == AbilityType.GIGA_DRILL_BREAKER) {
+            SkillUtils.handleAbilitySpeedDecrease(player);
+            if (Config.getInstance().getRefreshChunksEnabled()) {
+                resendChunkRadiusAt(player, 1);
+            }
         }
 
         EventUtils.callAbilityDeactivateEvent(player, ability);

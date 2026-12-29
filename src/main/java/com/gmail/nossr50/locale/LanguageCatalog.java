@@ -71,7 +71,9 @@ final class LanguageCatalog {
                     else problems.add("Invalid legacy text for " + key + ". Using the default.");
                 });
                 for (Map.Entry<String, String> entry : edits.entrySet()) {
-                    String key = entry.getKey();
+                    String key = upgrade.currentKey(entry.getKey());
+                    // A custom translation under the new name always wins over its legacy copy.
+                    if (!key.equals(entry.getKey()) && edits.containsKey(key)) continue;
                     String text = entry.getValue();
                     if (old != null && text.equals(old.get(key))) continue;
                     String template = defaults.get(key);

@@ -44,7 +44,7 @@ final class SqlAccounts {
         }
     }
 
-    /** The expression is an internal skill column or the sum of enabled skill columns.
+    /** The expression is an internal skill column or the sum of primary skill columns.
      * Count higher scores plus alphabetical ties through the requested account, including itself. */
     int rank(Connection connection, int userId, String expression) throws SQLException {
         if (userId < 0 || expression.isEmpty()) return 0;

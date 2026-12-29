@@ -5,7 +5,6 @@ Axes:
     X27982:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27974
         Repair_Material_Pretty_Name: "Ironwood Ingot"
@@ -16,7 +15,6 @@ Axes:
     X28006:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27998
         Repair_Material_Pretty_Name: "Steeleaf"
@@ -27,7 +25,6 @@ Axes:
     X28040:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28032
         Repair_Material_Pretty_Name: "Knightmetal Ingot"
@@ -38,7 +35,6 @@ Axes:
     X28008:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: false
         Durability: 1561
 
@@ -47,7 +43,6 @@ Hoes:
     X27983:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27974
         Repair_Material_Pretty_Name: "Ironwood Ingot"
@@ -58,7 +53,6 @@ Hoes:
     X28007:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27998
         Repair_Material_Pretty_Name: "Steeleaf"
@@ -71,7 +65,6 @@ Pickaxes:
     X27981:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27974
         Repair_Material_Pretty_Name: "Ironwood Ingot"
@@ -82,7 +75,6 @@ Pickaxes:
     X27997:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27991
         Repair_Material_Data_Value: 0
@@ -92,7 +84,6 @@ Pickaxes:
     X28005:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27998
         Repair_Material_Pretty_Name: "Steeleaf"
@@ -103,7 +94,6 @@ Pickaxes:
     X28039:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28032
         Repair_Material_Pretty_Name: "Knightmetal Ingot"
@@ -116,7 +106,6 @@ Shovels:
     X27980:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27974
         Repair_Material_Pretty_Name: "Ironwood Ingot"
@@ -127,7 +116,6 @@ Shovels:
     X28004:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27998
         Repair_Material_Pretty_Name: "Steeleaf"
@@ -140,7 +128,6 @@ Swords:
     X27979:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27974
         Repair_Material_Pretty_Name: "Ironwood Ingot"
@@ -151,7 +138,6 @@ Swords:
     X27996:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27991
         Repair_Material_Data_Value: 0
@@ -161,7 +147,6 @@ Swords:
     X28003:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27998
         Repair_Material_Pretty_Name: "Steeleaf"
@@ -172,7 +157,6 @@ Swords:
     X28038:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28032
         Repair_Material_Pretty_Name: "Knightmetal Ingot"

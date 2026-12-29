@@ -114,96 +114,6 @@ public class AdvancedConfig extends AutoUpdateConfigLoader {
             }
         }
 
-        /* ARCHERY */
-        if (getSkillShotIncreaseLevel() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Archery.SkillShot.IncreaseLevel", "1"));
-        }
-
-        if (getSkillShotIncreasePercentage() <= 0) {
-            reason.add(Diagnostic.VALIDATION_GREATER_THAN.format("Skills.Archery.SkillShot.IncreasePercentage", "0"));
-        }
-
-        if (getSkillShotBonusMax() < 0) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Archery.SkillShot.MaxBonus", "0"));
-        }
-
-        if (getMaxChance(SecondaryAbility.DAZE) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Acrobatics.Daze.ChanceMax", "1"));
-        }
-
-        if (getMaxBonusLevel(SecondaryAbility.DAZE) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Acrobatics.Daze.MaxBonusLevel", "1"));
-        }
-
-        if (getDazeBonusDamage() < 0) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Acrobatics.Daze.BonusDamage", "0"));
-        }
-
-        if (getMaxChance(SecondaryAbility.RETRIEVE) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Acrobatics.Retrieve.ChanceMax", "1"));
-        }
-
-        if (getMaxBonusLevel(SecondaryAbility.RETRIEVE) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Acrobatics.Retrieve.MaxBonusLevel", "1"));
-        }
-
-        if (getForceMultiplier() < 0) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Acrobatics.ForceMultiplier", "0"));
-        }
-
-        /* AXES */
-        if (getAxeMasteryBonusMax() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.AxeMastery.MaxBonus", "1"));
-        }
-
-        if (getAxeMasteryMaxBonusLevel() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.AxeMastery.MaxBonusLevel", "1"));
-        }
-
-        if (getMaxChance(SecondaryAbility.CRITICAL_HIT) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.CriticalHit.ChanceMax", "1"));
-        }
-
-        if (getMaxBonusLevel(SecondaryAbility.CRITICAL_HIT) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.CriticalHit.MaxBonusLevel", "1"));
-        }
-
-        if (getCriticalHitPVPModifier() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.CriticalHit.PVP_Modifier", "1"));
-        }
-
-        if (getCriticalHitPVEModifier() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.CriticalHit.PVE_Modifier", "1"));
-        }
-
-        if (getGreaterImpactChance() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.GreaterImpact.Chance", "1"));
-        }
-
-        if (getGreaterImpactModifier() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.GreaterImpact.KnockbackModifier", "1"));
-        }
-
-        if (getGreaterImpactBonusDamage() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.GreaterImpact.BonusDamage", "1"));
-        }
-
-        if (getArmorImpactIncreaseLevel() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.ArmorImpact.IncreaseLevel", "1"));
-        }
-
-        if (getImpactChance() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.ArmorImpact.Chance", "1"));
-        }
-
-        if (getArmorImpactMaxDurabilityDamage() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.ArmorImpact.MaxPercentageDurabilityDamage", "1"));
-        }
-
-        if (getSkullSplitterModifier() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Axes.SkullSplitter.DamageModifier", "1"));
-        }
-
         /* FISHING */
         List<Fishing.Tier> fishingTierList = Arrays.asList(Fishing.Tier.values());
 
@@ -506,47 +416,6 @@ public class AdvancedConfig extends AutoUpdateConfigLoader {
             }
         }
 
-        /* SWORDS */
-        if (getMaxChance(SecondaryAbility.BLEED) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Swords.Bleed.ChanceMax", "1"));
-        }
-
-        if (getMaxBonusLevel(SecondaryAbility.BLEED) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Swords.Bleed.MaxBonusLevel", "1"));
-        }
-
-        if (getBleedMaxTicks() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Swords.Bleed.MaxTicks", "1"));
-        }
-
-        if (getBleedMaxTicks() < getBleedBaseTicks()) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Swords.Bleed.MaxTicks", "Skills.Swords.Bleed.BaseTicks"));
-        }
-
-        if (getBleedBaseTicks() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Swords.Bleed.BaseTicks", "1"));
-        }
-
-        if (getMaxChance(SecondaryAbility.COUNTER) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Swords.Counter.ChanceMax", "1"));
-        }
-
-        if (getMaxBonusLevel(SecondaryAbility.COUNTER) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Swords.Counter.MaxBonusLevel", "1"));
-        }
-
-        if (getCounterModifier() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Swords.Counter.DamageModifier", "1"));
-        }
-
-        if (getSerratedStrikesModifier() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Swords.SerratedStrikes.DamageModifier", "1"));
-        }
-
-        if (getSerratedStrikesTicks() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Swords.SerratedStrikes.BleedTicks", "1"));
-        }
-
         /* TAMING */
 
         if (getMaxChance(SecondaryAbility.GORE) < 1) {
@@ -609,47 +478,6 @@ public class AdvancedConfig extends AutoUpdateConfigLoader {
             reason.add(Diagnostic.VALIDATION_BETWEEN.format("Skills.Taming.CallOfTheWild.MaxHorseJumpStrength", "0", "2"));
         }
 
-        /* UNARMED */
-        if (getMaxChance(SecondaryAbility.DISARM) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Unarmed.Disarm.ChanceMax", "1"));
-        }
-
-        if (getMaxBonusLevel(SecondaryAbility.DISARM) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Unarmed.Disarm.MaxBonusLevel", "1"));
-        }
-
-        if (getMaxChance(SecondaryAbility.DEFLECT) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Unarmed.Deflect.ChanceMax", "1"));
-        }
-
-        if (getMaxBonusLevel(SecondaryAbility.DEFLECT) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Unarmed.Deflect.MaxBonusLevel", "1"));
-        }
-
-        if (getMaxChance(SecondaryAbility.IRON_GRIP) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Unarmed.IronGrip.ChanceMax", "1"));
-        }
-
-        if (getMaxBonusLevel(SecondaryAbility.IRON_GRIP) < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Unarmed.IronGrip.MaxBonusLevel", "1"));
-        }
-
-        if (getIronArmMinBonus() < 0) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Unarmed.IronArm.BonusMin", "0"));
-        }
-
-        if (getIronArmMaxBonus() < 0) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Unarmed.IronArm.BonusMax", "0"));
-        }
-
-        if (getIronArmMaxBonus() < getIronArmMinBonus()) {
-            reason.add(Diagnostic.VALIDATION_GREATER_OR_EQUAL.format("Skills.Unarmed.IronArm.BonusMax", "Skills.Unarmed.IronArm.BonusMin"));
-        }
-
-        if (getIronArmIncreaseLevel() < 1) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Unarmed.IronArm.IncreaseLevel", "1"));
-        }
-
         /* WOODCUTTING */
         if (getLeafBlowUnlockLevel() < 0) {
             reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Skills.Woodcutting.LeafBlower.UnlockLevel", "0"));
@@ -691,33 +519,6 @@ public class AdvancedConfig extends AutoUpdateConfigLoader {
     public double getCatalysisMaxSpeed() { return config.getDouble("Skills.Alchemy.Catalysis.MaxSpeed", 4.0D); }
 
     public int getConcoctionsTierLevel(Alchemy.Tier tier) { return config.getInt("Skills.Alchemy.Rank_Levels.Rank_" + tier.toNumerical()); }
-
-    /* ARCHERY */
-    public int getSkillShotIncreaseLevel() { return config.getInt("Skills.Archery.SkillShot.IncreaseLevel", 50); }
-    public double getSkillShotIncreasePercentage() { return config.getDouble("Skills.Archery.SkillShot.IncreasePercentage", 0.1D); }
-    public double getSkillShotBonusMax() { return config.getDouble("Skills.Archery.SkillShot.MaxBonus", 2.0D); }
-    public double getSkillShotDamageMax() { return config.getDouble("Skills.Archery.SkillShot.MaxDamage", 9.0D); }
-
-    public double getDazeBonusDamage() { return config.getDouble("Skills.Archery.Daze.BonusDamage", 4.0D); }
-
-    public double getForceMultiplier() { return config.getDouble("Skills.Archery.ForceMultiplier", 2.0D); }
-
-    /* AXES */
-    public double getAxeMasteryBonusMax() { return config.getDouble("Skills.Axes.AxeMastery.MaxBonus", 4.0D); }
-    public int getAxeMasteryMaxBonusLevel() { return config.getInt("Skills.Axes.AxeMastery.MaxBonusLevel", 200); }
-
-    public double getCriticalHitPVPModifier() { return config.getDouble("Skills.Axes.CriticalHit.PVP_Modifier", 1.5D); }
-    public double getCriticalHitPVEModifier() { return config.getDouble("Skills.Axes.CriticalHit.PVE_Modifier", 2.0D); }
-
-    public double getGreaterImpactChance() { return config.getDouble("Skills.Axes.GreaterImpact.Chance", 25.0D); }
-    public double getGreaterImpactModifier() { return config.getDouble("Skills.Axes.GreaterImpact.KnockbackModifier", 1.5D); }
-    public double getGreaterImpactBonusDamage() { return config.getDouble("Skills.Axes.GreaterImpact.BonusDamage", 2.0D); }
-
-    public int getArmorImpactIncreaseLevel() { return config.getInt("Skills.Axes.ArmorImpact.IncreaseLevel", 50); }
-    public double getImpactChance() { return config.getDouble("Skills.Axes.ArmorImpact.Chance", 25.0D); }
-    public double getArmorImpactMaxDurabilityDamage() { return config.getDouble("Skills.Axes.ArmorImpact.MaxPercentageDurabilityDamage", 20.0D); }
-
-    public double getSkullSplitterModifier() { return config.getDouble("Skills.Axes.SkullSplitter.DamageModifier", 2.0D); }
 
     /* EXCAVATION */
     //Nothing to configure, everything is already configurable in config.yml
@@ -785,20 +586,9 @@ public class AdvancedConfig extends AutoUpdateConfigLoader {
 
     public int getSmeltingVanillaXPBoostMultiplier(Smelting.Tier tier) { return config.getInt("Skills.Smelting.VanillaXPMultiplier.Rank_" + tier.toNumerical()); }
 
-    /* SWORDS */
-    public double getBleedDamagePlayer() { return config.getDouble("Skills.Swords.Bleed.DamagePlayer", 1.0); }
-    public double getBleedDamageMobs() { return config.getDouble("Skills.Swords.Bleed.DamageMobs", 2.0); }
-
-    public int getBleedMaxTicks() { return config.getInt("Skills.Swords.Bleed.MaxTicks", 3); }
-    public int getBleedBaseTicks() { return config.getInt("Skills.Swords.Bleed.BaseTicks", 2); }
-
-    public boolean getCounterRequiresBlock() { return config.getBoolean("Skills.Swords.Counter.RequiresBlock"); }
-    public double getCounterModifier() { return config.getDouble("Skills.Swords.Counter.DamageModifier", 2.0D); }
-
-    public double getSerratedStrikesModifier() { return config.getDouble("Skills.Swords.SerratedStrikes.DamageModifier", 4.0D); }
-    public int getSerratedStrikesTicks() { return config.getInt("Skills.Swords.SerratedStrikes.BleedTicks", 5); }
-
     /* TAMING */
+    public double getBleedDamagePlayer() { return config.getDouble("Skills.Taming.Gore.DamagePlayer", 1.0); }
+    public double getBleedDamageMobs() { return config.getDouble("Skills.Taming.Gore.DamageMobs", 2.0); }
     public int getGoreBleedTicks() { return config.getInt("Skills.Taming.Gore.BleedTicks", 2); }
     public double getGoreModifier() { return config.getDouble("Skills.Taming.Gore.Modifier", 2.0D); }
 
@@ -820,12 +610,6 @@ public class AdvancedConfig extends AutoUpdateConfigLoader {
 
     public double getMinHorseJumpStrength() { return config.getDouble("Skills.Taming.CallOfTheWild.MinHorseJumpStrength", 0.7D); }
     public double getMaxHorseJumpStrength() { return config.getDouble("Skills.Taming.CallOfTheWild.MaxHorseJumpStrength", 2.0D); }
-
-    /* UNARMED */
-    public double getIronArmMinBonus() { return config.getDouble("Skills.Unarmed.IronArm.BonusMin", 3.0D); }
-    public double getIronArmMaxBonus() { return config.getDouble("Skills.Unarmed.IronArm.BonusMax", 8.0D); }
-    public int getIronArmIncreaseLevel() { return config.getInt("Skills.Unarmed.IronArm.IncreaseLevel", 50); }
-    public boolean getDisarmProtected() { return config.getBoolean("Skills.Unarmed.Disarm.AntiTheft", false); }
 
     /* WOODCUTTING */
     public int getLeafBlowUnlockLevel() { return config.getInt("Skills.Woodcutting.LeafBlower.UnlockLevel", 100); }

@@ -5,7 +5,6 @@ Axes:
     X7819:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X7796
         Repair_Material_Pretty_Name: "Steel Ingot"
@@ -18,7 +17,6 @@ Hoes:
     X7820:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X7796
         Repair_Material_Pretty_Name: "Steel Ingot"
@@ -31,7 +29,6 @@ Pickaxes:
     X7821:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X7796
         Repair_Material_Pretty_Name: "Steel Ingot"
@@ -44,7 +41,6 @@ Shovels:
     X7823:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X7796
         Repair_Material_Pretty_Name: "Steel Ingot"
@@ -57,7 +53,6 @@ Swords:
     X7824:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X7796
         Repair_Material_Pretty_Name: "Steel Ingot"

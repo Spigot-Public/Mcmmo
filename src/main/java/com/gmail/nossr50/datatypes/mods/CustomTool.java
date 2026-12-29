@@ -1,14 +1,12 @@
 package com.gmail.nossr50.datatypes.mods;
 
 public class CustomTool {
-    private double xpMultiplier;
-    private boolean abilityEnabled;
-    private int tier;
+    private final double xpMultiplier;
+    private final boolean abilityEnabled;
 
-    public CustomTool(int tier, boolean abilityEnabled, double xpMultiplier) {
+    public CustomTool(boolean abilityEnabled, double xpMultiplier) {
         this.xpMultiplier = xpMultiplier;
         this.abilityEnabled = abilityEnabled;
-        this.tier = tier;
     }
 
     public double getXpMultiplier() {
@@ -17,9 +15,5 @@ public class CustomTool {
 
     public boolean isAbilityEnabled() {
         return abilityEnabled;
-    }
-
-    public int getTier() {
-        return tier;
     }
 }

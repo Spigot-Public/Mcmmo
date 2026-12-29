@@ -6,7 +6,7 @@ import static org.junit.Assert.assertFalse;
 
 public class AbilityAPITest {
     @Test public void missingProfileHasNoActiveAbilities() {
-        assertFalse(AbilityAPI.berserkEnabled(null));
+        assertFalse(AbilityAPI.superBreakerEnabled(null));
         assertFalse(AbilityAPI.isAnyAbilityEnabled(null));
     }
 

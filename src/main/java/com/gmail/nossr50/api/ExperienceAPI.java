@@ -28,8 +28,7 @@ public final class ExperienceAPI {
      * Checks server availability without checking a player's purchases or permissions.
      */
     public static boolean isSkillAvailable(String skillType) {
-        SkillType skill = skillType == null ? null : SkillType.getSkill(skillType);
-        return skill != null && skill.isAvailable();
+        return SkillType.getSkill(skillType) != null;
     }
 
     /**
@@ -718,9 +717,7 @@ public final class ExperienceAPI {
         PlayerProfile profile = getOfflineProfile(playerName);
 
         for (SkillType type : SkillType.NON_CHILD_SKILLS) {
-            if (type.isAvailable()) {
-                powerLevel += profile.getSkillLevel(type);
-            }
+            powerLevel += profile.getSkillLevel(type);
         }
 
         return powerLevel;
@@ -741,9 +738,7 @@ public final class ExperienceAPI {
         PlayerProfile profile = getOfflineProfile(uuid);
 
         for (SkillType type : SkillType.NON_CHILD_SKILLS) {
-            if (type.isAvailable()) {
-                powerLevel += profile.getSkillLevel(type);
-            }
+            powerLevel += profile.getSkillLevel(type);
         }
 
         return powerLevel;
@@ -855,9 +850,7 @@ public final class ExperienceAPI {
      */
     public static void setLevel(Player player, String skillType, int skillLevel) {
         SkillType skill = getSkillType(skillType);
-        if (skill.isAvailable()) {
-            getPlayer(player).modifySkill(skill, skillLevel);
-        }
+        getPlayer(player).modifySkill(skill, skillLevel);
     }
 
     /**
@@ -875,11 +868,9 @@ public final class ExperienceAPI {
     @Deprecated
     public static void setLevelOffline(String playerName, String skillType, int skillLevel) {
         SkillType skill = getSkillType(skillType);
-        if (skill.isAvailable()) {
-            PlayerProfile profile = getOfflineProfile(playerName);
-            profile.modifySkill(skill, skillLevel);
-            profile.scheduleAsyncSave();
-        }
+        PlayerProfile profile = getOfflineProfile(playerName);
+        profile.modifySkill(skill, skillLevel);
+        profile.scheduleAsyncSave();
     }
 
     /**
@@ -896,11 +887,9 @@ public final class ExperienceAPI {
      */
     public static void setLevelOffline(UUID uuid, String skillType, int skillLevel) {
         SkillType skill = getSkillType(skillType);
-        if (skill.isAvailable()) {
-            PlayerProfile profile = getOfflineProfile(uuid);
-            profile.modifySkill(skill, skillLevel);
-            profile.scheduleAsyncSave();
-        }
+        PlayerProfile profile = getOfflineProfile(uuid);
+        profile.modifySkill(skill, skillLevel);
+        profile.scheduleAsyncSave();
     }
 
     /**
@@ -917,9 +906,7 @@ public final class ExperienceAPI {
      */
     public static void setXP(Player player, String skillType, int newValue) {
         SkillType skill = getNonChildSkillType(skillType);
-        if (skill.isAvailable()) {
-            getPlayer(player).setSkillXpLevel(skill, newValue);
-        }
+        getPlayer(player).setSkillXpLevel(skill, newValue);
     }
 
     /**
@@ -938,11 +925,9 @@ public final class ExperienceAPI {
     @Deprecated
     public static void setXPOffline(String playerName, String skillType, int newValue) {
         SkillType skill = getNonChildSkillType(skillType);
-        if (skill.isAvailable()) {
-            PlayerProfile profile = getOfflineProfile(playerName);
-            profile.setSkillXpLevel(skill, newValue);
-            profile.scheduleAsyncSave();
-        }
+        PlayerProfile profile = getOfflineProfile(playerName);
+        profile.setSkillXpLevel(skill, newValue);
+        profile.scheduleAsyncSave();
     }
 
     /**
@@ -960,11 +945,9 @@ public final class ExperienceAPI {
      */
     public static void setXPOffline(UUID uuid, String skillType, int newValue) {
         SkillType skill = getNonChildSkillType(skillType);
-        if (skill.isAvailable()) {
-            PlayerProfile profile = getOfflineProfile(uuid);
-            profile.setSkillXpLevel(skill, newValue);
-            profile.scheduleAsyncSave();
-        }
+        PlayerProfile profile = getOfflineProfile(uuid);
+        profile.setSkillXpLevel(skill, newValue);
+        profile.scheduleAsyncSave();
     }
 
     /**
@@ -1049,12 +1032,9 @@ public final class ExperienceAPI {
         return MCMMO.getFormulaManager().getCachedXpToLevel(level, getFormulaType(formulaType));
     }
 
-    // A disabled skill has no entry in the rank map. Real ranks start at one.
+    // Real ranks start at one. Return zero for a missing rank.
     private static int getSkillRank(PlayerProfile profile, SkillType skill) {
         // The null rank key represents overall power level.
-        if (skill != null && !skill.isAvailable()) {
-            return 0;
-        }
         Integer rank = MCMMO.getDatabaseManager().readRank(profile.getPlayerName()).get(skill);
         return rank == null ? 0 : rank;
     }

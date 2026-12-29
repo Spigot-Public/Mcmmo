@@ -13,15 +13,14 @@ This build is paired with GuiRedeemMCMMO 1.0.0. Players buy access in /redeem
 and use the same menu to convert credits to levels. Nine primary skill caps
 default to 2000 for new installations. These caps are configurable individually.
 The access checks run in MCMMO. Operators bypass the purchase requirement.
-Archery, Axes, Swords and Unarmed default to disabled. Each uses its own
-`Enabled_For_PVP` and `Enabled_For_PVE` settings. Check both values when
-upgrading because existing configuration files keep their settings.
-Disabling both modes preserves saved progress and excludes the skill from
-power, rankings and the shop. Offline rankings use the available skills.
-Online power counts the skills a player can access.
+The nine primary skills determine offline rankings. Online power counts
+the skills a player can access. Salvage and Smelting derive their levels
+from the parent list in `child.yml`. An empty list uses the bundled parents.
+Wolf attacks use `Skills.Taming.Gore` for bleeding damage and `Particles.Pummel`
+for the knockback effect.
 
 Set `Skill_Unlocks.Enabled` to `false` and restart to skip purchases.
-The combat settings still apply. Plugins can check server availability with
+Plugins can check server availability with
 `ExperienceAPI.isSkillAvailable(String)` before checking individual unlocks.
 Keep the separate head option off unless you want PvP head rewards.
 WorldGuard 6 and MassiveCore-based Factions are optional. Owned wolf attacks
@@ -31,7 +30,7 @@ wolf PvP when protection cannot be verified.
 ## Installation
 
 1. Stop the server. Back up the old JAR and the entire MCMMO folder. Back up the database too if you use MySQL.
-2. Replace both old JARs. Use the matching GuiRedeemMCMMO with Vault and an economy provider. Keep existing player data and both plugin folders. See the companion README for migration and credit storage.
+2. Replace MCMMO.jar. Keep your player data and the existing plugin folder. If a separate plugin manages purchases, check its list of skills before enabling it.
 3. Start the server and check the log for configuration warnings. Check a known player's skills and a brewing recipe before opening the server.
 
 Existing numeric potion recipes and legacy potion rewards still work. Alchemy itself has no extra dependency. This build defaults to half volume.

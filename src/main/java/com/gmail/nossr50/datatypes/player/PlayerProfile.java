@@ -333,7 +333,7 @@ public class PlayerProfile {
      * @param levels Number of levels to add
      */
     public void addLevels(SkillType skill, int levels) {
-        if (!skill.isAvailable() || skill.isChildSkill()) {
+        if (skill.isChildSkill()) {
             return;
         }
         synchronized (state) {
@@ -348,9 +348,6 @@ public class PlayerProfile {
      * @param xp Number of experience to add
      */
     public void addXp(SkillType skill, float xp) {
-        if (!skill.isAvailable()) {
-            return;
-        }
         synchronized (state) {
             changed = true;
             if (skill.isChildSkill()) {
@@ -358,9 +355,7 @@ public class PlayerProfile {
                 float dividedXP = (xp / parentSkills.size());
 
                 for (SkillType parentSkill : parentSkills) {
-                    if (parentSkill.isAvailable()) {
-                        skillsXp.put(parentSkill, skillsXp.get(parentSkill) + dividedXP);
-                    }
+                    skillsXp.put(parentSkill, skillsXp.get(parentSkill) + dividedXP);
                 }
             }
             else {
@@ -424,7 +419,7 @@ public class PlayerProfile {
         }
         int level = 0;
         for (SkillType type : SkillType.NON_CHILD_SKILLS) {
-            if (type.isAvailable()) level += getSkillLevel(type);
+            level += getSkillLevel(type);
         }
         return level;
     }

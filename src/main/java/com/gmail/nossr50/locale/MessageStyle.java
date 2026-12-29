@@ -75,16 +75,13 @@ final class MessageStyle {
         if (key.startsWith("Combat.")) return !key.startsWith("Combat.BeastLore") && !key.equals("Combat.UnknownMob");
         if (key.startsWith("MOTD.")) return key.equals("MOTD.Website")
                 || key.startsWith("MOTD.Hardcore.") && !key.endsWith(".Separator");
-        if (key.startsWith("Skills.")) return key.equals("Skills.Cancelled") || key.equals("Skills.Disarmed")
+        if (key.startsWith("Skills.")) return key.equals("Skills.Cancelled")
                 || key.equals("Skills.ConfirmOrCancel") || key.equals("Skills.NeedMore") || key.equals("Skills.TooTired");
         return key.startsWith("Head_Rewards.Messages.") || key.startsWith("Teleport.")
                 || key.startsWith("Profile.Loading.") || key.startsWith("Guides.Page.")
                 || key.equals("XPRate.Event") || key.equals("Ability.Generic.Refresh")
                 || key.endsWith(".Skillup") || key.endsWith(".Ability.Lower") || key.endsWith(".Ability.Ready")
-                || key.equals("Axes.Combat.CritStruck") || key.equals("Axes.Combat.CriticalHit")
-                || key.equals("Axes.Combat.GI.Proc") || key.equals("Axes.Combat.GI.Struck")
-                || key.endsWith(".Combat.SS.Struck") || key.startsWith("Swords.Combat.Bleeding")
-                || key.equals("Swords.Combat.Counter.Hit") || key.equals("Swords.Combat.Countered")
+                || key.equals("Taming.Combat.Bleeding.Stopped")
                 || key.equals("Taming.Combat.Pummel") || key.startsWith("Salvage.Skills.")
                 || key.startsWith("Repair.Skills.") && !key.endsWith(".NeedMoreWithData")
                     && !key.endsWith(".Mastery") && !key.endsWith(".Super.Chance")
@@ -97,7 +94,6 @@ final class MessageStyle {
                 || key.startsWith("Herbalism.Ability.") && (key.endsWith(".Fail") || key.endsWith(".NeedMore"))
                 || key.equals("Herbalism.HylianLuck")
                 || key.endsWith(".Listener.Anvil") || key.equals("Taming.Listener.Wolf")
-                || key.startsWith("Taming.Summon.Fail.") || key.equals("Taming.Summon.Result")
-                || key.startsWith("Unarmed.Ability.IronGrip.");
+                || key.startsWith("Taming.Summon.Fail.") || key.equals("Taming.Summon.Result");
     }
 }

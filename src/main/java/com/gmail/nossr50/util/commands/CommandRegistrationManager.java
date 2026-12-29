@@ -33,8 +33,6 @@ import com.gmail.nossr50.commands.player.McstatsCommand;
 import com.gmail.nossr50.commands.player.MctopCommand;
 import com.gmail.nossr50.commands.skills.AcrobaticsCommand;
 import com.gmail.nossr50.commands.skills.AlchemyCommand;
-import com.gmail.nossr50.commands.skills.ArcheryCommand;
-import com.gmail.nossr50.commands.skills.AxesCommand;
 import com.gmail.nossr50.commands.skills.ExcavationCommand;
 import com.gmail.nossr50.commands.skills.FishingCommand;
 import com.gmail.nossr50.commands.skills.HerbalismCommand;
@@ -42,9 +40,7 @@ import com.gmail.nossr50.commands.skills.MiningCommand;
 import com.gmail.nossr50.commands.skills.RepairCommand;
 import com.gmail.nossr50.commands.skills.SalvageCommand;
 import com.gmail.nossr50.commands.skills.SmeltingCommand;
-import com.gmail.nossr50.commands.skills.SwordsCommand;
 import com.gmail.nossr50.commands.skills.TamingCommand;
-import com.gmail.nossr50.commands.skills.UnarmedCommand;
 import com.gmail.nossr50.commands.skills.WoodcuttingCommand;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.skills.SkillType;
@@ -100,8 +96,6 @@ public final class CommandRegistrationManager {
         switch (skill) {
             case ACROBATICS: return new AcrobaticsCommand();
             case ALCHEMY: return new AlchemyCommand();
-            case ARCHERY: return new ArcheryCommand();
-            case AXES: return new AxesCommand();
             case EXCAVATION: return new ExcavationCommand();
             case FISHING: return new FishingCommand();
             case HERBALISM: return new HerbalismCommand();
@@ -109,9 +103,7 @@ public final class CommandRegistrationManager {
             case REPAIR: return new RepairCommand();
             case SALVAGE: return new SalvageCommand();
             case SMELTING: return new SmeltingCommand();
-            case SWORDS: return new SwordsCommand();
             case TAMING: return new TamingCommand();
-            case UNARMED: return new UnarmedCommand();
             case WOODCUTTING: return new WoodcuttingCommand();
             default: throw new IllegalArgumentException("Unregistered skill: " + skill);
         }

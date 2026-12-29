@@ -33,6 +33,16 @@ final class UserRecords {
                 : "uuid:" + fields[41].toLowerCase(Locale.ROOT);
     }
 
+    // Reserved columns are invisible to progression, but rewriting an existing
+    // account must not erase its original values or shift any later fields.
+    private static final int[] RESERVED = {2, 3, 8, 11, 12, 13, 16, 19, 20, 21, 23, 26, 30, 31};
+
+    static String merge(String[] existing, String[] replacement) throws IOException {
+        if (existing.length != 43 || replacement.length != 43) throw new IOException("Invalid account layout");
+        for (int index : RESERVED) replacement[index] = existing[index];
+        return serialize(replacement);
+    }
+
     static String serialize(String[] fields) {
         return String.join(":", fields) + ":";
     }

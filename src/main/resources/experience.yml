@@ -42,16 +42,12 @@ Experience_Formula:
 
     # Experience gained will get divided by these values. 1.0 by default, 2.0 means two times less XP gained.
     Modifier:
-        Swords: 1.0
         Taming: 1.0
         Acrobatics: 1.0
         Excavation: 1.0
         Herbalism: 1.0
-        Unarmed: 1.0
         Woodcutting: 1.0
         Mining: 1.0
-        Archery: 1.0
-        Axes: 1.0
         Repair: 1.0
         Fishing: 1.0
         Alchemy: 1.0
@@ -70,16 +66,12 @@ Diminished_Returns:
     # Limit the amount of experience a player can earn:
     # Threshold (amount of experience) per Time_Interval (in minutes)
     Threshold:
-        Swords: 20000
         Taming: 20000
         Acrobatics: 20000
         Excavation: 20000
         Herbalism: 20000
-        Unarmed: 20000
         Woodcutting: 20000
         Mining: 20000
-        Archery: 20000
-        Axes: 20000
         Repair: 20000
         Fishing: 20000
         Alchemy: 20000
@@ -118,8 +110,6 @@ Experience:
         Potion_Stage_3: 60
         Potion_Stage_4: 120
         Potion_Stage_5: 0
-    Archery:
-        Distance_Multiplier: 0.025
     Fishing:
         Raw_Fish: 800
         Raw_Salmon: 800

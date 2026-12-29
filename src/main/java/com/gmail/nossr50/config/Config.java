@@ -22,8 +22,6 @@ public class Config extends AutoUpdateConfigLoader {
     private static Config instance;
     private final boolean skillUnlocksEnabled;
     private final boolean abilityNotificationsDefault;
-    private final List<String> invalidCombatFlags = new ArrayList<>();
-    private final CombatSkillModes combatSkillModes;
 
     public boolean getSkillUnlocksEnabled() {
         return skillUnlocksEnabled;
@@ -33,7 +31,6 @@ public class Config extends AutoUpdateConfigLoader {
         super("config.yml");
         skillUnlocksEnabled = config.getBoolean("Skill_Unlocks.Enabled", false);
         abilityNotificationsDefault = config.getBoolean("Abilities.Notifications", true);
-        combatSkillModes = new CombatSkillModes(config, invalidCombatFlags);
         validate();
     }
 
@@ -55,9 +52,6 @@ public class Config extends AutoUpdateConfigLoader {
         }
         if (config.contains("Abilities.Notifications") && !config.isBoolean("Abilities.Notifications")) {
             reason.add(Diagnostic.VALIDATION_BOOLEAN.format("Abilities.Notifications"));
-        }
-        for (String key : invalidCombatFlags) {
-            reason.add(Diagnostic.VALIDATION_BOOLEAN.format(key));
         }
 
         /* General Settings */
@@ -379,7 +373,7 @@ public class Config extends AutoUpdateConfigLoader {
     public boolean getBleedEffectEnabled() { return config.getBoolean("Particles.Bleed", true); }
     public boolean getDodgeEffectEnabled() { return config.getBoolean("Particles.Dodge", true); }
     public boolean getFluxEffectEnabled() { return config.getBoolean("Particles.Flux", true); }
-    public boolean getGreaterImpactEffectEnabled() { return config.getBoolean("Particles.Greater_Impact", true); }
+    public boolean getPummelEffectEnabled() { return config.getBoolean("Particles.Pummel", true); }
     public boolean getCallOfTheWildEffectEnabled() { return config.getBoolean("Particles.Call_of_the_Wild", true); }
     public boolean getLevelUpEffectsEnabled() { return config.getBoolean("Particles.LevelUp_Enabled", true); }
     public int getLevelUpEffectsTier() { return config.getInt("Particles.LevelUp_Tier", 100); }
@@ -463,11 +457,6 @@ public class Config extends AutoUpdateConfigLoader {
     public Material getSalvageAnvilMaterial() { return Material.matchMaterial(config.getString("Skills.Salvage.Anvil_Material", "GOLD_BLOCK")); }
     public boolean getSalvageConfirmRequired() { return config.getBoolean("Skills.Salvage.Confirm_Required", true); }
 
-    /* Unarmed */
-    public boolean getUnarmedBlockCrackerSmoothbrickToCracked() { return config.getBoolean("Skills.Unarmed.Block_Cracker.SmoothBrick_To_CrackedBrick", true); }
-    public boolean getUnarmedItemPickupDisabled() { return config.getBoolean("Skills.Unarmed.Item_Pickup_Disabled_Full_Inventory", true); }
-    public boolean getUnarmedItemsAsUnarmed() { return config.getBoolean("Skills.Unarmed.Items_As_Unarmed", false); }
-
     /* Taming */
     public Material getTamingCOTWMaterial(EntityType type) { return Material.matchMaterial(config.getString("Skills.Taming.Call_Of_The_Wild." + StringUtils.getPrettyEntityTypeString(type) + ".Item_Material")); }
     public int getTamingCOTWCost(EntityType type) { return config.getInt("Skills.Taming.Call_Of_The_Wild." + StringUtils.getPrettyEntityTypeString(type) + ".Item_Amount"); }
@@ -500,17 +489,16 @@ public class Config extends AutoUpdateConfigLoader {
 
     /* PVP & PVE Settings */
     public boolean getPVPEnabled(SkillType skill) {
-        CombatSkillModes.Mode mode = combatSkillModes.get(skill.name());
-        return mode == null ? config.getBoolean("Skills." + StringUtils.getCapitalized(skill.name()) + ".Enabled_For_PVP", true) : mode.pvp;
+        return config.getBoolean("Skills." + StringUtils.getCapitalized(skill.name()) + ".Enabled_For_PVP", true);
     }
 
     public boolean getPVEEnabled(SkillType skill) {
-        CombatSkillModes.Mode mode = combatSkillModes.get(skill.name());
-        return mode == null ? config.getBoolean("Skills." + StringUtils.getCapitalized(skill.name()) + ".Enabled_For_PVE", true) : mode.pve;
+        return config.getBoolean("Skills." + StringUtils.getCapitalized(skill.name()) + ".Enabled_For_PVE", true);
     }
 
+    /** Retained for integrations built against the previous API. */
+    @Deprecated
     public boolean allowsProgression(SkillType skill, XPGainReason reason) {
-        CombatSkillModes.Mode mode = combatSkillModes.get(skill.name());
-        return mode == null || mode.allows(reason);
+        return skill != null;
     }
 }

@@ -2,22 +2,22 @@
 
 **1.0.0 · Minecraft 1.8.8 · Java 8**
 
-Players earn XP by mining, fishing, brewing potions and using other skills. They can compare their skill levels and overall rankings on the leaderboards. Server owners can offer skill purchases through GuiRedeemMCMMO or let everyone train skills from the start.
+Players can train nine skills. Salvage and Smelting level up through their parent skills. They can compare their skill levels and overall rankings on the leaderboards. Server owners can offer skill purchases through GuiRedeemMCMMO or let everyone train skills from the start.
 
-[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [Combat skills](#combat-skills) · [All 470 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
+[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [Skill data](#skill-data) · [All 389 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
 
 ## Installation
 
 The plugin name and server folder are `MCMMO`. On the first start the plugin moves an existing mixed-case folder into place, including player records, configuration and backups. Keep only one JAR. If two separate folders contain data, startup stops so you can choose which copy to use. Command names, permissions and the file `mcmmo.users` retain their existing spelling.
 
-When another plugin declares a dependency on this build, use `MCMMO` in its plugin descriptor. A server that matches exact names can reject an older mixed-case dependency. Existing Java accessors, metadata and previously issued items remain supported.
+When another plugin declares a dependency on this build, use `MCMMO` in its plugin descriptor. A server that matches exact names can reject an older mixed-case dependency. Integrations should use `SkillAPI.getNonChildSkills()` to list trainable skills and `ExperienceAPI.isSkillAvailable(name)` to check a skill before using it.
 
 1. [Build the plugin](#build-from-source) and stop the server. On an existing installation, back up the MCMMO folder and any external database.
 2. Place `MCMMO.jar` in `plugins/`. Keep only one copy of the plugin. Keep the existing `plugins/MCMMO/` folder when upgrading.
 3. Start the server to generate the configuration files. Choose how players [unlock skills](#skill-unlocks) before opening the server to players.
 4. Restart after editing the files. Test with a non-operator account so the operator defaults do not hide permission issues.
 
-**For a standalone server**, set `Skill_Unlocks.Enabled` to `false` in `plugins/MCMMO/config.yml` to let players train available skills without a purchase. The default is `true`. The [combat skill settings](#combat-skills) apply either way.
+**For a standalone server**, set `Skill_Unlocks.Enabled` to `false` in `plugins/MCMMO/config.yml` to let players train available skills without a purchase. The default is `true`.
 
 ## Commands
 
@@ -101,7 +101,7 @@ With `Skill_Unlocks.Enabled` set to `true`, players can buy access through `/red
 
 ### Upgrading skill permissions
 
-1. If you use the shop, update both JARs together. Keep `plugins/GuiRedeemMCMMO/purchases.ledger` so players regain their purchases at login.
+1. If you use the shop, check its skill list before enabling purchases. Keep `plugins/GuiRedeemMCMMO/purchases.ledger` so players regain their purchases at login.
 2. Update manual grants and denials for players and ranks to the `mcmmo.unlock.<skill>` permissions below. Review `mcmmo.*` grants, since some permissions plugins expand them to include every unlock.
 3. Keep existing skill and command permissions. For example, `mcmmo.unlock.mining` bypasses the purchase, `mcmmo.skills.mining` grants access to the skill, and `mcmmo.commands.mining` controls the `/mining` command.
 
@@ -109,32 +109,23 @@ With `Skill_Unlocks.Enabled` set to `true`, players can buy access through `/red
 | --- | --- |
 | `/acrobatics` | `mcmmo.unlock.acrobatics` |
 | `/alchemy` | `mcmmo.unlock.alchemy` |
-| `/archery` | `mcmmo.unlock.archery` |
-| `/axes` | `mcmmo.unlock.axes` |
 | `/excavation` | `mcmmo.unlock.excavation` |
 | `/fishing` | `mcmmo.unlock.fishing` |
 | `/herbalism` | `mcmmo.unlock.herbalism` |
 | `/mining` | `mcmmo.unlock.mining` |
 | `/repair` | `mcmmo.unlock.repair` |
-| `/swords` | `mcmmo.unlock.swords` |
 | `/taming` | `mcmmo.unlock.taming` |
-| `/unarmed` | `mcmmo.unlock.unarmed` |
 | `/woodcutting` | `mcmmo.unlock.woodcutting` |
 
 By default, **`/salvage`** requires Fishing and Repair, and **`/smelting`** requires Mining and Repair. See [child.yml](src/main/resources/child.yml) for the parent skills.
 
-### Combat skills
+### Skill data
 
-Archery, Axes, Swords and Unarmed each use two switches under `Skills.<skill>` in `plugins/MCMMO/config.yml`. **Both switches default to `false` for all four skills.** Existing files keep their values. When upgrading, check each `Enabled_For_PVE` entry because earlier builds set it to `true`. Restart after editing.
+The nine skills in the table above contribute to power level. Salvage and Smelting derive their levels from their parents. They do not add to power a second time. Taming uses the combat experience settings for wolf attacks.
 
-| `Enabled_For_PVP` | `Enabled_For_PVE` | Where the skill works |
-| --- | --- | --- |
-| `false` | `false` | Disabled for everyone, including operators |
-| `true` | `false` | Against players and tamed animals |
-| `false` | `true` | Against other mobs |
-| `true` | `true` | Both types of combat |
+Upgrades keep your existing player data. Leave the fields in `mcmmo.users` in their original order and keep your existing SQL tables. Older records may contain unused values. New SQL tables store only the current skills and cooldowns.
 
-The server still applies normal combat rules and global XP settings. Disabled skills retain saved levels and purchases. They earn no XP, contribute no power or rankings, and stay hidden in the matching GuiRedeemMCMMO menu. Enabling either mode makes the skill available again. Each new shop entry defaults to $25,000 in `GuiRedeemMCMMO/skills.yml`. Standard level caps still apply.
+On startup, MCMMO updates generated settings and language entries. It saves originals in `plugins/MCMMO/recovery/` before removing obsolete entries. With `General.Config_Update_Overwrite` off, review the `.new` files for updates. Keep the first two lines of `lang.yml` intact so the automatic upgrade can identify it. Check any external menus against the nine skill commands above.
 
 ## Configuration
 

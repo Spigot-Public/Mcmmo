@@ -40,7 +40,7 @@ public class ChildConfig extends AutoUpdateConfigLoader {
                 }
             }
 
-            if (useDefaults) {
+            if (useDefaults || parentSkills.isEmpty()) {
                 parentSkills.clear();
                 for (String name : config.getDefaults().getStringList(StringUtils.getCapitalized(skill.name()))) {
                     /* We do less checks in here because it's from inside our jar.

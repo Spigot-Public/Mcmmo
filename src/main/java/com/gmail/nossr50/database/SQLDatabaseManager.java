@@ -11,10 +11,12 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.StringJoiner;
 import java.util.Map;
+import java.util.Set;
+import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -42,12 +44,38 @@ public final class SQLDatabaseManager implements DatabaseManager {
     private static final String ABILITY_COLUMN = "`mcability` TINYINT NULL DEFAULT NULL";
     private final String powerQuery = buildPowerQuery();
 
+    // Generate the projection, write order and schema from the same skill list.
+    // Existing databases may have additional columns. They are left untouched.
+    private static final class SkillSql {
+        static final String SELECT;
+        static final String ASSIGNMENTS;
+        static final String DEFINITION;
+        static final String POWERLESS;
+
+        static {
+            StringJoiner projection = new StringJoiner(", ");
+            StringJoiner assignments = new StringJoiner(", ");
+            StringJoiner definition = new StringJoiner(", ");
+            StringJoiner powerless = new StringJoiner(" AND ");
+            for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
+                String name = skill.name().toLowerCase(Locale.ROOT);
+                projection.add("s." + name + " AS level_" + name);
+                projection.add("e." + name + " AS xp_" + name);
+                assignments.add(name + " = ?");
+                definition.add("`" + name + "` int(10) unsigned NOT NULL DEFAULT '0'");
+                powerless.add("s." + name + " = 0");
+            }
+            SELECT = projection.toString();
+            ASSIGNMENTS = assignments.toString();
+            DEFINITION = definition.toString();
+            POWERLESS = powerless.toString();
+        }
+    }
+
     private static String buildPowerQuery() {
         StringJoiner columns = new StringJoiner("+");
         for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
-            if (skill.isAvailable()) {
-                columns.add(skill.name().toLowerCase(Locale.ROOT));
-            }
+            columns.add(skill.name().toLowerCase(Locale.ROOT));
         }
         return columns.toString();
     }
@@ -144,9 +172,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                     : Diagnostic.DATABASE_PURGE_POWERLESS.text());
             PurgeProtection protectedUsers = PurgeProtection.snapshot();
             String condition = byAge ? "((UNIX_TIMESTAMP() - u.lastlogin) > " + PURGE_TIME + ")"
-                    : "s.taming = 0 AND s.mining = 0 AND s.woodcutting = 0 AND s.repair = 0 "
-                    + "AND s.unarmed = 0 AND s.herbalism = 0 AND s.excavation = 0 AND s.archery = 0 "
-                    + "AND s.swords = 0 AND s.axes = 0 AND s.acrobatics = 0 AND s.fishing = 0 AND s.alchemy = 0";
+                    : SkillSql.POWERLESS;
             // One multi-table delete avoids leaving the player without XP or skills on partial failure.
             String sql = "DELETE FROM u, e, h, s, c USING " + tablePrefix + "users u "
                     + "JOIN " + tablePrefix + "experience e ON (u.id = e.user_id) "
@@ -243,18 +269,13 @@ public final class SQLDatabaseManager implements DatabaseManager {
             if (!writeSkillValues(connection, profile, id)) return false;
 
             statement = connection.prepareStatement("UPDATE " + tablePrefix + "cooldowns SET "
-                    + "  mining = ?, woodcutting = ?, unarmed = ?"
-                    + ", herbalism = ?, excavation = ?, swords = ?"
-                    + ", axes = ?, blast_mining = ? WHERE user_id = ?");
+                    + "mining = ?, woodcutting = ?, herbalism = ?, excavation = ?, blast_mining = ? WHERE user_id = ?");
             statement.setLong(1, profile.getAbilityDATS(AbilityType.SUPER_BREAKER));
             statement.setLong(2, profile.getAbilityDATS(AbilityType.TREE_FELLER));
-            statement.setLong(3, profile.getAbilityDATS(AbilityType.BERSERK));
-            statement.setLong(4, profile.getAbilityDATS(AbilityType.GREEN_TERRA));
-            statement.setLong(5, profile.getAbilityDATS(AbilityType.GIGA_DRILL_BREAKER));
-            statement.setLong(6, profile.getAbilityDATS(AbilityType.SERRATED_STRIKES));
-            statement.setLong(7, profile.getAbilityDATS(AbilityType.SKULL_SPLITTER));
-            statement.setLong(8, profile.getAbilityDATS(AbilityType.BLAST_MINING));
-            statement.setInt(9, id);
+            statement.setLong(3, profile.getAbilityDATS(AbilityType.GREEN_TERRA));
+            statement.setLong(4, profile.getAbilityDATS(AbilityType.GIGA_DRILL_BREAKER));
+            statement.setLong(5, profile.getAbilityDATS(AbilityType.BLAST_MINING));
+            statement.setInt(6, id);
             success = (statement.executeUpdate() != 0);
             statement.close();
             if (!success) {
@@ -283,70 +304,33 @@ public final class SQLDatabaseManager implements DatabaseManager {
     }
 
     private boolean writeSkillValues(Connection connection, PlayerProfile profile, int id) throws SQLException {
-        boolean success = true;
-        PreparedStatement statement = null;
-        try {
-            statement = connection.prepareStatement("UPDATE " + tablePrefix + "skills SET "
-                    + " taming = ?, mining = ?, repair = ?, woodcutting = ?"
-                    + ", unarmed = ?, herbalism = ?, excavation = ?"
-                    + ", archery = ?, swords = ?, axes = ?, acrobatics = ?"
-                    + ", fishing = ?, alchemy = ? WHERE user_id = ?");
-            statement.setInt(1, profile.getSkillLevel(SkillType.TAMING));
-            statement.setInt(2, profile.getSkillLevel(SkillType.MINING));
-            statement.setInt(3, profile.getSkillLevel(SkillType.REPAIR));
-            statement.setInt(4, profile.getSkillLevel(SkillType.WOODCUTTING));
-            statement.setInt(5, profile.getSkillLevel(SkillType.UNARMED));
-            statement.setInt(6, profile.getSkillLevel(SkillType.HERBALISM));
-            statement.setInt(7, profile.getSkillLevel(SkillType.EXCAVATION));
-            statement.setInt(8, profile.getSkillLevel(SkillType.ARCHERY));
-            statement.setInt(9, profile.getSkillLevel(SkillType.SWORDS));
-            statement.setInt(10, profile.getSkillLevel(SkillType.AXES));
-            statement.setInt(11, profile.getSkillLevel(SkillType.ACROBATICS));
-            statement.setInt(12, profile.getSkillLevel(SkillType.FISHING));
-            statement.setInt(13, profile.getSkillLevel(SkillType.ALCHEMY));
-            statement.setInt(14, id);
-            success &= (statement.executeUpdate() != 0);
-            statement.close();
-            if (!success) {
+        String update = " SET " + SkillSql.ASSIGNMENTS + " WHERE user_id = ?";
+        try (PreparedStatement levels = connection.prepareStatement("UPDATE " + tablePrefix + "skills" + update);
+             PreparedStatement xp = connection.prepareStatement("UPDATE " + tablePrefix + "experience" + update)) {
+            int index = 1;
+            for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
+                levels.setInt(index, profile.getSkillLevel(skill));
+                xp.setInt(index, profile.getSkillXpLevel(skill));
+                index++;
+            }
+            levels.setInt(index, id);
+            xp.setInt(index, id);
+            if (levels.executeUpdate() == 0) {
                 MCMMO.p.getLogger().severe(Diagnostic.SQL_SKILLS_FAILED.format(profile.getPlayerName()));
                 return false;
             }
-
-            statement = connection.prepareStatement("UPDATE " + tablePrefix + "experience SET "
-                    + " taming = ?, mining = ?, repair = ?, woodcutting = ?"
-                    + ", unarmed = ?, herbalism = ?, excavation = ?"
-                    + ", archery = ?, swords = ?, axes = ?, acrobatics = ?"
-                    + ", fishing = ?, alchemy = ? WHERE user_id = ?");
-            statement.setInt(1, profile.getSkillXpLevel(SkillType.TAMING));
-            statement.setInt(2, profile.getSkillXpLevel(SkillType.MINING));
-            statement.setInt(3, profile.getSkillXpLevel(SkillType.REPAIR));
-            statement.setInt(4, profile.getSkillXpLevel(SkillType.WOODCUTTING));
-            statement.setInt(5, profile.getSkillXpLevel(SkillType.UNARMED));
-            statement.setInt(6, profile.getSkillXpLevel(SkillType.HERBALISM));
-            statement.setInt(7, profile.getSkillXpLevel(SkillType.EXCAVATION));
-            statement.setInt(8, profile.getSkillXpLevel(SkillType.ARCHERY));
-            statement.setInt(9, profile.getSkillXpLevel(SkillType.SWORDS));
-            statement.setInt(10, profile.getSkillXpLevel(SkillType.AXES));
-            statement.setInt(11, profile.getSkillXpLevel(SkillType.ACROBATICS));
-            statement.setInt(12, profile.getSkillXpLevel(SkillType.FISHING));
-            statement.setInt(13, profile.getSkillXpLevel(SkillType.ALCHEMY));
-            statement.setInt(14, id);
-            success &= (statement.executeUpdate() != 0);
-            statement.close();
-            if (!success) {
+            if (xp.executeUpdate() == 0) {
                 MCMMO.p.getLogger().severe(Diagnostic.SQL_EXPERIENCE_FAILED.format(profile.getPlayerName()));
                 return false;
             }
             return true;
-        } finally {
-            tryClose(statement);
         }
     }
 
     public List<PlayerStat> readLeaderboard(SkillType skill, int pageNumber, int statsPerPage) {
         List<PlayerStat> stats = new ArrayList<PlayerStat>();
 
-        if (statsPerPage <= 0 || (skill != null && (!skill.isAvailable() || skill.isChildSkill()))) {
+        if (statsPerPage <= 0 || (skill != null && skill.isChildSkill())) {
             return stats;
         }
         String query = skill == null ? powerQuery : skill.name().toLowerCase(Locale.ROOT);
@@ -384,7 +368,6 @@ public final class SQLDatabaseManager implements DatabaseManager {
             if (id < 0) return ranks;
 
             for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
-                if (!skill.isAvailable()) continue;
                 int rank = accounts.rank(connection, id, skill.name().toLowerCase(Locale.ROOT));
                 if (rank > 0) ranks.put(skill, rank);
             }
@@ -487,7 +470,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
             resultSet = statement.executeQuery();
 
             if (resultSet.next()) {
-                String name = resultSet.getString(42);
+                String name = resultSet.getString("player_name");
                 boolean login = create && uuid != null && UserRecords.validName(playerName);
                 PlayerProfile profile = loadFromResult(login ? playerName : name, resultSet);
                 resultSet.close();
@@ -523,11 +506,11 @@ public final class SQLDatabaseManager implements DatabaseManager {
 
     private String profileQuery(boolean allAccounts) {
         String join = allAccounts ? "LEFT JOIN " : "JOIN ";
-        return "SELECT "
-                + "s.taming, s.mining, s.repair, s.woodcutting, s.unarmed, s.herbalism, s.excavation, s.archery, s.swords, s.axes, s.acrobatics, s.fishing, s.alchemy, "
-                + "e.taming, e.mining, e.repair, e.woodcutting, e.unarmed, e.herbalism, e.excavation, e.archery, e.swords, e.axes, e.acrobatics, e.fishing, e.alchemy, "
-                + "c.taming, c.mining, c.repair, c.woodcutting, c.unarmed, c.herbalism, c.excavation, c.archery, c.swords, c.axes, c.acrobatics, c.blast_mining, "
-                + "h.mobhealthbar, h.scoreboardtips, u.uuid, u.user, u.id, s.user_id, e.user_id, c.user_id, h.user_id, "
+        return "SELECT " + SkillSql.SELECT + ", "
+                + "c.mining AS cd_mining, c.woodcutting AS cd_woodcutting, c.herbalism AS cd_herbalism, "
+                + "c.excavation AS cd_excavation, c.blast_mining AS cd_blast_mining, "
+                + "h.mobhealthbar, h.scoreboardtips, u.uuid, u.user AS player_name, u.id AS account_id, "
+                + "s.user_id AS skill_row, e.user_id AS xp_row, c.user_id AS cooldown_row, h.user_id AS hud_row, "
                 + "h.mcnotify, h.mcability "
                 + "FROM " + tablePrefix + "users u "
                 + join + tablePrefix + "skills s ON (u.id = s.user_id) "
@@ -538,10 +521,11 @@ public final class SQLDatabaseManager implements DatabaseManager {
 
     // A LEFT JOIN exposes missing components instead of silently omitting damaged accounts.
     private PlayerProfile readCompleteProfile(ResultSet rows) throws SQLException {
-        for (int column = 44; column <= 47; column++) {
-            if (rows.getObject(column) == null) throw new SQLException("Incomplete MCMMO account " + rows.getInt(43));
+        if (rows.getObject("skill_row") == null || rows.getObject("xp_row") == null
+                || rows.getObject("cooldown_row") == null || rows.getObject("hud_row") == null) {
+            throw new SQLException("Incomplete MCMMO account " + rows.getInt("account_id"));
         }
-        return loadFromResult(rows.getString(42), rows);
+        return loadFromResult(rows.getString("player_name"), rows);
     }
 
     /** Formula conversion changes only levels and XP. Do not change identities or last login. */
@@ -553,7 +537,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                     while (rows.next()) {
                         PlayerProfile profile = readCompleteProfile(rows);
                         change.accept(profile);
-                        if (!writeSkillValues(connection, profile, rows.getInt(43))) return false;
+                        if (!writeSkillValues(connection, profile, rows.getInt("account_id"))) return false;
                     }
                     return true;
                 }
@@ -727,17 +711,10 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 createStatement = connection.createStatement();
                 createStatement.executeUpdate("CREATE TABLE IF NOT EXISTS `" + tablePrefix + "cooldowns` ("
                         + "`user_id` int(10) unsigned NOT NULL,"
-                        + "`taming` int(32) unsigned NOT NULL DEFAULT '0',"
                         + "`mining` int(32) unsigned NOT NULL DEFAULT '0',"
                         + "`woodcutting` int(32) unsigned NOT NULL DEFAULT '0',"
-                        + "`repair` int(32) unsigned NOT NULL DEFAULT '0',"
-                        + "`unarmed` int(32) unsigned NOT NULL DEFAULT '0',"
                         + "`herbalism` int(32) unsigned NOT NULL DEFAULT '0',"
                         + "`excavation` int(32) unsigned NOT NULL DEFAULT '0',"
-                        + "`archery` int(32) unsigned NOT NULL DEFAULT '0',"
-                        + "`swords` int(32) unsigned NOT NULL DEFAULT '0',"
-                        + "`axes` int(32) unsigned NOT NULL DEFAULT '0',"
-                        + "`acrobatics` int(32) unsigned NOT NULL DEFAULT '0',"
                         + "`blast_mining` int(32) unsigned NOT NULL DEFAULT '0',"
                         + "PRIMARY KEY (`user_id`)) "
                         + "DEFAULT CHARSET=latin1;");
@@ -751,19 +728,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 createStatement = connection.createStatement();
                 createStatement.executeUpdate("CREATE TABLE IF NOT EXISTS `" + tablePrefix + "skills` ("
                         + "`user_id` int(10) unsigned NOT NULL,"
-                        + "`taming` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`mining` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`woodcutting` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`repair` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`unarmed` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`herbalism` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`excavation` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`archery` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`swords` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`axes` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`acrobatics` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`fishing` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`alchemy` int(10) unsigned NOT NULL DEFAULT '0',"
+                        + SkillSql.DEFINITION + ","
                         + "PRIMARY KEY (`user_id`)) "
                         + "DEFAULT CHARSET=latin1;");
                 tryClose(createStatement);
@@ -776,19 +741,7 @@ public final class SQLDatabaseManager implements DatabaseManager {
                 createStatement = connection.createStatement();
                 createStatement.executeUpdate("CREATE TABLE IF NOT EXISTS `" + tablePrefix + "experience` ("
                         + "`user_id` int(10) unsigned NOT NULL,"
-                        + "`taming` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`mining` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`woodcutting` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`repair` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`unarmed` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`herbalism` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`excavation` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`archery` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`swords` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`axes` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`acrobatics` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`fishing` int(10) unsigned NOT NULL DEFAULT '0',"
-                        + "`alchemy` int(10) unsigned NOT NULL DEFAULT '0',"
+                        + SkillSql.DEFINITION + ","
                         + "PRIMARY KEY (`user_id`)) "
                         + "DEFAULT CHARSET=latin1;");
                 tryClose(createStatement);
@@ -966,68 +919,32 @@ public final class SQLDatabaseManager implements DatabaseManager {
         UUID uuid;
         int scoreboardTipsShown;
 
-        final int OFFSET_SKILLS = 0; // TODO update these numbers when the query
-        // changes (a new skill is added)
-        final int OFFSET_XP = 13;
-        final int OFFSET_DATS = 26;
-        final int OFFSET_OTHER = 38;
-
-        skills.put(SkillType.TAMING, result.getInt(OFFSET_SKILLS + 1));
-        skills.put(SkillType.MINING, result.getInt(OFFSET_SKILLS + 2));
-        skills.put(SkillType.REPAIR, result.getInt(OFFSET_SKILLS + 3));
-        skills.put(SkillType.WOODCUTTING, result.getInt(OFFSET_SKILLS + 4));
-        skills.put(SkillType.UNARMED, result.getInt(OFFSET_SKILLS + 5));
-        skills.put(SkillType.HERBALISM, result.getInt(OFFSET_SKILLS + 6));
-        skills.put(SkillType.EXCAVATION, result.getInt(OFFSET_SKILLS + 7));
-        skills.put(SkillType.ARCHERY, result.getInt(OFFSET_SKILLS + 8));
-        skills.put(SkillType.SWORDS, result.getInt(OFFSET_SKILLS + 9));
-        skills.put(SkillType.AXES, result.getInt(OFFSET_SKILLS + 10));
-        skills.put(SkillType.ACROBATICS, result.getInt(OFFSET_SKILLS + 11));
-        skills.put(SkillType.FISHING, result.getInt(OFFSET_SKILLS + 12));
-        skills.put(SkillType.ALCHEMY, result.getInt(OFFSET_SKILLS + 13));
-
-        skillsXp.put(SkillType.TAMING, result.getFloat(OFFSET_XP + 1));
-        skillsXp.put(SkillType.MINING, result.getFloat(OFFSET_XP + 2));
-        skillsXp.put(SkillType.REPAIR, result.getFloat(OFFSET_XP + 3));
-        skillsXp.put(SkillType.WOODCUTTING, result.getFloat(OFFSET_XP + 4));
-        skillsXp.put(SkillType.UNARMED, result.getFloat(OFFSET_XP + 5));
-        skillsXp.put(SkillType.HERBALISM, result.getFloat(OFFSET_XP + 6));
-        skillsXp.put(SkillType.EXCAVATION, result.getFloat(OFFSET_XP + 7));
-        skillsXp.put(SkillType.ARCHERY, result.getFloat(OFFSET_XP + 8));
-        skillsXp.put(SkillType.SWORDS, result.getFloat(OFFSET_XP + 9));
-        skillsXp.put(SkillType.AXES, result.getFloat(OFFSET_XP + 10));
-        skillsXp.put(SkillType.ACROBATICS, result.getFloat(OFFSET_XP + 11));
-        skillsXp.put(SkillType.FISHING, result.getFloat(OFFSET_XP + 12));
-        skillsXp.put(SkillType.ALCHEMY, result.getFloat(OFFSET_XP + 13));
-
-        // Taming - Unused - result.getInt(OFFSET_DATS + 1)
-        skillsDATS.put(AbilityType.SUPER_BREAKER, result.getInt(OFFSET_DATS + 2));
-        // Repair - Unused - result.getInt(OFFSET_DATS + 3)
-        skillsDATS.put(AbilityType.TREE_FELLER, result.getInt(OFFSET_DATS + 4));
-        skillsDATS.put(AbilityType.BERSERK, result.getInt(OFFSET_DATS + 5));
-        skillsDATS.put(AbilityType.GREEN_TERRA, result.getInt(OFFSET_DATS + 6));
-        skillsDATS.put(AbilityType.GIGA_DRILL_BREAKER, result.getInt(OFFSET_DATS + 7));
-        // Archery - Unused - result.getInt(OFFSET_DATS + 8)
-        skillsDATS.put(AbilityType.SERRATED_STRIKES, result.getInt(OFFSET_DATS + 9));
-        skillsDATS.put(AbilityType.SKULL_SPLITTER, result.getInt(OFFSET_DATS + 10));
-        // Acrobatics - Unused - result.getInt(OFFSET_DATS + 11)
-        skillsDATS.put(AbilityType.BLAST_MINING, result.getInt(OFFSET_DATS + 12));
+        for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
+            String name = skill.name().toLowerCase(Locale.ROOT);
+            skills.put(skill, result.getInt("level_" + name));
+            skillsXp.put(skill, result.getFloat("xp_" + name));
+        }
+        skillsDATS.put(AbilityType.SUPER_BREAKER, result.getInt("cd_mining"));
+        skillsDATS.put(AbilityType.TREE_FELLER, result.getInt("cd_woodcutting"));
+        skillsDATS.put(AbilityType.GREEN_TERRA, result.getInt("cd_herbalism"));
+        skillsDATS.put(AbilityType.GIGA_DRILL_BREAKER, result.getInt("cd_excavation"));
+        skillsDATS.put(AbilityType.BLAST_MINING, result.getInt("cd_blast_mining"));
 
         try {
-            mobHealthbarType = MobHealthbarType.valueOf(result.getString(OFFSET_OTHER + 1));
+            mobHealthbarType = MobHealthbarType.valueOf(result.getString("mobhealthbar"));
         }
         catch (Exception e) {
             mobHealthbarType = Config.getInstance().getMobHealthbarDefault();
         }
 
         try {
-            scoreboardTipsShown = result.getInt(OFFSET_OTHER + 2);
+            scoreboardTipsShown = result.getInt("scoreboardtips");
         }
         catch (Exception e) {
             scoreboardTipsShown = 0;
         }
 
-        String stored = result.getString(OFFSET_OTHER + 3);
+        String stored = result.getString("uuid");
         try {
             uuid = stored == null ? null : UUID.fromString(stored);
             if (uuid != null && !uuid.toString().equalsIgnoreCase(stored)) throw new IllegalArgumentException();
@@ -1163,32 +1080,21 @@ public final class SQLDatabaseManager implements DatabaseManager {
     }
 
     private void checkUpgradeAddSQLIndexes(final Statement statement) throws SQLException {
-        ResultSet resultSet = null;
-
-        try {
-            resultSet = statement.executeQuery("SHOW INDEX FROM `" + tablePrefix + "skills` WHERE `Key_name` LIKE 'idx\\_%'");
-            resultSet.last();
-
-            if (resultSet.getRow() != SkillType.NON_CHILD_SKILLS.size()) {
+        // Old tables may already have more indexes than the current set of skills.
+        Set<String> existing = new HashSet<>();
+        try (ResultSet indexes = statement.executeQuery("SHOW INDEX FROM `" + tablePrefix + "skills`")) {
+            while (indexes.next()) existing.add(indexes.getString("Key_name").toLowerCase(Locale.ROOT));
+        }
+        boolean announced = false;
+        for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
+            String name = skill.name().toLowerCase(Locale.ROOT);
+            if (existing.contains("idx_" + name)) continue;
+            if (!announced) {
                 MCMMO.p.getLogger().info(Diagnostic.SQL_INDEX_TABLES.text());
-
-                for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
-                    String skill_name = skill.name().toLowerCase(java.util.Locale.ROOT);
-
-                    try {
-                        statement.executeUpdate("ALTER TABLE `" + tablePrefix + "skills` ADD INDEX `idx_" + skill_name + "` (`" + skill_name + "`) USING BTREE");
-                    }
-                    catch (SQLException ex) {
-                        // Ignore
-                    }
-                }
+                announced = true;
             }
-        }
-        catch (SQLException ex) {
-            printErrors(ex);
-        }
-        finally {
-            tryClose(resultSet);
+            statement.executeUpdate("ALTER TABLE `" + tablePrefix + "skills` ADD INDEX `idx_" + name
+                    + "` (`" + name + "`) USING BTREE");
         }
     }
 

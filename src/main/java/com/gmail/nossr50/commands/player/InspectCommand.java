@@ -50,9 +50,7 @@ public class InspectCommand implements TabExecutor {
 
                     sender.sendMessage(LocaleLoader.getString("Stats.Header.Combat"));
                     for (SkillType skill : SkillType.COMBAT_SKILLS) {
-                        if (skill.isAvailable()) {
-                            sender.sendMessage(CommandUtils.displaySkill(profile, skill));
-                        }
+                        sender.sendMessage(CommandUtils.displaySkill(profile, skill));
                     }
 
                     sender.sendMessage(LocaleLoader.getString("Stats.Header.Misc"));

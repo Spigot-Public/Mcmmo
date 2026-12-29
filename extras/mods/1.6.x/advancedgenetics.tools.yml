@@ -5,7 +5,6 @@ Bows:
     X31179:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 3
         Repairable: true
         Repair_Material: X31197
         Repair_Material_Pretty_Name: "Cell"

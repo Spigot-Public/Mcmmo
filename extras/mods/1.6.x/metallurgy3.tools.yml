@@ -13,7 +13,6 @@ Axes:
     X26510:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26507
         Repair_Material_Data_Value: 0
@@ -23,7 +22,6 @@ Axes:
     X26660:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26657
         Repair_Material_Data_Value: 0
@@ -33,7 +31,6 @@ Axes:
     X26710:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26707
         Repair_Material_Data_Value: 0
@@ -43,7 +40,6 @@ Axes:
     X26760:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26757
         Repair_Material_Data_Value: 0
@@ -53,7 +49,6 @@ Axes:
     X26810:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26807
         Repair_Material_Data_Value: 0
@@ -63,7 +58,6 @@ Axes:
     X26860:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26857
         Repair_Material_Data_Value: 0
@@ -73,7 +67,6 @@ Axes:
     X27060:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27057
         Repair_Material_Data_Value: 0
@@ -83,7 +76,6 @@ Axes:
     X26960:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26957
         Repair_Material_Data_Value: 0
@@ -93,7 +85,6 @@ Axes:
     X27110:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27107
         Repair_Material_Data_Value: 0
@@ -103,7 +94,6 @@ Axes:
     X27010:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27007
         Repair_Material_Data_Value: 0
@@ -113,7 +103,6 @@ Axes:
     X27160:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27207
         Repair_Material_Data_Value: 0
@@ -123,7 +112,6 @@ Axes:
     X27210:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27157
         Repair_Material_Data_Value: 0
@@ -133,7 +121,6 @@ Axes:
     X27660:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27657
         Repair_Material_Data_Value: 0
@@ -143,7 +130,6 @@ Axes:
     X27310:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27307
         Repair_Material_Data_Value: 0
@@ -153,7 +139,6 @@ Axes:
     X27360:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27357
         Repair_Material_Data_Value: 0
@@ -163,7 +148,6 @@ Axes:
     X27410:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27407
         Repair_Material_Data_Value: 0
@@ -173,7 +157,6 @@ Axes:
     X27710:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27707
         Repair_Material_Data_Value: 0
@@ -183,7 +166,6 @@ Axes:
     X27510:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27507
         Repair_Material_Data_Value: 0
@@ -193,7 +175,6 @@ Axes:
     X27760:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27757
         Repair_Material_Data_Value: 0
@@ -203,7 +184,6 @@ Axes:
     X27560:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27757
         Repair_Material_Data_Value: 0
@@ -213,7 +193,6 @@ Axes:
     X27610:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27607
         Repair_Material_Data_Value: 0
@@ -223,7 +202,6 @@ Axes:
     X27810:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27808
         Repair_Material_Data_Value: 0
@@ -233,7 +211,6 @@ Axes:
     X27860:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27857
         Repair_Material_Data_Value: 0
@@ -243,7 +220,6 @@ Axes:
     X27960:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27957
         Repair_Material_Data_Value: 0
@@ -253,7 +229,6 @@ Axes:
     X28010:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28007
         Repair_Material_Data_Value: 0
@@ -263,7 +238,6 @@ Axes:
     X28060:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28057
         Repair_Material_Data_Value: 0
@@ -273,7 +247,6 @@ Axes:
     X28110:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28107
         Repair_Material_Data_Value: 0
@@ -283,7 +256,6 @@ Axes:
     X28160:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28157
         Repair_Material_Data_Value: 0
@@ -293,7 +265,6 @@ Axes:
     X28260:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28257
         Repair_Material_Data_Value: 0
@@ -303,7 +274,6 @@ Axes:
     X28310:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28307
         Repair_Material_Data_Value: 0
@@ -313,7 +283,6 @@ Axes:
     X28360:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28357
         Repair_Material_Data_Value: 0
@@ -323,7 +292,6 @@ Axes:
     X28410:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28407
         Repair_Material_Data_Value: 0
@@ -333,7 +301,6 @@ Axes:
     X28460:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28457
         Repair_Material_Data_Value: 0
@@ -343,7 +310,6 @@ Axes:
     X28510:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28507
         Repair_Material_Data_Value: 0
@@ -353,7 +319,6 @@ Axes:
     X28560:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28557
         Repair_Material_Data_Value: 0
@@ -369,7 +334,6 @@ Bows:
     X999:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X99
         Repair_Material_Data_Value: 0
@@ -379,7 +343,6 @@ Bows:
     X999:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X99
         Repair_Material_Data_Value: 0
@@ -394,7 +357,6 @@ Hoes:
     X26511:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26507
         Repair_Material_Data_Value: 0
@@ -404,7 +366,6 @@ Hoes:
     X26661:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26657
         Repair_Material_Data_Value: 0
@@ -414,7 +375,6 @@ Hoes:
     X26711:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26707
         Repair_Material_Data_Value: 0
@@ -424,7 +384,6 @@ Hoes:
     X26761:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26757
         Repair_Material_Data_Value: 0
@@ -434,7 +393,6 @@ Hoes:
     X26811:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26807
         Repair_Material_Data_Value: 0
@@ -444,7 +402,6 @@ Hoes:
     X26861:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26857
         Repair_Material_Data_Value: 0
@@ -454,7 +411,6 @@ Hoes:
     X27061:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27057
         Repair_Material_Data_Value: 0
@@ -464,7 +420,6 @@ Hoes:
     X26961:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26957
         Repair_Material_Data_Value: 0
@@ -474,7 +429,6 @@ Hoes:
     X27111:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27107
         Repair_Material_Data_Value: 0
@@ -484,7 +438,6 @@ Hoes:
     X27011:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27007
         Repair_Material_Data_Value: 0
@@ -494,7 +447,6 @@ Hoes:
     X27161:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27207
         Repair_Material_Data_Value: 0
@@ -504,7 +456,6 @@ Hoes:
     X27211:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27157
         Repair_Material_Data_Value: 0
@@ -514,7 +465,6 @@ Hoes:
     X27661:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27657
         Repair_Material_Data_Value: 0
@@ -524,7 +474,6 @@ Hoes:
     X27311:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27307
         Repair_Material_Data_Value: 0
@@ -534,7 +483,6 @@ Hoes:
     X27361:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27357
         Repair_Material_Data_Value: 0
@@ -544,7 +492,6 @@ Hoes:
     X27411:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27407
         Repair_Material_Data_Value: 0
@@ -554,7 +501,6 @@ Hoes:
     X27711:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27707
         Repair_Material_Data_Value: 0
@@ -564,7 +510,6 @@ Hoes:
     X27511:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27507
         Repair_Material_Data_Value: 0
@@ -574,7 +519,6 @@ Hoes:
     X27761:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27757
         Repair_Material_Data_Value: 0
@@ -584,7 +528,6 @@ Hoes:
     X27561:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27757
         Repair_Material_Data_Value: 0
@@ -594,7 +537,6 @@ Hoes:
     X27611:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27607
         Repair_Material_Data_Value: 0
@@ -604,7 +546,6 @@ Hoes:
     X27811:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27808
         Repair_Material_Data_Value: 0
@@ -614,7 +555,6 @@ Hoes:
     X27861:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27857
         Repair_Material_Data_Value: 0
@@ -624,7 +564,6 @@ Hoes:
     X27961:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27957
         Repair_Material_Data_Value: 0
@@ -634,7 +573,6 @@ Hoes:
     X28011:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28007
         Repair_Material_Data_Value: 0
@@ -644,7 +582,6 @@ Hoes:
     X28061:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28057
         Repair_Material_Data_Value: 0
@@ -654,7 +591,6 @@ Hoes:
     X28111:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28107
         Repair_Material_Data_Value: 0
@@ -664,7 +600,6 @@ Hoes:
     X28161:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28157
         Repair_Material_Data_Value: 0
@@ -674,7 +609,6 @@ Hoes:
     X28261:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28257
         Repair_Material_Data_Value: 0
@@ -684,7 +618,6 @@ Hoes:
     X28311:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28307
         Repair_Material_Data_Value: 0
@@ -694,7 +627,6 @@ Hoes:
     X28361:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28357
         Repair_Material_Data_Value: 0
@@ -704,7 +636,6 @@ Hoes:
     X28411:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28407
         Repair_Material_Data_Value: 0
@@ -714,7 +645,6 @@ Hoes:
     X28461:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28457
         Repair_Material_Data_Value: 0
@@ -724,7 +654,6 @@ Hoes:
     X28511:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28507
         Repair_Material_Data_Value: 0
@@ -734,7 +663,6 @@ Hoes:
     X28561:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28557
         Repair_Material_Data_Value: 0
@@ -750,7 +678,6 @@ Pickaxes:
     X26508:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26507
         Repair_Material_Data_Value: 0
@@ -760,7 +687,6 @@ Pickaxes:
     X26658:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26657
         Repair_Material_Data_Value: 0
@@ -770,7 +696,6 @@ Pickaxes:
     X26708:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26707
         Repair_Material_Data_Value: 0
@@ -780,7 +705,6 @@ Pickaxes:
     X26758:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26757
         Repair_Material_Data_Value: 0
@@ -790,7 +714,6 @@ Pickaxes:
     X26808:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26807
         Repair_Material_Data_Value: 0
@@ -800,7 +723,6 @@ Pickaxes:
     X26858:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26857
         Repair_Material_Data_Value: 0
@@ -810,7 +732,6 @@ Pickaxes:
     X27058:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27057
         Repair_Material_Data_Value: 0
@@ -820,7 +741,6 @@ Pickaxes:
     X26958:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26957
         Repair_Material_Data_Value: 0
@@ -830,7 +750,6 @@ Pickaxes:
     X27108:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27107
         Repair_Material_Data_Value: 0
@@ -840,7 +759,6 @@ Pickaxes:
     X27008:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27007
         Repair_Material_Data_Value: 0
@@ -850,7 +768,6 @@ Pickaxes:
     X27158:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27207
         Repair_Material_Data_Value: 0
@@ -860,7 +777,6 @@ Pickaxes:
     X27208:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27157
         Repair_Material_Data_Value: 0
@@ -870,7 +786,6 @@ Pickaxes:
     X27658:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27657
         Repair_Material_Data_Value: 0
@@ -880,7 +795,6 @@ Pickaxes:
     X27308:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27307
         Repair_Material_Data_Value: 0
@@ -890,7 +804,6 @@ Pickaxes:
     X27358:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27357
         Repair_Material_Data_Value: 0
@@ -900,7 +813,6 @@ Pickaxes:
     X27408:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27407
         Repair_Material_Data_Value: 0
@@ -910,7 +822,6 @@ Pickaxes:
     X27708:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27707
         Repair_Material_Data_Value: 0
@@ -920,7 +831,6 @@ Pickaxes:
     X27508:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27507
         Repair_Material_Data_Value: 0
@@ -930,7 +840,6 @@ Pickaxes:
     X27758:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27757
         Repair_Material_Data_Value: 0
@@ -940,7 +849,6 @@ Pickaxes:
     X27558:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27757
         Repair_Material_Data_Value: 0
@@ -950,7 +858,6 @@ Pickaxes:
     X27608:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27607
         Repair_Material_Data_Value: 0
@@ -960,7 +867,6 @@ Pickaxes:
     X27808:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27808
         Repair_Material_Data_Value: 0
@@ -970,7 +876,6 @@ Pickaxes:
     X27858:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27857
         Repair_Material_Data_Value: 0
@@ -980,7 +885,6 @@ Pickaxes:
     X27958:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27957
         Repair_Material_Data_Value: 0
@@ -990,7 +894,6 @@ Pickaxes:
     X28008:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28007
         Repair_Material_Data_Value: 0
@@ -1000,7 +903,6 @@ Pickaxes:
     X28058:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28057
         Repair_Material_Data_Value: 0
@@ -1010,7 +912,6 @@ Pickaxes:
     X28108:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28107
         Repair_Material_Data_Value: 0
@@ -1020,7 +921,6 @@ Pickaxes:
     X28158:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28157
         Repair_Material_Data_Value: 0
@@ -1030,7 +930,6 @@ Pickaxes:
     X28258:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28257
         Repair_Material_Data_Value: 0
@@ -1040,7 +939,6 @@ Pickaxes:
     X28308:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28307
         Repair_Material_Data_Value: 0
@@ -1050,7 +948,6 @@ Pickaxes:
     X28358:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28357
         Repair_Material_Data_Value: 0
@@ -1060,7 +957,6 @@ Pickaxes:
     X28408:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28407
         Repair_Material_Data_Value: 0
@@ -1070,7 +966,6 @@ Pickaxes:
     X28458:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28457
         Repair_Material_Data_Value: 0
@@ -1080,7 +975,6 @@ Pickaxes:
     X28508:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28507
         Repair_Material_Data_Value: 0
@@ -1090,7 +984,6 @@ Pickaxes:
     X28558:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28557
         Repair_Material_Data_Value: 0
@@ -1105,7 +998,6 @@ Shovels:
     X26509:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26507
         Repair_Material_Data_Value: 0
@@ -1115,7 +1007,6 @@ Shovels:
     X26659:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26657
         Repair_Material_Data_Value: 0
@@ -1125,7 +1016,6 @@ Shovels:
     X26709:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26707
         Repair_Material_Data_Value: 0
@@ -1135,7 +1025,6 @@ Shovels:
     X26759:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26757
         Repair_Material_Data_Value: 0
@@ -1145,7 +1034,6 @@ Shovels:
     X26809:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26807
         Repair_Material_Data_Value: 0
@@ -1155,7 +1043,6 @@ Shovels:
     X26859:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26857
         Repair_Material_Data_Value: 0
@@ -1165,7 +1052,6 @@ Shovels:
     X27059:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27057
         Repair_Material_Data_Value: 0
@@ -1175,7 +1061,6 @@ Shovels:
     X26959:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26957
         Repair_Material_Data_Value: 0
@@ -1185,7 +1070,6 @@ Shovels:
     X27109:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27107
         Repair_Material_Data_Value: 0
@@ -1195,7 +1079,6 @@ Shovels:
     X27009:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27007
         Repair_Material_Data_Value: 0
@@ -1205,7 +1088,6 @@ Shovels:
     X27159:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27207
         Repair_Material_Data_Value: 0
@@ -1215,7 +1097,6 @@ Shovels:
     X27209:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27157
         Repair_Material_Data_Value: 0
@@ -1225,7 +1106,6 @@ Shovels:
     X27659:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27657
         Repair_Material_Data_Value: 0
@@ -1235,7 +1115,6 @@ Shovels:
     X27309:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27307
         Repair_Material_Data_Value: 0
@@ -1245,7 +1124,6 @@ Shovels:
     X27359:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27357
         Repair_Material_Data_Value: 0
@@ -1255,7 +1133,6 @@ Shovels:
     X27409:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27407
         Repair_Material_Data_Value: 0
@@ -1265,7 +1142,6 @@ Shovels:
     X27709:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27707
         Repair_Material_Data_Value: 0
@@ -1275,7 +1151,6 @@ Shovels:
     X27509:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27507
         Repair_Material_Data_Value: 0
@@ -1285,7 +1160,6 @@ Shovels:
     X27759:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27757
         Repair_Material_Data_Value: 0
@@ -1295,7 +1169,6 @@ Shovels:
     X27559:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27757
         Repair_Material_Data_Value: 0
@@ -1305,7 +1178,6 @@ Shovels:
     X27609:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27607
         Repair_Material_Data_Value: 0
@@ -1315,7 +1187,6 @@ Shovels:
     X27809:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27808
         Repair_Material_Data_Value: 0
@@ -1325,7 +1196,6 @@ Shovels:
     X27859:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27857
         Repair_Material_Data_Value: 0
@@ -1335,7 +1205,6 @@ Shovels:
     X27959:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27957
         Repair_Material_Data_Value: 0
@@ -1345,7 +1214,6 @@ Shovels:
     X28009:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28007
         Repair_Material_Data_Value: 0
@@ -1355,7 +1223,6 @@ Shovels:
     X28059:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28057
         Repair_Material_Data_Value: 0
@@ -1365,7 +1232,6 @@ Shovels:
     X28109:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28107
         Repair_Material_Data_Value: 0
@@ -1375,7 +1241,6 @@ Shovels:
     X28159:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28157
         Repair_Material_Data_Value: 0
@@ -1385,7 +1250,6 @@ Shovels:
     X28259:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28257
         Repair_Material_Data_Value: 0
@@ -1395,7 +1259,6 @@ Shovels:
     X28309:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28307
         Repair_Material_Data_Value: 0
@@ -1405,7 +1268,6 @@ Shovels:
     X28359:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28357
         Repair_Material_Data_Value: 0
@@ -1415,7 +1277,6 @@ Shovels:
     X28409:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28407
         Repair_Material_Data_Value: 0
@@ -1425,7 +1286,6 @@ Shovels:
     X28459:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28457
         Repair_Material_Data_Value: 0
@@ -1435,7 +1295,6 @@ Shovels:
     X28509:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28507
         Repair_Material_Data_Value: 0
@@ -1445,7 +1304,6 @@ Shovels:
     X28559:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28557
         Repair_Material_Data_Value: 0
@@ -1459,7 +1317,6 @@ Swords:
     X26512:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26507
         Repair_Material_Data_Value: 0
@@ -1469,7 +1326,6 @@ Swords:
     X26661:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26657
         Repair_Material_Data_Value: 0
@@ -1479,7 +1335,6 @@ Swords:
     X26712:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26707
         Repair_Material_Data_Value: 0
@@ -1489,7 +1344,6 @@ Swords:
     X26762:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26757
         Repair_Material_Data_Value: 0
@@ -1499,7 +1353,6 @@ Swords:
     X26812:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26807
         Repair_Material_Data_Value: 0
@@ -1509,7 +1362,6 @@ Swords:
     X26862:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26857
         Repair_Material_Data_Value: 0
@@ -1519,7 +1371,6 @@ Swords:
     X27062:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27057
         Repair_Material_Data_Value: 0
@@ -1529,7 +1380,6 @@ Swords:
     X26962:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X26957
         Repair_Material_Data_Value: 0
@@ -1539,7 +1389,6 @@ Swords:
     X27111:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27107
         Repair_Material_Data_Value: 0
@@ -1549,7 +1398,6 @@ Swords:
     X27012:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27007
         Repair_Material_Data_Value: 0
@@ -1559,7 +1407,6 @@ Swords:
     X27162:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27207
         Repair_Material_Data_Value: 0
@@ -1569,7 +1416,6 @@ Swords:
     X27212:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27157
         Repair_Material_Data_Value: 0
@@ -1579,7 +1425,6 @@ Swords:
     X27662:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27657
         Repair_Material_Data_Value: 0
@@ -1589,7 +1434,6 @@ Swords:
     X27312:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27307
         Repair_Material_Data_Value: 0
@@ -1599,7 +1443,6 @@ Swords:
     X27362:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27357
         Repair_Material_Data_Value: 0
@@ -1609,7 +1452,6 @@ Swords:
     X27412:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27407
         Repair_Material_Data_Value: 0
@@ -1619,7 +1461,6 @@ Swords:
     X27712:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27707
         Repair_Material_Data_Value: 0
@@ -1629,7 +1470,6 @@ Swords:
     X27512:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27507
         Repair_Material_Data_Value: 0
@@ -1639,7 +1479,6 @@ Swords:
     X27762:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27757
         Repair_Material_Data_Value: 0
@@ -1649,7 +1488,6 @@ Swords:
     X27562:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27757
         Repair_Material_Data_Value: 0
@@ -1659,7 +1497,6 @@ Swords:
     X27612:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27607
         Repair_Material_Data_Value: 0
@@ -1669,7 +1506,6 @@ Swords:
     X27812:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27808
         Repair_Material_Data_Value: 0
@@ -1679,7 +1515,6 @@ Swords:
     X27862:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27857
         Repair_Material_Data_Value: 0
@@ -1689,7 +1524,6 @@ Swords:
     X27962:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X27957
         Repair_Material_Data_Value: 0
@@ -1699,7 +1533,6 @@ Swords:
     X28012:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28007
         Repair_Material_Data_Value: 0
@@ -1709,7 +1542,6 @@ Swords:
     X28062:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28057
         Repair_Material_Data_Value: 0
@@ -1719,7 +1551,6 @@ Swords:
     X28111:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28107
         Repair_Material_Data_Value: 0
@@ -1729,7 +1560,6 @@ Swords:
     X28162:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28157
         Repair_Material_Data_Value: 0
@@ -1739,7 +1569,6 @@ Swords:
     X28262:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28257
         Repair_Material_Data_Value: 0
@@ -1749,7 +1578,6 @@ Swords:
     X28312:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28307
         Repair_Material_Data_Value: 0
@@ -1759,7 +1587,6 @@ Swords:
     X28362:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28357
         Repair_Material_Data_Value: 0
@@ -1769,7 +1596,6 @@ Swords:
     X28412:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28407
         Repair_Material_Data_Value: 0
@@ -1779,7 +1605,6 @@ Swords:
     X28462:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28457
         Repair_Material_Data_Value: 0
@@ -1789,7 +1614,6 @@ Swords:
     X28512:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28507
         Repair_Material_Data_Value: 0
@@ -1799,7 +1623,6 @@ Swords:
     X28562:
         XP_Modifer: 1.0
         Ability_Enabled: true
-        Tier: 1
         Repairable: true
         Repair_Material: X28557
         Repair_Material_Data_Value: 0

@@ -72,7 +72,7 @@ public abstract class ExperienceCommand implements TabExecutor {
             return false;
         }
         SkillType skill = SkillType.getSkill(skillName);
-        if (skill == null || !skill.isAvailable()) {
+        if (skill == null) {
             CommandUtils.noPermission(sender);
             return false;
         }
@@ -91,9 +91,7 @@ public abstract class ExperienceCommand implements TabExecutor {
     protected void editValues(Player player, PlayerProfile profile, SkillType skill, int value) {
         if (skill == null) {
             for (SkillType skillType : SkillType.NON_CHILD_SKILLS) {
-                if (skillType.isAvailable()) {
-                    handleCommand(player, profile, skillType, value);
-                }
+                handleCommand(player, profile, skillType, value);
             }
 
             if (player != null) {

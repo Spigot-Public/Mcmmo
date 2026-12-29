@@ -109,9 +109,8 @@ public class CustomToolConfig extends ConfigLoader {
 
             double multiplier = config.getDouble(toolType + "." + toolName + ".XP_Modifier", 1.0);
             boolean abilityEnabled = config.getBoolean(toolType + "." + toolName + ".Ability_Enabled", true);
-            int tier = config.getInt(toolType + "." + toolName + ".Tier", 1);
 
-            CustomTool tool = new CustomTool(tier, abilityEnabled, multiplier);
+            CustomTool tool = new CustomTool(abilityEnabled, multiplier);
 
             materialList.add(toolMaterial);
             customToolMap.put(toolMaterial, tool);

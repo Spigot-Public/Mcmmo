@@ -47,7 +47,7 @@ public class McrankCommandDisplayTask extends BukkitRunnable {
         sender.sendMessage(LocaleLoader.getString("Commands.mcrank.Player", playerName));
 
         for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
-            if (player == null ? !skill.isAvailable() : !skill.getPermissions(player)) {
+            if (player != null && !skill.getPermissions(player)) {
                 continue;
             }
 

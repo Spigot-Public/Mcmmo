@@ -17,14 +17,11 @@ import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
-import com.gmail.nossr50.locale.Diagnostic;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.skills.SkillManager;
 import com.gmail.nossr50.skills.child.FamilyTree;
 import com.gmail.nossr50.skills.acrobatics.AcrobaticsManager;
 import com.gmail.nossr50.skills.alchemy.AlchemyManager;
-import com.gmail.nossr50.skills.archery.ArcheryManager;
-import com.gmail.nossr50.skills.axes.AxesManager;
 import com.gmail.nossr50.skills.excavation.ExcavationManager;
 import com.gmail.nossr50.skills.fishing.FishingManager;
 import com.gmail.nossr50.skills.herbalism.HerbalismManager;
@@ -32,9 +29,7 @@ import com.gmail.nossr50.skills.mining.MiningManager;
 import com.gmail.nossr50.skills.repair.RepairManager;
 import com.gmail.nossr50.skills.salvage.SalvageManager;
 import com.gmail.nossr50.skills.smelting.SmeltingManager;
-import com.gmail.nossr50.skills.swords.SwordsManager;
 import com.gmail.nossr50.skills.taming.TamingManager;
-import com.gmail.nossr50.skills.unarmed.UnarmedManager;
 import com.gmail.nossr50.skills.woodcutting.WoodcuttingManager;
 import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.StringUtils;
@@ -45,8 +40,6 @@ import com.google.common.collect.ImmutableList;
 public enum SkillType {
     ACROBATICS(AcrobaticsManager.class, AcrobaticsManager::new, Color.WHITE, ImmutableList.of(SecondaryAbility.DODGE, SecondaryAbility.GRACEFUL_ROLL, SecondaryAbility.ROLL)),
     ALCHEMY(AlchemyManager.class, AlchemyManager::new, Color.FUCHSIA, ImmutableList.of(SecondaryAbility.CATALYSIS, SecondaryAbility.CONCOCTIONS)),
-    ARCHERY(ArcheryManager.class, ArcheryManager::new, Color.MAROON, ImmutableList.of(SecondaryAbility.DAZE, SecondaryAbility.RETRIEVE, SecondaryAbility.SKILL_SHOT)),
-    AXES(AxesManager.class, AxesManager::new, Color.AQUA, AbilityType.SKULL_SPLITTER, ToolType.AXE, ImmutableList.of(SecondaryAbility.ARMOR_IMPACT, SecondaryAbility.AXE_MASTERY, SecondaryAbility.CRITICAL_HIT, SecondaryAbility.GREATER_IMPACT)),
     EXCAVATION(ExcavationManager.class, ExcavationManager::new, Color.fromRGB(139, 69, 19), AbilityType.GIGA_DRILL_BREAKER, ToolType.SHOVEL, ImmutableList.of(SecondaryAbility.EXCAVATION_TREASURE_HUNTER)),
     FISHING(FishingManager.class, FishingManager::new, Color.NAVY, ImmutableList.of(SecondaryAbility.FISHERMANS_DIET, SecondaryAbility.FISHING_TREASURE_HUNTER, SecondaryAbility.ICE_FISHING, SecondaryAbility.MAGIC_HUNTER, SecondaryAbility.MASTER_ANGLER, SecondaryAbility.SHAKE)),
     HERBALISM(HerbalismManager.class, HerbalismManager::new, Color.GREEN, AbilityType.GREEN_TERRA, ToolType.HOE, ImmutableList.of(SecondaryAbility.FARMERS_DIET, SecondaryAbility.GREEN_THUMB_PLANT, SecondaryAbility.GREEN_THUMB_BLOCK, SecondaryAbility.HERBALISM_DOUBLE_DROPS, SecondaryAbility.HYLIAN_LUCK, SecondaryAbility.SHROOM_THUMB)),
@@ -54,9 +47,7 @@ public enum SkillType {
     REPAIR(RepairManager.class, RepairManager::new, Color.SILVER, ImmutableList.of(SecondaryAbility.ARCANE_FORGING, SecondaryAbility.REPAIR_MASTERY, SecondaryAbility.SUPER_REPAIR)),
     SALVAGE(SalvageManager.class, SalvageManager::new, Color.ORANGE, ImmutableList.of(SecondaryAbility.ADVANCED_SALVAGE, SecondaryAbility.ARCANE_SALVAGE)),
     SMELTING(SmeltingManager.class, SmeltingManager::new, Color.YELLOW, ImmutableList.of(SecondaryAbility.FLUX_MINING, SecondaryAbility.FUEL_EFFICIENCY, SecondaryAbility.SECOND_SMELT)),
-    SWORDS(SwordsManager.class, SwordsManager::new, Color.fromRGB(178, 34, 34), AbilityType.SERRATED_STRIKES, ToolType.SWORD, ImmutableList.of(SecondaryAbility.BLEED, SecondaryAbility.COUNTER)),
     TAMING(TamingManager.class, TamingManager::new, Color.PURPLE, ImmutableList.of(SecondaryAbility.BEAST_LORE, SecondaryAbility.CALL_OF_THE_WILD, SecondaryAbility.ENVIROMENTALLY_AWARE, SecondaryAbility.FAST_FOOD, SecondaryAbility.GORE, SecondaryAbility.HOLY_HOUND, SecondaryAbility.SHARPENED_CLAWS, SecondaryAbility.SHOCK_PROOF, SecondaryAbility.THICK_FUR, SecondaryAbility.PUMMEL)),
-    UNARMED(UnarmedManager.class, UnarmedManager::new, Color.BLACK, AbilityType.BERSERK, ToolType.FISTS, ImmutableList.of(SecondaryAbility.BLOCK_CRACKER, SecondaryAbility.DEFLECT, SecondaryAbility.DISARM, SecondaryAbility.IRON_ARM, SecondaryAbility.IRON_GRIP)),
     WOODCUTTING(WoodcuttingManager.class, WoodcuttingManager::new, Color.OLIVE, AbilityType.TREE_FELLER, ToolType.AXE, ImmutableList.of(SecondaryAbility.LEAF_BLOWER, SecondaryAbility.WOODCUTTING_DOUBLE_DROPS));
 
     private final String unlockPermission = "mcmmo.unlock." + name().toLowerCase(Locale.ROOT);
@@ -72,7 +63,7 @@ public enum SkillType {
     public static final List<SkillType> CHILD_SKILLS;
     public static final List<SkillType> NON_CHILD_SKILLS;
 
-    public static final List<SkillType> COMBAT_SKILLS = ImmutableList.of(ARCHERY, AXES, SWORDS, TAMING, UNARMED);
+    public static final List<SkillType> COMBAT_SKILLS = ImmutableList.of(TAMING);
     public static final List<SkillType> GATHERING_SKILLS = ImmutableList.of(EXCAVATION, FISHING, HERBALISM, MINING, WOODCUTTING);
     public static final List<SkillType> MISC_SKILLS = ImmutableList.of(ACROBATICS, ALCHEMY, REPAIR, SALVAGE, SMELTING);
 
@@ -178,24 +169,16 @@ public enum SkillType {
     }
 
     public static SkillType getSkill(String skillName) {
-        if (!Config.getInstance().getLocale().equalsIgnoreCase("en_US")) {
-            for (SkillType type : values()) {
-                if (skillName.equalsIgnoreCase(type.getName())) {
-                    return type;
-                }
-            }
-        }
-
+        if (skillName == null) return null;
         for (SkillType type : values()) {
-            if (type.name().equalsIgnoreCase(skillName)) {
-                return type;
+            if (type.name().equalsIgnoreCase(skillName)) return type;
+        }
+        // Integrations may probe an unsupported name before the plugin has loaded.
+        if (MCMMO.p != null && !Config.getInstance().getLocale().equalsIgnoreCase("en_US")) {
+            for (SkillType type : values()) {
+                if (skillName.equalsIgnoreCase(type.getName())) return type;
             }
         }
-
-        if (!skillName.equalsIgnoreCase("all")) {
-            MCMMO.p.getLogger().warning(Diagnostic.PROFILE_INVALID_SKILL.format(skillName));
-        }
-
         return null;
     }
 
@@ -232,7 +215,7 @@ public enum SkillType {
 
     public String getName() {
         String name = StringUtils.getCapitalized(name());
-        if (Config.getInstance().getLocale().equalsIgnoreCase("en_US")) {
+        if (MCMMO.p == null || Config.getInstance().getLocale().equalsIgnoreCase("en_US")) {
             return name;
         }
         String localized = LocaleLoader.getBundledString(name + ".SkillName");
@@ -246,31 +229,30 @@ public enum SkillType {
         return label.isEmpty() || label.equals(LocaleLoader.getBundledString(key)) ? getName() : label;
     }
 
-    /** Whether this skill participates in progression, including offline rankings. */
+    /** All registered skills participate in progression. Retained for older integrations. */
+    @Deprecated
     public boolean isAvailable() {
-        return Config.getInstance().allowsProgression(this, XPGainReason.UNKNOWN);
+        return true;
     }
 
     public static List<String> availablePrimaryNames() {
         List<String> names = new ArrayList<>(NON_CHILD_SKILLS.size());
         for (SkillType skill : NON_CHILD_SKILLS) {
-            if (skill.isAvailable()) {
-                names.add(skill.getName());
-            }
+            names.add(skill.getName());
         }
         return names;
     }
 
-    /** Server availability applies before purchases, operator bypass and standard skill grants. */
+    /** Check the unlock requirement independently of the normal skill permission. */
     public boolean isUnlocked(Permissible player) {
         return isUnlocked(player, XPGainReason.UNKNOWN);
     }
 
     public boolean isUnlocked(Permissible player, XPGainReason reason) {
-        Config config = Config.getInstance();
-        if (!config.allowsProgression(this, reason) || player == null) {
+        if (player == null) {
             return false;
         }
+        Config config = Config.getInstance();
         if (!config.getSkillUnlocksEnabled() || player.isOp()) {
             return true;
         }

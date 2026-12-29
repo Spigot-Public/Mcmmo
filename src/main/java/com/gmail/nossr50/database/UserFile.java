@@ -69,7 +69,7 @@ final class UserFile {
         // Remaining rows are appended only after the input has been completely scanned.
         rewriteAll((line, number) -> {
             String replacement = rows.remove(UserRecords.key(line));
-            String result = replacement == null ? line : replacement;
+            String result = replacement == null ? line : UserRecords.merge(line.split(":"), replacement.split(":"));
             records.parse(result, number);
             return result;
         }, rows.values(), true, records);

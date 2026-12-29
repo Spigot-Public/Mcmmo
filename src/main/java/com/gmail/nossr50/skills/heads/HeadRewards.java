@@ -100,9 +100,6 @@ public final class HeadRewards implements Listener {
         McMMOPlayer data = UserManager.getPlayer(victim);
         long levels = 0;
         for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
-            if (skill != SkillType.TAMING && SkillType.COMBAT_SKILLS.contains(skill)) {
-                continue;
-            }
             if (skill.getPermissions(victim)) {
                 levels += Math.max(0, data.getSkillLevel(skill));
             }

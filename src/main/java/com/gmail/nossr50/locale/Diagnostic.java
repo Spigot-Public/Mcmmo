@@ -95,7 +95,6 @@ public enum Diagnostic {
     PLUGIN_SHUTDOWN_FAILED("Shutdown failed for {0}"),
 
     // Profile
-    PROFILE_INVALID_SKILL("Invalid MCMMO skill ({0})"),
     PROFILE_LOAD_FAILED("Giving up on attempting to load the PlayerProfile for {0}"),
     PROFILE_LOGGED_OUT("Aborting profile loading recovery for {0} - player logged out"),
     PROFILE_MISSING("A valid MCMMOPlayer object could not be found for {0}."),

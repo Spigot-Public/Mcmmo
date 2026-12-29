@@ -61,8 +61,8 @@ public final class ParticleEffectUtils {
         world.playEffect(location, Effect.SMOKE, BlockFace.NORTH_WEST);
     }
 
-    public static void playGreaterImpactEffect(LivingEntity livingEntity) {
-        if (!Config.getInstance().getGreaterImpactEffectEnabled()) {
+    public static void playPummelEffect(LivingEntity livingEntity) {
+        if (!Config.getInstance().getPummelEffectEnabled()) {
             return;
         }
 

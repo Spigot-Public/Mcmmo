@@ -5,7 +5,6 @@ Axes:
     X12685:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Bloodwood Planks"
@@ -16,7 +15,6 @@ Axes:
     X12689:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Darkwood Planks"
@@ -27,7 +25,6 @@ Axes:
     X12693:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Fusewood Planks"
@@ -38,7 +35,6 @@ Axes:
     X12681:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Ghostwood Planks"
@@ -49,7 +45,6 @@ Axes:
     X12697:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: QUARTZ_BLOCK
         Repair_Material_Data_Value: 0
@@ -61,7 +56,6 @@ Bows:
     X12706:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X12677
         Repair_Material_Pretty_Name: "Bloodwood Stick"
@@ -72,7 +66,6 @@ Bows:
     X12707:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X12677
         Repair_Material_Pretty_Name: "Darkwood Stick"
@@ -83,7 +76,6 @@ Bows:
     X12708:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X12677
         Repair_Material_Pretty_Name: "Fusewood Stick"
@@ -94,7 +86,6 @@ Bows:
     X12705:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X12677
         Repair_Material_Pretty_Name: "Ghostwood Stick"
@@ -108,7 +99,6 @@ Pickaxes:
     X12683:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Bloodwood Planks"
@@ -119,7 +109,6 @@ Pickaxes:
     X12687:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Darkwood Planks"
@@ -130,7 +119,6 @@ Pickaxes:
     X12691:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Fusewood Planks"
@@ -141,7 +129,6 @@ Pickaxes:
     X12679:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Ghostwood Planks"
@@ -152,7 +139,6 @@ Pickaxes:
     X12695:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: QUARTZ_BLOCK
         Repair_Material_Data_Value: 0
@@ -164,7 +150,6 @@ Shovels:
     X12684:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Bloodwood Planks"
@@ -175,7 +160,6 @@ Shovels:
     X12688:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Darkwood Planks"
@@ -186,7 +170,6 @@ Shovels:
     X12692:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Fusewood Planks"
@@ -197,7 +180,6 @@ Shovels:
     X12680:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Ghostwood Planks"
@@ -208,7 +190,6 @@ Shovels:
     X12696:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: QUARTZ_BLOCK
         Repair_Material_Data_Value: 0
@@ -220,7 +201,6 @@ Swords:
     X12682:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Bloodwood Planks"
@@ -231,7 +211,6 @@ Swords:
     X12686:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Darkwood Planks"
@@ -242,7 +221,6 @@ Swords:
     X12690:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Fusewood Planks"
@@ -253,7 +231,6 @@ Swords:
     X12678:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: X3262
         Repair_Material_Pretty_Name: "Ghostwood Planks"
@@ -264,7 +241,6 @@ Swords:
     X12694:
         XP_Modifier: 1.0
         Ability_Enabled: true
-        Tier: 2
         Repairable: true
         Repair_Material: QUARTZ_BLOCK
         Repair_Material_Data_Value: 0

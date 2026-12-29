@@ -7,7 +7,6 @@ import java.util.Map;
 
 import org.bukkit.GameMode;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Entity;
@@ -29,7 +28,6 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -43,12 +41,10 @@ import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.config.experience.ExperienceConfig;
 import com.gmail.nossr50.datatypes.chat.ChatMode;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
-import com.gmail.nossr50.datatypes.skills.AbilityType;
 import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.runnables.items.ChimaeraWingWarmup;
 import com.gmail.nossr50.runnables.player.PlayerProfileLoadingTask;
-import com.gmail.nossr50.skills.archery.Archery;
 import com.gmail.nossr50.skills.fishing.FishingManager;
 import com.gmail.nossr50.skills.herbalism.HerbalismManager;
 import com.gmail.nossr50.skills.mining.MiningManager;
@@ -57,12 +53,10 @@ import com.gmail.nossr50.skills.repair.RepairManager;
 import com.gmail.nossr50.skills.salvage.Salvage;
 import com.gmail.nossr50.skills.salvage.SalvageManager;
 import com.gmail.nossr50.skills.taming.TamingManager;
-import com.gmail.nossr50.skills.unarmed.Unarmed;
 import com.gmail.nossr50.util.BlockUtils;
 import com.gmail.nossr50.util.ChimaeraWing;
 import com.gmail.nossr50.util.EventUtils;
 import com.gmail.nossr50.util.HardcoreManager;
-import com.gmail.nossr50.util.ItemUtils;
 import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.MobHealthbarUtils;
 import com.gmail.nossr50.util.Motd;
@@ -284,40 +278,6 @@ public class PlayerListener implements Listener {
         }
     }
 
-    /** Enforce disarm ownership and keep the active slot free while fighting unarmed. */
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onPlayerPickupItem(PlayerPickupItemEvent event) {
-        Player player = event.getPlayer();
-
-        if (!UserManager.hasPlayerDataKey(player)) {
-            return;
-        }
-
-        Item drop = event.getItem();
-
-        if (drop.hasMetadata(MCMMO.disarmedItemKey)) {
-            if (!player.getName().equals(drop.getMetadata(MCMMO.disarmedItemKey).get(0).asString())) {
-                event.setCancelled(true);
-            }
-
-            return;
-        }
-
-        McMMOPlayer skillPlayer = UserManager.getPlayer(player);
-        if (skillPlayer.getAbilityMode(AbilityType.BERSERK)
-                || (skillPlayer.isUsingUnarmed() && ItemUtils.isUnarmedDrop(drop.getItemStack()))) {
-            boolean pickupSuccess = Unarmed.handleItemPickup(player.getInventory(), drop);
-            boolean cancel = Config.getInstance().getUnarmedItemPickupDisabled() || pickupSuccess;
-            event.setCancelled(cancel);
-
-            if (pickupSuccess) {
-                Misc.playSound(player, player.getLocation(), Sound.ITEM_PICKUP, Misc.POP_VOLUME, Misc.getPopPitch());
-                player.updateInventory();
-                return;
-            }
-        }
-    }
-
     /**
      * Monitor PlayerQuitEvents.
      * <p>
@@ -329,7 +289,6 @@ public class PlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerQuit(PlayerQuitEvent event) {
-        Archery.forget(event.getPlayer());
         ChimaeraWingWarmup.invalidate(event.getPlayer());
         Player player = event.getPlayer();
 
@@ -541,7 +500,7 @@ public class PlayerListener implements Listener {
 
         switch (event.getAction()) {
             case RIGHT_CLICK_BLOCK:
-                // Using the last seed or mushroom must not also ready Unarmed.
+                // A handled Green Thumb or Shroom Thumb action has already consumed this click.
                 if (event.useItemInHand() == Result.DENY && isThumbItem(event.getMaterial())) {
                     break;
                 }
@@ -556,11 +515,8 @@ public class PlayerListener implements Listener {
                             skillPlayer.processAbilityActivation(SkillType.HERBALISM);
                         }
 
-                        skillPlayer.processAbilityActivation(SkillType.AXES);
                         skillPlayer.processAbilityActivation(SkillType.EXCAVATION);
                         skillPlayer.processAbilityActivation(SkillType.MINING);
-                        skillPlayer.processAbilityActivation(SkillType.SWORDS);
-                        skillPlayer.processAbilityActivation(SkillType.UNARMED);
                         skillPlayer.processAbilityActivation(SkillType.WOODCUTTING);
                     }
 
@@ -573,12 +529,9 @@ public class PlayerListener implements Listener {
 
                 /* ACTIVATION CHECKS */
                 if (Config.getInstance().getAbilitiesEnabled()) {
-                    skillPlayer.processAbilityActivation(SkillType.AXES);
                     skillPlayer.processAbilityActivation(SkillType.EXCAVATION);
                     skillPlayer.processAbilityActivation(SkillType.HERBALISM);
                     skillPlayer.processAbilityActivation(SkillType.MINING);
-                    skillPlayer.processAbilityActivation(SkillType.SWORDS);
-                    skillPlayer.processAbilityActivation(SkillType.UNARMED);
                     skillPlayer.processAbilityActivation(SkillType.WOODCUTTING);
                 }
 

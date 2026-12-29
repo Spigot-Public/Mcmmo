@@ -29,7 +29,7 @@ public class LanguageCatalogTest {
 
     @Test public void everyEnglishEntrySurvivesYaml() {
         Map<String,String> messages = english();
-        assertEquals(755, messages.size());
+        assertEquals(625, messages.size());
         assertTrue(messages.containsKey("Commands.Stats"));
         assertTrue(messages.containsKey("Commands.Stats.Self"));
         String yaml = LanguageFile.render(messages, "en_US");
@@ -197,13 +197,13 @@ public class LanguageCatalogTest {
         assertFalse(LocaleLoader.hasKey("Guides.Mining.Section.99999"));
     }
 
-    @Test public void allShippedLanguagesCanGenerateAndReload() {
+    @Test public void allShippedLanguagesCanGenerateAndReload() throws Exception {
         for (String name : ("cs_CZ cy da de en_US es et_EE fi fr hr_HR hu_HU id it ja_JP ko lt lv nl no pl pl_PL pt_BR pt_PT ru sv th_TH tr_TR zh_CN zh_TW").split(" ")) {
             Locale locale = LanguageCatalog.parseLocale(name);
             ResourceBundle b = ResourceBundle.getBundle("com.gmail.nossr50.locale.locale",locale);
             Map<String,String> expected = LanguageCatalog.defaults(b);
             String rendered = LanguageFile.render(expected, name);
-            assertTrue(name, rendered.startsWith("# MCMMO | lang.yml | format 6"));
+            assertTrue(name, rendered.startsWith("# MCMMO | lang.yml | format 7"));
             assertTrue(name, rendered.contains("\nMCMMO:\n  Prefix:"));
             assertEquals(name, rendered, LanguageUpgrade.normalizeBrand(rendered));
             assertFalse(name, rendered.contains("Vault:"));
@@ -218,9 +218,14 @@ public class LanguageCatalogTest {
                     || key.equals("Commands.ModDescription") || key.equals("Commands.Description.mmoupdate")));
             assertFalse(name, expected.get("Commands.Description.mmoshowdb").contains("/mmoupdate"));
             assertTrue(name, expected.get("Commands.Description.mcmmo").contains("/mcmmo help"));
+            LanguageUpgrade rules = new LanguageUpgrade(name);
             for (String key : expected.keySet()) {
+                assertFalse(name + " " + key, rules.retired(key));
                 assertFalse(name + " " + key, key.matches("(?i).*(party|parties|ptp|allyprefix|invite|password|itemshare|xpshare|usage\\.teleport).*"));
             }
+            assertTrue(name, expected.containsKey("Woodcutting.Ability.Ready"));
+            assertTrue(name, expected.containsKey("Woodcutting.Ability.Lower"));
+            assertTrue(name, expected.containsKey("Taming.Combat.Bleeding.Stopped"));
             assertTrue(name, expected.containsKey("Commands.Help.AdminChat"));
             assertTrue(name, expected.containsKey("Teleport.Cancelled"));
             assertEquals(name, expected, LanguageFile.parse(LanguageFile.render(expected, name), warnings::add));
@@ -346,7 +351,7 @@ public class LanguageCatalogTest {
         assertEquals("§bMCMMO v{0}", catalog.display("MOTD.Version"));
         assertEquals(LocaleLoader.getString("MCMMO.InGameOnly"), LocaleLoader.getString("mcMMO.InGameOnly"));
         byte[] upgraded = Files.readAllBytes(file);
-        assertTrue(new String(upgraded, StandardCharsets.UTF_8).startsWith("# MCMMO | lang.yml | format 6"));
+        assertTrue(new String(upgraded, StandardCharsets.UTF_8).startsWith("# MCMMO | lang.yml | format 7"));
         new LanguageCatalog(Locale.US, null, file, warnings::add);
         assertArrayEquals(upgraded, Files.readAllBytes(file));
         try (java.util.stream.Stream<Path> paths = Files.list(file.getParent().resolve("recovery"))) {
@@ -357,13 +362,42 @@ public class LanguageCatalogTest {
         assertTrue(warnings.toString(), warnings.isEmpty());
     }
 
+    @Test public void upgradeSkillsPreservesSharedEffectsAndOtherCustomizations() throws Exception {
+        Path file = dir.newFile("lang.yml").toPath();
+        String old = "# MCMMO | lang.yml | format 6\n# Generated from locale en_US\n"
+                + "MCMMO:\n  Prefix: '&e[Skills]'\n  NoPermission: '&cDenied'\n"
+                + "Axes:\n  Ability:\n    Lower: ''\n    Ready: '&aAxe ready'\n"
+                + "Archery:\n  SkillName: 'Removed'\nUnarmed:\n  SkillName: 'Removed'\n"
+                + "Swords:\n  Combat:\n    Bleeding.Stopped: '&7Bleeding stopped'\n"
+                + "Guides:\n  Swords:\n    Section.1: ['Removed']\n"
+                + "Ability:\n  Name:\n    BERSERK: 'Removed'\nCommands:\n  XPGain.Axes: 'Removed'\n"
+                + "Combat:\n  TargetDazed: 'Removed'\nSkills:\n  Disarmed: 'Removed'\n";
+        Files.write(file, old.getBytes(StandardCharsets.UTF_8));
+        LanguageCatalog active = new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertEquals("§e[Skills] §aAxe ready", active.display("Woodcutting.Ability.Ready"));
+        assertEquals("", active.display("Woodcutting.Ability.Lower"));
+        assertEquals("§e[Skills] §7Bleeding stopped", active.display("Taming.Combat.Bleeding.Stopped"));
+        Map<String, String> expected = english();
+        expected.put("MCMMO.Prefix", "&e[Skills]");
+        expected.put("MCMMO.NoPermission", "&cDenied");
+        expected.put("Woodcutting.Ability.Lower", "");
+        expected.put("Woodcutting.Ability.Ready", "&aAxe ready");
+        expected.put("Taming.Combat.Bleeding.Stopped", "&7Bleeding stopped");
+        String updated = read(file);
+        assertEquals(expected, LanguageFile.parse(updated, warnings::add));
+        new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertTrue(warnings.toString(), warnings.isEmpty());
+        assertEquals(updated, read(file));
+        assertBackup(file, old.getBytes(StandardCharsets.UTF_8));
+    }
+
     @Test public void retireDiagnosticsAndUpdaterWithoutLosingPlayerText() throws Exception {
         Path file = dir.newFile("lang.yml").toPath();
         String custom = new String(Files.readAllBytes(Paths.get("docs", "lang.yml")), StandardCharsets.UTF_8)
                 .replace("&cInsufficient permissions", "&eServer denial")
                 .replace("&aYour MCMMO profile has been loaded.", "&aReady")
                 .replace("*Console*", "Staff Console");
-        String previous = custom.replace("format 6", "format 5")
+        String previous = custom.replace("format 7", "format 5")
                 .replace("Profile:\n  Loading:\n", "Profile:\n  Loading:\n    AdminFailureNotice: 'Old notice {0}'\n")
                 + "\n# Server notices and warnings. Keep the numbered values for troubleshooting.\n"
                 + "Console:\n  Vault:\n    Connected: 'Old connection {0}'\n    LookupFailed: 'Old failure'\n"

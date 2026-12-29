@@ -223,7 +223,6 @@ public class McImportCommand implements CommandExecutor {
             ArrayList<String> skillContents = configSections.get(toolType);
             skillContents.add("    " + materialName + ":");
             skillContents.add("    " + "    " + "XP_Modifier: 1.0");
-            skillContents.add("    " + "    " + "Tier: 1");
             skillContents.add("    " + "    " + "Ability_Enabled: true");
             addRepairableLines(materialName, skillContents);
         }

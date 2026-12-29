@@ -33,8 +33,6 @@ import com.gmail.nossr50.runnables.skills.ToolLowerTask;
 import com.gmail.nossr50.skills.SkillManager;
 import com.gmail.nossr50.skills.acrobatics.AcrobaticsManager;
 import com.gmail.nossr50.skills.alchemy.AlchemyManager;
-import com.gmail.nossr50.skills.archery.ArcheryManager;
-import com.gmail.nossr50.skills.axes.AxesManager;
 import com.gmail.nossr50.skills.child.FamilyTree;
 import com.gmail.nossr50.skills.excavation.ExcavationManager;
 import com.gmail.nossr50.skills.fishing.FishingManager;
@@ -43,9 +41,7 @@ import com.gmail.nossr50.skills.mining.MiningManager;
 import com.gmail.nossr50.skills.repair.RepairManager;
 import com.gmail.nossr50.skills.salvage.SalvageManager;
 import com.gmail.nossr50.skills.smelting.SmeltingManager;
-import com.gmail.nossr50.skills.swords.SwordsManager;
 import com.gmail.nossr50.skills.taming.TamingManager;
-import com.gmail.nossr50.skills.unarmed.UnarmedManager;
 import com.gmail.nossr50.skills.woodcutting.WoodcuttingManager;
 import com.gmail.nossr50.util.EventUtils;
 import com.gmail.nossr50.util.Misc;
@@ -81,7 +77,6 @@ public class McMMOPlayer {
     private Location teleportCommence;
     private int teleportGeneration;
 
-    private boolean isUsingUnarmed;
     private final FixedMetadataValue playerMetadata;
 
     public McMMOPlayer(Player player, PlayerProfile profile) {
@@ -118,14 +113,6 @@ public class McMMOPlayer {
         return (AlchemyManager) skillManagers.get(SkillType.ALCHEMY);
     }
 
-    public ArcheryManager getArcheryManager() {
-        return (ArcheryManager) skillManagers.get(SkillType.ARCHERY);
-    }
-
-    public AxesManager getAxesManager() {
-        return (AxesManager) skillManagers.get(SkillType.AXES);
-    }
-
     public ExcavationManager getExcavationManager() {
         return (ExcavationManager) skillManagers.get(SkillType.EXCAVATION);
     }
@@ -154,16 +141,8 @@ public class McMMOPlayer {
         return (SmeltingManager) skillManagers.get(SkillType.SMELTING);
     }
 
-    public SwordsManager getSwordsManager() {
-        return (SwordsManager) skillManagers.get(SkillType.SWORDS);
-    }
-
     public TamingManager getTamingManager() {
         return (TamingManager) skillManagers.get(SkillType.TAMING);
-    }
-
-    public UnarmedManager getUnarmedManager() {
-        return (UnarmedManager) skillManagers.get(SkillType.UNARMED);
     }
 
     public WoodcuttingManager getWoodcuttingManager() {
@@ -417,7 +396,7 @@ public class McMMOPlayer {
      * @param xp Experience amount to add
      */
     public void applyXpGain(SkillType skillType, float xp, XPGainReason xpGainReason) {
-        if (!Config.getInstance().allowsProgression(skillType, xpGainReason) || !skillType.getPermissions(player)) {
+        if (!skillType.getPermissions(player)) {
             return;
         }
 
@@ -435,7 +414,6 @@ public class McMMOPlayer {
             return;
         }
 
-        isUsingUnarmed = (skillType == SkillType.UNARMED);
         checkXp(skillType, xpGainReason);
     }
 
@@ -508,10 +486,6 @@ public class McMMOPlayer {
         if (mode == ChatMode.ADMIN) adminChatMode = !adminChatMode;
     }
 
-    public boolean isUsingUnarmed() {
-        return isUsingUnarmed;
-    }
-
     /**
      * Modifies an experience gain using skill modifiers, global rate and perks
      *
@@ -562,11 +536,7 @@ public class McMMOPlayer {
         int timeRemaining = calculateTimeRemaining(ability);
 
         if (timeRemaining > 0) {
-            /*
-             * Axes and Woodcutting are odd because they share the same tool.
-             * We show them the too tired message when they take action.
-             */
-            if (skill == SkillType.WOODCUTTING || skill == SkillType.AXES) {
+            if (skill == SkillType.WOODCUTTING) {
                 player.sendMessage(LocaleLoader.getString("Skills.TooTired", timeRemaining));
             }
 
@@ -623,12 +593,9 @@ public class McMMOPlayer {
         AbilityType ability = skill.getAbility();
         ToolType tool = skill.getTool();
 
-        /*
-         * Woodcutting & Axes need to be treated differently.
-         * Basically the tool always needs to ready and we check to see if the cooldown is over when the user takes action
-         */
+        // Tree Feller checks its cooldown on the first swing at a log.
         if (ability.getPermissions(player) && tool.inHand(inHand) && !getToolPreparationMode(tool)) {
-            if (skill != SkillType.WOODCUTTING && skill != SkillType.AXES) {
+            if (skill != SkillType.WOODCUTTING) {
                 int timeRemaining = calculateTimeRemaining(ability);
 
                 if (!getAbilityMode(ability) && timeRemaining > 0) {

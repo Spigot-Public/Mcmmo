@@ -72,73 +72,6 @@ Skills:
             Rank_7: 750
             Rank_8: 875
     #
-    #  Settings for Archery
-    ###
-    Archery:
-        SkillShot:
-            # IncreaseLevel: Every <IncreaseLevel> the skillshot bonus will go up by <IncreasePercentage>
-            # IncreasePercentage: This is a percentage value, 0.1 = 10%
-            # MaxBonus: When the <MaxBonus> has been reached, the bonus percentage will not go up anymore. 2.0 = 200%
-            IncreaseLevel: 50
-            IncreasePercentage: 0.1
-            MaxBonus: 2.0
-            MaxDamage: 9.0
-
-        Daze:
-            # ChanceMax: Maximum chance of causing daze to opponents when on <MaxBonusLevel> or higher
-            # MaxBonusLevel: Maximum bonus level of Daze, when a player reaches this level his chance of causing a daze will be <ChanceMax>
-            # Modifier: Extra damage for arrows that cause a daze (2 damage = 1 heart)
-            ChanceMax: 50.0
-            MaxBonusLevel: 1000
-            BonusDamage: 4.0
-
-        Retrieve:
-            # ChanceMax: Maximum chance of retrieving arrows when on <MaxBonusLevel> or higher
-            # MaxBonusLevel: Maximum bonus level for Arrow retrieval, at this level the chance of retrieving arrows from mobs is <ChanceMax>
-            ChanceMax: 100.0
-            MaxBonusLevel: 1000
-
-        # ForceMultiplier: Multiply the force of the bow by this for an XP boost.
-        ForceMultiplier: 2.0
-    #
-    #  Settings for Axes
-    ###
-    Axes:
-        AxeMastery:
-            # MaxBonus: Maximum bonus damage when on <MaxBonusLevel> or higher
-            # MaxBonusLevel: Level where <MaxBonus> is reached
-            MaxBonus: 4.0
-            MaxBonusLevel: 200
-
-        CriticalHit:
-            # ChanceMax: Maximum chance of causing a critical hit when on <MaxBonusLevel> or higher
-            # MaxBonusLevel: Level where <ChanceMax> of causing critical hits is reached
-            ChanceMax: 37.50
-            MaxBonusLevel: 750
-            # Damage modifier of critical hits for PVP / PVE, when causing a critical hit the damage gets multiplied by the modifier
-            PVP_Modifier: 1.5
-            PVE_Modifier: 2.0
-
-        GreaterImpact:
-            # Chance: Chance of hitting with GreaterImpact, mobs are knocked backwards when successful
-            # KnockbackModifier: Velocity modifier of GreaterImpact hits, this determines how great the knockback is
-            # BonusDamage: Extra damage for GreaterImpact hits
-            Chance: 25.0
-            KnockbackModifier: 1.5
-            BonusDamage: 2.0
-
-        ArmorImpact:
-            # IncreaseLevel: Every <IncreaseLevel> the durability damage goes up with 1
-            # Chance: Chance of hitting with ArmorImpact
-            # MaxPercentageDurabilityDamage: Durability damage cap for ArmorImpact, 20% means that you can never destroy a piece of armor in less than 5 hits
-            IncreaseLevel: 50
-            Chance: 25.0
-            MaxPercentageDurabilityDamage: 20.0
-
-        SkullSplitter:
-            # DamageModifier: Damage will get divided by this modifier
-            DamageModifier: 2.0
-    #
     #  Settings for Fishing
     ###
     Fishing:
@@ -438,42 +371,6 @@ Skills:
             Rank_8: 5
 
     #
-    #  Settings for Swords
-    ###
-    Swords:
-        Bleed:
-            # ChanceMax: Maximum chance of triggering bleeding
-            # MaxBonusLevel: On this level, the chance to cause Bleeding will be <ChanceMax>
-            ChanceMax: 75.0
-            MaxBonusLevel: 750
-
-            # DamagePlayer: Bleeding damage dealt to players
-            # DamageMobs: Bleeding damage dealt to mobs
-            DamagePlayer: 1.0
-            DamageMobs: 2.0
-
-            # These settings determine how long the Bleeding effect lasts
-            MaxTicks: 3
-            BaseTicks: 2
-
-        Counter:
-            # RequiresBlock: Determines if blocking is required to trigger counter attack
-            RequiresBlock: true
-
-            # ChanceMax: Maximum chance of triggering a counter attack
-            # MaxBonusLevel: On this level, the chance to Counter will be <ChanceMax>
-            ChanceMax: 30.0
-            MaxBonusLevel: 600
-
-            # DamageModifier: Damaged caused by the damager will get divided by this modifier and dealt back to the damager
-            DamageModifier: 2.0
-
-        SerratedStrikes:
-            # DamageModifier: Damage will get divided by this modifier
-            # BleedTicks: This determines how long the bleeding effect of SerratedStrikes lasts
-            DamageModifier: 4.0
-            BleedTicks: 5
-    #
     #  Settings for Taming
     ###
     Taming:
@@ -486,6 +383,9 @@ Skills:
             # BleedTicks: Determines the length of the bleeding effect
             # Modifier: Damage will get multiplied by this modifier
             BleedTicks: 2
+            # Damage per bleed tick from Gore
+            DamagePlayer: 1.0
+            DamageMobs: 2.0
             Modifier: 2.0
 
         FastFood:
@@ -529,37 +429,6 @@ Skills:
         Pummel:
             # ChanceMax: Maximum chance of triggering pummel
             Chance: 10.0
-    #
-    #  Settings for Unarmed
-    ###
-    Unarmed:
-        Disarm:
-            # ChanceMax: Maximum chance of disarming other players
-            # MaxBonusLevel: Level when the maximum chance to disarm is reached
-            # AntiTheft: Determines if only the disarmed player can retrieve disarmed items
-            ChanceMax: 33.0
-            MaxBonusLevel: 1000
-            AntiTheft: false
-
-        Deflect:
-            # ChanceMax: Maximum chance of deflecting arrows
-            # MaxBonusLevel: Level when the maximum chance to deflect is reached
-            ChanceMax: 50.0
-            MaxBonusLevel: 1000
-
-        IronGrip:
-            # ChanceMax: Maximum chance of preventing being disarmed
-            # MaxBonusLevel: Level when the maximum chance to prevent being disarmed is reached
-            ChanceMax: 100.0
-            MaxBonusLevel: 1000
-
-        IronArm:
-            # BonusMin: Minimum bonus damage for unarmed
-            # BonusMax: Maximum bonus damage for unarmed
-            # IncreaseLevel: Bonus damage increases every increase level
-            BonusMin: 3.0
-            BonusMax: 8.0
-            IncreaseLevel: 50
     #
     #  Settings for Woodcutting
     ###

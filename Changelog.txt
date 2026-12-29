@@ -9,6 +9,14 @@ Key:
 
 MCMMO 1.0.0 for Minecraft 1.8.8
 
+Skills and progression
+ ! MCMMO has nine trainable skills and two derived skills.
+ ! Updated commands, completions, cooldowns, permissions, leaderboards,
+   language files and the public skill list to match.
+ = Keep custom Taming damage, particle settings and Woodcutting prompts
+   when upgrading. Save a recovery copy before cleaning configuration files.
+ = Read existing levels and XP without changing the player record layout.
+
 Player preferences
  = Save /mcnotify and /mcability choices across reconnects, restarts and reloads.
  + Added Abilities.Notifications, enabled by default for players who have
@@ -19,7 +27,7 @@ Server diagnostics
    configuration options, update notices and downloader.
  ! Moved server logs, configuration errors and the staff profile failure
    alert into Java. Player profile messages remain editable.
- ! Upgrade generated language files to format 6 and save the previous
+ ! Upgrade generated language files to format 7 and save the previous
    version in recovery before removing obsolete entries.
 
 Plugin name
@@ -73,18 +81,6 @@ Plugin files
    Existing files stay untouched. Ability and level-up fireworks still use
    the settings in config.yml.
 
-Combat skills
- ! Archery, Axes, Swords and Unarmed now use their individual PvP and PvE
-   switches independently of Skill_Unlocks.Enabled. Both switches default
-   to false. Existing configs keep their values.
- + Added mcmmo.unlock.archery, mcmmo.unlock.axes, mcmmo.unlock.swords
-   and mcmmo.unlock.unarmed, plus an availability check for the shop.
- = Disabled skills retain saved progress and no longer receive XP, levels
-   or credits. Power levels and rankings exclude them.
- = Applied combat settings separately to each target of an area attack.
- = Fixed Archery distance XP attribution and cancelled Skill Shot damage.
- = Unarmed deflection now uses the defender's settings independently of Archery.
-
 Commands and permissions
  ! Renamed all nine skill purchase permissions to mcmmo.unlock.<skill>.
    Update manual grants and denials. Install the matching GuiRedeemMCMMO
@@ -121,7 +117,6 @@ Version 1.5.03
  = Fixed bug where absorption hearts could be attacked by allied players
  = Fixed bug where new forms of stone would drop the wrong type when mined with Silk Touch
  = Fixed bug where blocks would not get tracked correctly when using sticky pistons and slime blocks in certain situations
- = Fixed bug where config value for Daze damage was ignored
  = Fixed UUID updater to not lose data on errors
  = Fixed bug where uuid update could result in large amounts of user data being deleted
  = Fixed bug where custom potions were missed in potion stage calculation
@@ -135,7 +130,6 @@ Version 1.5.03
 
 Version 1.5.02
  + Added option to config.yml for Chimaera Wings to stop using bed spawn points
- + Added option to config.yml to let non-tools in hand count as unarmed
  + Added option to experience.yml to control XP gained by killing bred animals
  + Added support for 1.8 mobs and features
  = Fixed bug where no Mining XP was granted when Flux Mining was successful
@@ -144,8 +138,6 @@ Version 1.5.02
  = Fixed bug where MobHealthbarTypes were not saved between server restarts
  ! Changed Flux Mining mechanics. In order to use the ability, you need to infuse a pickaxe with furnace powers first.
  ! Scoreboard tips are only shown a couple of times to the player, instead of once per login session
- ! Changed Archery distance multiplier to be configurable
- ! Archery distance XP bonus cannot exceed indefinitely anymore
 
 Version 1.5.01
  + Added new child skill; Salvage
@@ -182,7 +174,6 @@ Version 1.5.01
  = Fixed bug which would cause a NullPointerException with getFlowerAndGrassXp()
  = Fixed bug which could cause and SQLException regarding the connection property 'maxReconnects'.
  = Fixed bug where falling blocks were incorrectly tracked
- = Fixed bug where items would get deleted when in Berserk with a full inventory
  = Fixed bug where the console would not correctly show party chat colors
  = Fixed bug where party chat was using non thread safe methods
  = Fixed bug where Blast Mining unlock levels could be to high in certain occasions
@@ -300,7 +291,6 @@ Version 1.4.07
  + Killing a custom entity will automatically add it to the custom entity config file with default values.
  = Fixed bug which allowed players to bypass fishing's exploit prevention
  = Fixed bug where FakeEntityDamageByEntityEvent wasn't being fired
- = Fixed bug with "Skull Splitter" not finding the locale string
  = Fixed issue where locale strings could cause the scoreboard header to be longer than 16 characters.
  = Fixed a bug with "Beast Lore" when the entity had no owner but was tamed.
  = Fixed a bug where AbilityDeactivateEvent would throw an error if the player logged out before his ability ran out.
@@ -322,9 +312,7 @@ Version 1.4.07
  ! Changed Hardcore modes, they will also subtract experience
  ! Changed various values to double in advanced.yml for the sake of consistency.
  ! Nerfed Fishing "Master Angler" (removed skill level based bonus) and also made the modifiers configurable
- ! Nerfed Archery damage to eliminate constant one-hit kills.
  ! Changed the way Repair hands out XP, also added config options to control Repair XP
- ! Changed Swords "Counter Attack" ability from passive to active. Blocking is required to activate.
  ! Hardcore modes can now be toggled for each skill individually
  ! Vampirism can now be enabled without having Skill Death Penalty enabled
  ! Admin and Party chat prefixes are now customizable
@@ -363,7 +351,6 @@ Version 1.4.06
  + Added McMMOAbilityActivateEvent and McMMOAbilityDeactivateEvent
  + Added config option to toggle the size of fireworks
  + Added config option to multiply xp gains from mob spawner mobs
- + Added multiplier to Archery XP based on bow force
  + Added information about /party itemshare and /party expshare to the party help page
  + Added option to use scoreboards for power level display instead of Spout.
  + Added permission node to prevent inspecting hidden players
@@ -383,7 +370,6 @@ Version 1.4.06
  = Fixed Fishing treasures always having the same enchants
  = Fixed Smelting returning ink sacs instead of Lapis when double-dropping
  = Fixed bug where players could remain in party chat after leaving or being kicked from a party.
- = Fixed bug where non-player arrows couldn't be deflected.
  = Fixed experience being applied even when the permission for a skill was denied
  = Fixed possible item duplication bug with infinity bows
  = Fixed bug with removing players from mySQL database
@@ -396,11 +382,9 @@ Version 1.4.06
  = Fixed bug with Ice Fishing which allowed players to break ice in protected areas
  = Fixed a small bug with mob healthbars and bosses, such as EnderDragons and Withers
  ! Changed Spout notification tiers to be stored in SpoutConfig instead of AdvancedConfig
- ! Changed Berserk to add items to inventory rather than denying pickup
  ! Changed Call of the Wild, newly summoned pet's will have a custom name. (added permission node to disable this)
  ! Changed Chimaera Wing's recipe result to use the ingredient Material
  ! Changed Repair to ask a confirmation of the player when he tries to repair an enchanted item
- ! Players will no longer pickup items to their hotbar while using Unarmed
  ! ExperienceAPI methods will now throw InvalidSkillException if the skill name passed in is invalid.
  ! Changed default value for recently-hurt cooldown between teleports, this is also fully configurable now
  ! Changed the amount of info messages in the console when enabling/disabling, enable Verbose_Logging to enable them again
@@ -416,9 +400,7 @@ Version 1.4.05
  = Fixed bug which allowed players to share experience with nearby dead players
  = Fixed bug with ChimaeraWings not taking Wings from a players inventory properly
  = Fixed bug which caused a NPE when trying to use /mctop smelting
- = Fixed Berserk misbehaving when /reload was used
  = Fixed parties misbehaving when /reload was used
- = Fixed Berserk getting "stuck" when /mcrefresh was used
  = Fixed ClassCastException with Taming
  = Fixed huge mushroom blocks not being properly tracked
  = Fixed potion buff option not using the appropriate # of ticks
@@ -442,7 +424,6 @@ Version 1.4.04
  = Fixed bug which causes a NPE when trying to use /mcrefresh from the console
  = Fixed bug where Carrots and Potatoes weren't awarding Herbalism XP.
  = Fixed bug where some herbalism drops weren't properly shared within parties.
- = Fixed bug where players wouldn't be able to pick up items if they logged our while Berserk was still active.
  ! Changed config node name for the skill experience modifiers from "Experience.Formula.Multiplier.[Skill]" to "Experience.Formula.Modifier.[Skill]"
  ! Updated localization files
  ! MCMMO abilities can no longer be activated while in Creative mode
@@ -473,7 +454,6 @@ Version 1.4.03
  = Fixed bug with using Salvage on stacked items.
  = Fixed bug where the 'mcmmo.commands.ptp.world.all' was registered twice
  = Fixed bug where Beast Lore wouldn't work on friendly pets
- = Fixed bug where Deflect was calculated based on the attacker, not the defender. (We really did this time!)
  = Fixed bug where Treefeller would not deal durability damage when the axe "splinters into dozens of pieces"
  ! Moved the Salvage unlock level from config.yml to advanced.yml
  ! Changed how Chimaera Wings are acquired, you need to craft them now. (By default, use 5 feathers in a shapeless recipe)
@@ -483,11 +463,9 @@ Version 1.4.03
 
 Version 1.4.02
  + Added API to get the skill and power level caps.
- = Fixed bug where Deflect was calculated based on the attacker, not the defender
  = Fixed bug where some skills weren't registering as unlocked until one level later
  = Fixed bug where the PTP cooldown was being read improperly
  = Fixed bug where /ptp <accept|toggle|acceptall> where broken
- = Fixed ClassCastException relating to counter-attack with Swords
  = Fixed issue with some skill activations not activating enough or activating too much
 
 Version 1.4.01
@@ -506,9 +484,7 @@ Version 1.4.01
 Version 1.4.00
  + Added new Child Skill - Smelting!
  + Added a version check, admins will get notified when a new version is available!
- + Added new cancellable McMMOPlayerDisarmEvent for Citizens compatibility - fires whenever a player is disarmed.
  + Added config options for Hylian Luck skill
- + Added display values to Unarmed command for Iron Grip
  + Added '/party create <name>' command, use this to create a party
  + Added '/party disband' command, kicks out all members and deletes the party
  + Added '/ptp toggle' command, to disable party teleportation.
@@ -516,7 +492,6 @@ Version 1.4.00
  + Added an automatic party kick when a party member has been offline for 7 days (default)
  + Added a permission to allow friendly fire in parties, both attacker and defender must have it for friendly fire to occur
  + Added timeout on party teleport requests
- + Added XP bonus for Archery based on distance from shooter to target
  + Added ability to config Hylian Luck drops through treasures.yml
  + Added party XP sharing, when more party members are near the share bonus increases.
  + Added vanilla XP boost for Fishing - includes permissions, config options, etc
@@ -528,7 +503,6 @@ Version 1.4.00
  + Added the "wait" music disc to the default fishing treasures
  + Added "Chinese (Taiwan)" localization files (zh_TW)
  + Added '/hardcore' and '/vampirism' commands for toggling these modes on or off.
- + Added Block Cracker to Unarmed's Berserk, turn smooth brick into cracked smooth brick
  + Added config option to disable automatic zip backups.
  + Added particle effects for many abilities.
  + Added '/mcnotify' command to toggle ability notifications on/off
@@ -543,8 +517,6 @@ Version 1.4.00
  = Fixed Green Thumb on wheat not working properly at rank 4
  = Fixed Green Thumb and Green Terra consuming twice the amount of seed needed
  = Fixed Green Terra not also checking Green Thumb permissions
- = Fixed bug where splash potions could raise a player's unarmed level
- = Fixed bug where fired arrows could raise skill levels other than Archery
  = Fixed /ptp telporting the target to the player, rather than the other way around.
  = Fixed Impact reducing the durability of non-armor equipped blocks
  = Fixed Impact reducing improperly the durability of armors (as a consequence it is now more effective)
@@ -567,12 +539,10 @@ Version 1.4.00
  = Fixed Leaf Blower not respecting the unlock level set in advanced.yml
  = Fixed abilities activating with the wrong tool in hand
  = Fixed Experience.Gains.Mobspawners.Enabled not being used correctly (the check was inverted)
- = Fixed bug where Iron Grip was using the attacker's skill values rather than the defender's.
  = Fixed a bug where /party kick would trigger the PartyChangeEvent for the wrong player
  = Fixed /party kick not working on offline players
  = Fixed a bug where party join messages weren't displayed
  = Fixed a bug where a new party leader wasn't appointed, after the previous party leader left
- = Fixed a bug where Disarm and Deflect had wrong values
  = Fixed Magic Hunter (Fishing ability) favoring certain enchants
  ! Changed our custom chat events to be async
  ! Changed some config value key names regarding double drops and XP - make sure you copy any custom values to your new config after updating.
@@ -582,7 +552,6 @@ Version 1.4.00
  ! We're now using Bukkit sounds instead of Spout sounds.
  ! It is now possible to use a negative number for Max_Level in treasures.yml to not use a maximum level, changed default file accordingly
  ! A Fishing catch will now always contains a fish even if a treasure is found
- ! Changed how Berserk handles not picking up items to avoid listening to PlayerPickupItemEvent
  ! Moved Hylian Luck into a separate listener since it actually cancels the event and shouldn't just be on MONITOR.
  ! Changed how Tree Feller is handled, it should now put less stress on the CPU
  ! Changed Tree Feller to work on huge mushrooms
@@ -641,7 +610,6 @@ Version 1.3.13
  = Fixed a bug where only 1 diamond was needed to fully repair a broken item: Repaired the Repair skill!
  = Fixed a bug where a infinite loop of errors caused by mySQL database could cause the server to crash
  = Fixed a bug where PartyChangeEvent was fired even when a player isn't able to change parties
- = Fixed a bug which caused advanced.yml not to work for Swords
  = Fixed a bug which caused advanced.yml not to respect every MaxChance node
  = Fixed a bug where GreenThumb_StageChange wasn't read from advanced.yml
  = Fixed a bug where Repair would remove enchantments but the glow effect remained
@@ -654,7 +622,6 @@ Version 1.3.13
  = Fixed a bug where triple drops wouldn't happen
  = Fixed a bug which caused fishing to ignore max/min levels in treasures.yml
  = Fixed a bug where treefeller affected player-placed blocks
- = Fixed bug where Skull Splitter would be applied twice.
  ! GJ stopped being a lazy slacker and got stuff done
  ! Nossr50 actually committed something
  ! Changed code that uses SpoutPlugin to make it compatible with the latest version
@@ -712,16 +679,13 @@ Version 1.3.12
  - Removed nothing
 
 Version 1.3.11
- ! Changed axes to start with 1 durability damage instead of 5, gain 1 durability damage every 50 levels instead of 30, and only have a 25% chance on hit to damage armor (per armor piece)
  + Added compatibility with bow-wielding NPCs from Citizens/NPC mods
- + Added compatibility for pvp-prevention plugins for Serrated Strikes
  = Fixed bug where MCMMO could throw NPE errors if trees cut down were from a custom mod and had an id of 17
  = Fixed dupe bug where MCMMO would ignore other block-protection plugins for various abilities
  = Fixed NPE with hardcore mode's vampirism
  
 Version 1.3.10
  + Added 1.3.1 compatibility
- + Added permission node for Iron Grip ability (mcmmo.ability.unarmed.irongrip)
  + Added ability for custom blocks to drop a range of items.
  + Added Ability API functions
  + Added 50% & 150% XP boost perks
@@ -758,15 +722,10 @@ Version 1.3.09
  = Fixed Vampirism not notifying the correct amount of stolen levels
  = Fixed bug with Acrobatics not saving you from deadly falls
  = Fixed /mcremove being applied only after a reload
- = Fixed Archery PVE disablement not working properly
  = Fixed possible NPE when a projectile is shot by a dispenser or doesn't have any shooter
- = Fixed issue with NoCheatPlus and Serrated Strikes / Skull Splitter (fight.noswing)
- = Fixed tiny memory leak concerning Archery
- = Fixed bug where you could receive Archery XP from Potions
  = Fixed bug where Chunklets for the < 64 y coordinates would not be properly loaded
  = Fixed exploit with block duplication via piston pushing
  = Fixed bug with falling sand/gravel not being tracked
- = Fixed bug with Tree Feller not working with custom axes
  = Fixed bug with locale strings when trying to teleport to a non-existent player
  = Fixed bug with Tree Feller changing durability before checking for axe splintering
  = Fixed bug with Repair Mastery permission due to typo
@@ -791,7 +750,6 @@ Version 1.3.08
  = Fixed exploit where you could gain tons of Acrobatics XP from spamming Ender Pearls
  = Fixed normal pistons marking a block as user-placed on retract if it wasn't a sticky piston (thanks turt2live!)
  = Fixed handling of the Unbreaking enchantment so that tools are actually damaged as they should now
- = Fixed hurting pet cats with serrated strikes
  ! Changed Hardcore Vampirism to require the victim to have at least half the skill level of the killer in order for vampirism to proc (this is to avoid exploitation)
  ! Changed Hardcore Vampirism to steal a minimum of 1 skill level from a player no matter the percentage
  ! Changed Hardcore & Vampirism to not be executed if percentages were set to zero or below
@@ -811,8 +769,6 @@ Version 1.3.07
  + Added new configurable Vampirism PVP stat leech for Hardcore mode
  + Added new bypass permission node for the negative penalties of Hardcore mode 'mcmmo.bypass.hardcoremode'
  + Added configurable level curve multiplier which allows for tweaking the steepness of the XP needed to level formula
- + Added a permission node for Archery bonus damage
- + Added a permission node for Greater Impact ability
  + Added permission nodes for Treasure & Magic Hunter for Fishing
  + Added a permission node for Farmer's Diet
  + Added config options for enabling/disabling specific double drops
@@ -821,21 +777,17 @@ Version 1.3.07
  = Fixed bug where Tree Feller was looking at the wrong blocks for determining how much to take down.
  = Fixed bug where Green Terra consumed seeds even on Mossy Stone Brick
  = Fixed bug where the client didn't reflect the Stone Brick to Mossy Stone Brick change
- = Fixed bug where an arrow could bounce off entities on daze proc
  = Fixed bug where a player could gain Acrobatics experience while riding a cart
  = Fixed /party not working properly with 2 arguments
  = Fixed /party not showing properly the member list
  = Fixed /ability not checking the right permission
  = Fixed rare NPE on /party command
- = Fixed Arrow Retrieval dropping only one arrow
  = Fixed /p and /a incompatibilities with bChatManager
- = Fixed Iron Grip working reversely
  = Fixed NPE when user clicked the HUD button with Spout
  = Fixed bug where the permission node for Impact didn't work
  = Fixed some bypass nodes defaulting true for Ops
  = Fixed bug with trying to use Chimera Wing while standing on a half-block
  = Fixed duplication bug when a placed block was mined after a server restart
- = Fixed exploit where shooting yourself with an arrow gave Archery XP
  ! Changed the MCMMO motd to link to the new website rather than the wiki
  ! Changed bleeding ticks damage to 1 from 2
  ! Changed Mining to ignore blocks when the pick is enchanted with Silk Touch
@@ -853,7 +805,6 @@ Version 1.3.06
  + Added permissions check to skill functions
  + Added API functions for obtaining offline profiles & profiles via player names
  + Added API functions for admin & party chat
- + Added Iron Grip skill to Unarmed which gives players an chance to keep from being disarmed.
  + Added some new languages to the locale files.
  = Fixed Green Thumb consuming 2 seeds instead of 1
  = Fixed exploit where you could teleport to yourself with PTP to prevent things like fall damage
@@ -878,7 +829,6 @@ Version 1.3.06
  ! Changed /mcremove to work on offline users for FlatFile
  ! Changed PlayerProfile constructor to always take a boolean
  ! Changed getPlayerProfile function to work for online & offline users
- ! Changed Archery's Daze to deal 4 DMG on proc (2 Hearts)
  ! Changed /addlevel command to work for offline users
  ! Changed party & admin chat handling to be nicer to developers
  ! Changed /mcrefresh to work from console
@@ -888,7 +838,6 @@ Version 1.3.06
  ! Changed Blast Mining requirements, now asks for the player to be crouching
 
 Version 1.3.05
- + Added Skill Shot to Archery which increases damage dealt by 10% every 50 skill levels (caps at 200%)
  + Added ExperienceAPI and PartyAPI classes for developer use
  + Added ability to cap overall power level
  + Added showing powerlevel below a persons name if you run Spout (optional)
@@ -897,13 +846,11 @@ Version 1.3.05
  = Fixed bug with repairing wooden tools
  = Fixed bug where spawned wolves only had 8 health.
  = Fixed bug where rare Treasures from Excavation were dropping too often
- = Fixed bug where Skull Splitter & Serrated Strikes could be used without permissions.
  = Fixed bug where API functions were set to static
  = Fixed bug where mmoedit threw errors when modifying an offline user
  = Fixed dupe exploit with Blast Mining
  ! Changed Tree Feller to account for ability durability loss but not leaves.
  ! Changed bypass node for Arcane Forging to not default to true for OPs
- - Removed Ignition from Archery
  - Removed McMMOPlayerRepairEvent - was basically a duplicate of McMMOPlayerRepairCheck but couldn't be cancelled.
 
 Version 1.3.04
@@ -915,7 +862,6 @@ Version 1.3.04
  = Fixed Shake ability dropping bonemeal instead of ink for squids.
  = Fixed Green Terra & Super Breaker awarding 4x drops at high levels.
  = Fixed summoned ocelots never changing skins.
- = Fixed bug with Disarm not working
  = Fixed some API functions not being visible
  = Fixed bug where /ptp worked on dead party members
  ! Changed MySQL to reload all player information on reconnection
@@ -969,17 +915,14 @@ Version 1.3.02
  ! Changed Tree Feller to cause injury if your axe splinters from a failed Tree Feller attempt
  ! Changed invincibility checks in EntityDamage listeners to accommodate for vanilla MC behaviour
  ! Changed Ignition to add fire ticks rather than replacing them.
- ! Changed Axes critical to have a max critical rate of 37.5% down from 75%
  = Fixed bug where Taming defensive checks got called twice
  = Fixed Shake not working correctly
- = Fixed bug with Axes command displaying wrong Greater Impact bonus damage
  = Fixed bug where Impact didn't apply bonus damage
  = Fixed Impact proccing multiple times in a row
  = Fixed bug where PVE skills didn't level
 
 Version 1.3.01
  = Fixed bug where Tree Feller had no cooldown
- = Fixed bug with activating Skull Splitter after using Tree Feller
  
 Version 1.3.00
  + Added ability to customize drops for Excavation skill (treasures.yml)
@@ -997,11 +940,8 @@ Version 1.3.00
  + Added /mcremove command which lets you remove users from MySQL or FlatFile
  + Added config values for XP multipliers for different hostile mobs
  + Added 'mcmmo.commands.inspect' permission node for the new /inspect command
- + Added Impact & Greater Impact subskills to Axes
  + Re-added MCMMO reporting damage events
  = Fixed bug with updating MySQL tables to include fishing on servers using custom table prefixes
- = Fixed bug where Disarm didn't work at all ever
- = Fixed bug where Swords command showed Bleed Length twice instead of Bleed Chance
  = Fixed bug where Tree Feller wasn't checking for Tree Feller permission
  = Fixed bug where Leaf Blower required Tree Feller permissions rather than Woodcutting permissions
  = Fixed Leaf Blower preventing the use of shears to collect leaves
@@ -1020,18 +960,11 @@ Version 1.3.00
  ! Changed Food+ to be named Farmer's Diet in Herbalism
  ! Changed default values of Woodcutting XP tables
  ! Changed 'Pine' to be renamed 'Oak' in Woodcutting XP tables
- ! Changed the name of Unarmed Apprentice/Mastery to Iron Arm Style
- ! Changed Axes to gain bonus damage every 50 skill levels
- ! Changed Unarmed to start with a +3 DMG (1 Heart = 2 DMG) bonus from Iron Arm Style to make leveling it more viable
- ! Changed Unarmed to gain bonus damage every 50 skill levels
- ! Changed Unarmed to gain more bonus damage total than before
- ! Changed Unarmed to have a max disarm chance of 33.3% rather than 25%
  ! Changed Tree Feller to take down entire trees
  ! Changed mob spawn tracking to use Unique Entity ID instead of Entity Object
  ! Changed stats command name to mcstats for better plugin compatibility
  ! Changed god mode to turn off if player enters world where he does not have mcgod permission
  ! Changed Taming to also gain XP from animal taming
- ! Changed Swords Bleeding effect to never kill
  ! Changed Bleeding to never go beyond 10 ticks
  ! Changed to use Bukkit's built-in ignoreCancelledEvents system
  ! Changed chat logging for /p & /a
@@ -1052,7 +985,6 @@ Version 1.2.12
  - Modified onEntityDamage priority to have better compatibility with other plugins (Factions, WorldGuard, etc...)
  - Fixed /mcgod & /mmoedit permissions defaulting to true
  - Fixed Fishing not working or handing out XP
- - Fixed error with Skull Splitter / Serrated Strikes that caused server instability and log spam
  - Fixed config.yml not having values for End Stone & other new mining blocks
  - Fixed Green Thumb/Green Terra not correctly planting wheat (Issue #133)
 
@@ -1060,11 +992,8 @@ Version 1.2.11
  - Removed legacy Permission & PEX dependency. (PEX still works fine with MCMMO)
  - Made Smooth Brick to Mossy Brick and Dirt to Grass for green thumb configurable (Issue #120)
  - Added MagmaCube to XP tables
- - Made optimizations to Skull Splitter/Serrated Strikes
- - Made it so players take damage if they try to log out with Serrated Strikes stacked onto them (Issue #131)
  - Changed MCMMO to save data periodically to optimize performance with FlatFile & MySQL (Issue #138)
  - Added a configurable save interval for the new save system
- - Fixed a bug with the odds calculations for Serrated Strikes
  - Fixed several commands not working from console (mmoedit, etc..) (Issue #150)
  - Added a success message when executing xprate from console
 
@@ -1073,8 +1002,6 @@ Version 1.2.10
  - Fixed issue with Spout images & sounds not working (Issue #93)
  - Fixed typo with repairing Leather Armor & Bows
  - Fixed issue with Silk Touch & Double/Triple drops not working properly
- - Fixed conflict with NoCheat plugin & Super Breaker/Giga Drill Breaker/Berserk/Leaf Blower (Issue #104)
- - Fixed counter-attacking non-LivingEntity (Issue #100 & Issue #107)
  - Fixed various bugs with Leaf Blower
  - Added Monitor & ignoreCancelledEvents to onBlockPlace
  - Made Anvil ID configurable
@@ -1198,15 +1125,11 @@ Implemented a ghetto fix for the sword durability bug (real fix sometime soon)
 Added Spain Spanish localization (es_es)
 
 Version 1.1.14
-[1.8] Removed the Archery fire rate limiter as its no longer necesarry due to changes in game mechanics
-[1.8] Removed the bonus damage from Archery (I'll rework this skill soon)
 [1.8] Removed the food bonuses to healing Herbalism provided due to the change of eating in game mechanics
-[1.8] Swords no longer parry, no need to compete with in game mechanics
 [1.8] MCMMO no longer has an HP Regen system, no need to compete with in game mechanics
 [SPOUT] MCMMO now transfers files between [MC Server] -> [Client] rather than [Webserver] -> [Client]
 [SPOUT] Temporarily disabled the PartyHUD due to some performance issues
 [SPOUT/CONFIG] MCMMO now allows for disabling of the party HUD with the node Spout.Party.HUD.Enabled
-[BUG] Fixed a few problems with readying abilities for Woodcutting/Axes
 [MYSQL] Improvements have been made to the performance of MySQL thanks to krinsdeath
 [CONFIG] Spout.Party.HP tree removed, replaced with Spout.Party.HUD
 [CONFIG] Added an option for Excavation to require use of a shovel, on by default
@@ -1254,10 +1177,8 @@ New levelup sound thanks to @Rustydaggers !
 With the help of Randomage the XP Formulas have been vastly changed for flexibility
 Global modifiers and skill modifiers now support decimals
 Global formula modifier dropped from config
-GigaDrillBreaker/Berserk doesn't drop clay blocks anymore
 Fixed bug where Herbalism didn't heal more for bread/stew when right clicking a block
 Fixed bug where Wheat did not use the values form the config file
-Fixed bug where Archery gave xp for inflicting self injury
 Watch added to clay loot tables and maps remove from clay loot tables
 
 Version 1.1.05
@@ -1295,13 +1216,11 @@ Intervals at which players renegerate hp have doubled in length (making it take 
 Rewrote many variables stored per player to be integer instead of long, reducing overall memory usage of MCMMO
 Rewrote the Timer MCMMO relies on to instead use the BukkitScheduler for performance
 Fixed the party member list of /party
-Fixed bug where Swords would counter-attack Projectiles
 Removed a debug message when repairing diamond armor
 Changed chat to use getDisplayName() instead of getName()
 Changed chat priority from lowest to highest
 Added Clay to excavation
 Added new items to Clay's loot tables
-Archery now works with the latest CB
 
 Version 1.0.50
 New /xprate command for those with mcmmo.admin permissions!
@@ -1309,7 +1228,6 @@ MCMMO now uses Spout instead of BukkitContrib
 BukkitContrib support dropped
 XP Formula is now 100+(skill level value * skill modifier * global modifier) thanks to suggestion
 Fixed bug where /mmoupdate used the old directory instead of the new one to find the flat file
-Fixed bug where Unarmed Mastery damage bonus only did as much as Unarmed Apprentice
 Fixed bug where Pumpkins did not give out XP
 Coordinates removed from /whois as they didn't really fit
 /mcgod and /mmoedit now require permissions to be setup in some shape or form to be used
@@ -1368,8 +1286,6 @@ The donation message in /mcmmo is now toggle-able
 The anvil message now only gets shown the first time you place an anvil (after login)
 Reworked /mcmmo (an improvement I would say)
 Added /mcmmo text to localization file
-Archery fire rate now configurable
-Berserk mode stops items from being collected
 Taming no longer receives xp from wolves being harmed
 Fixed bug where /stats required Tree Feller permission to show Woodcutting skill
 Fixed bug where players with mcgod could be harmed by AoE
@@ -1378,7 +1294,6 @@ Fixed bug where modifying a skill also modified the xp to the same amount (when 
 BukkitContrib Stuff
 Added a pop-up when placing an Anvil
 Added pop-ups on levelup
-Added basic sound effects to various abilities (Berserk, Tree Feller, Super Breaker, Leaf Blower, etc...)
 
 Code Stuff
 Added checkXp(SkillType, Player) for plugin devs (use this after modifying XP to check for levels)
@@ -1420,15 +1335,12 @@ Sand Stone XP is now configurable and no longer shares the 'stone' node
 
 Version 1.0.33
 Fixed the toggle for the Excavation drop 'Cocoa Beans'
-Fixed bug where Unarmed users could disarm without being bare handed
 Cocoa Beans now have an XP modifier in config.yml
 You can now toggle whether or not Mobspawners will give XP (in config.yml)
 MySQL version now makes requests to the MySQL server less frequently (should help performance)
-Fixed bug with Skull Splitter hitting the user
 
 Version 1.0.32
 Added "General.Performance.Print_Reports" node to config.yml to help identify causes of performance issues
-Fixed bug of swords users hurting themselves with serrated strikes
 
 Version 1.0.31
 Fixed bug of trying to cast Animals to non-animals
@@ -1438,19 +1350,16 @@ Mobs that spawn from spawners no longer give XP (for reals this time)
 
 Version 1.0.29
 Mobs that spawn from spawners no longer give XP (again)
-Fixed bug where Serrated Strikes did not Bleed additional targets
 Identified and solved a potential memory leak in Bleed Simulation
 Renamed the Object Config to Misc and rewrote parts of it
 Rewrote Party/Admin/God toggles
 Added Polish language support (pl)
 
 Version 1.0.28
-Actually fixed /stats showing excavation values for swords
 Made some improvements to how Bleed Simulation was handled for different entity types
 Obsidian now does normal durability damage during Super Breaker
 
 Version 1.0.27
-Fixed /stats showing excavation values for swords
 Hopefully fixed a wide range of NPE errors
 Updated German (de) localization
 
@@ -1481,7 +1390,6 @@ Version 1.0.22
 Added 'Name' nodes to commands for renaming them
 
 Version 1.0.21
-Fixed Skull Splitter length in /axes displaying incorrectly
 Fire rate limiter now correctly uses the value in the config file
 Stone XP now correctly uses the value in the config file
 Cobble -> Mossy now correctly uses the value in the config file
@@ -1566,11 +1474,9 @@ Added getXpToLevel() for modders
 
 Version 1.0.08
 Added removeXP() for modders
-Fixed bug where stone swords only repaired by 33% instead of 50%
 Fixed bug where stone/wooden hoes wouldn't repair
 Big overhaul to how skill values and xp values were handled in the code
 Modifying the players skill levels now sets the corresponding skill xp to zero
-Using Serrated Strikes/Skull Splitter on mobs should no longer harm nearby players when PVP is disabled
 Switching to another weapon after firing your bow should no longer trigger procs for that weapon when the arrow hits
 Slimes/Ghasts now give XP for combat skills
 Added "EnableHpRegeneration" property setting
@@ -1599,18 +1505,15 @@ Version 1.0.04
 Fixed bug where players would be informed incorrectly when their cooldowns refreshed
 Fixed exploit where players could reconnect to reset their cooldowns
 Added new "cooldowns" table to MySQL
-Berserk now breaks through snow
 Lightning no longer gives Taming XP
 Shortened /mcc to fit the screen
 
 Version 1.0.03
 Bleed will no longer trigger on friendly wolves
-Axes criticals will no longer trigger on friendly wolves
 
 Version 1.0.02
 Fixed bug where the Timer would start before everything else was ready
 Fixed bug where mcrefresh also required mcability permission node
-Fixed bug where Unarmed was not checking for disarm procs
 Green Thumb now checks for herbalism permissions
 Added "enableGreenThumbCobbleToMossy" to config file, this also changes Green Terra
 AoE abilities now harm wolves
@@ -1620,8 +1523,6 @@ Removed debug message when wolves are struck
 Fixed issue with reloading MCMMO when MySQL was enabled
 Fixed a NPE with MySpawn
 Fixed a NPE with removing users from PlayerProfile
-Unarmed no longer starts with a damage bonus
-Unarmed apprentice DMG bonus changed from 3 to 2
 
 Version 1.0
 Players can now repair Stone/Wood tools
@@ -1659,7 +1560,6 @@ MySpawn works like a hearthstone now, no inv pentality, 1hr cooldown
 Added Green Terra Ability to Herbalism
 Added Green Thumb ability to Herbalism
 Fixed Repair not working for Iron Tools
-Fixed bug where Axes Ability checked for Unarmed Ability Permission
 Added Cocoa Beans to Excavation XP/Loot Tables, Found in Grass/Dirt
 Using Super Breaker on Obsidian significantly damages it compared to other materials
 Added Obsidian to Mining XP Table/Super Breaker
@@ -1703,9 +1603,7 @@ Fixed Anti-Exploit XP stuff not working
 
 Version 0.9.18
 Added failsafe to prevent abilities from going on forever, abilities will check if they should've expired when being used in case the Timer fails
-Archery Spam has been nerf'd, you can only fire once per second now (Toggle-able in config file)
 Fixed bug when just having the Admin Chat permission wouldn't allow you to see Admin Chat
-Fixed bug where Axes ability could be used without permission
 Abilities are monitored with Timestamps rather than a Timer monitored tick rate
 When players were last hurt is now monitored with Timestamps rather than a Timer monitored tick rate
 Made Anti XP-Exploits more Robust
@@ -1724,7 +1622,6 @@ Players now set their MySpawn by entering a bed, it requires the setmyspawn perm
 Compatible with CB 670
 Fixed errors related to Repair
 Abilities will no longer trigger from Bed interactions
-/unarmed will now tell the player when they will receive unarmed master (if they have apprentice)
 
 Version 0.9.16
 Logs placed by the player won't grant XP/Double Drops anymore
@@ -1755,23 +1652,13 @@ Version 0.9.11
 PVE Combat Skills experience is now based on damage dealt
 The Timer will no longer break from Bleed Simulation
 Tree feller no longer "damages" saplings
-Bleed+ (Serrated Strikes) lasts 5 ticks down from 12
 Bleed/Bleed+ now do 2 damage instead of 1
 Power Level is now based on permissions
-Counter Attack added to swords
-Parry is now based directly on Swords skill level
 Parry maximum proc chance raised to 30% from 20%
-Serrated Strikes now properly applies Bleed+ to targets
-Players who parry can no longer be disarmed
 Acrobatics now has a Dodge passive skill reducing damage
 Repair skill now effects how much durability is restored
 Super repair now doubles the repair amount on proc
-Unarmed now starts with a bonus to damage to encourage use
-Unarmed now has two steps to damage scaling, Appentice, and Mastery
-Unarmed disarm now caps at 25% for 1000 skill
-Fixed problem where Archery skill procs would ignore other plugins
 Ignition changed to 25% chance
-Ignition length will be based on archery skill level
 /myspawn now has a warning about the inventory loss penalty in /mcc
 MCMMO Timer now runs in 1 second intervals rather than 2
 
@@ -1784,13 +1671,11 @@ Added /mcability info to /mcc
 Potentially fixed NPE error when checking players for being in same party for PVP XP
 Removed sand specific diamond drop from sand excavation loot table, Diamonds can still drop globally for sand
 Added a global XP gain multiplier, increase it to increase XP gained
-Reduced PVE XP for Unarmed, now identical to Axes/Swords
 Changed Chat priority in MCMMO to be higher, this should help plugin conflicts
 Mushroom XP raised to 40 from 10
 Flower XP raised to 10 from 3
 
 Version 0.9.9
-Fixed problem where entities never got removed from the arrow retrieval list of entities
 
 Version 0.9.8
 EntityLiving shouldn't be cast to entities that are not an instance of EntityLiving
@@ -1798,10 +1683,6 @@ Added a null check in the timer for players being null before proceeding
 
 Version 0.9.7
 Procs/XP Gain will no longer happen when the Entity is immune to damage (Thanks EdwardHand!)
-Axes critical damage versus players reduced to 150% damage from 200% damage
-Fixed bug where Daze might not proc
-Changed archery Daze to follow smooth transition
-Added archery Daze chance info to /archery
 Cooldown lengths are now customizable, they are in seconds and multiplied by 2 by MCMMO
 
 Version 0.9.6
@@ -1830,8 +1711,6 @@ Chimaera Wings won't activate on blocks you can interact with and signs
 Abilities now adjust their effects depending on tool quality
 Superbreaker won't break things that tool couldn't normally break
 Giga Drill Breaker will only give triple xp and triple drops for diamond tools, with a reduced effect for lesser tools
-Skull Splitter now has a limit of opponents nearby it will strike based on your tool quality
-Serrated Strikes now has a limit of opponents nearby it will strike based on your tool quality
 Modified /mcmmo description to be a little bit more relevant.
 
 Version 0.9.2
@@ -1842,19 +1721,14 @@ Version 0.9.1
 Fixed "Unknown console command" errors with CB 556
 Added /mcability command to toggle being able to trigger abilities with right click
 Added some more nullchecks for people reporting NPE errors
-Compatibility with NPC mods improved (Mainly for archery!)
 Other plugins can now call inSameParty() from MCMMO to increase compatibility
 
 Version 0.9
 --NEW CONTENT--
 Woodcutting now has the "Tree Feller" Ability
-Unarmed now has the "Berserk" Ability
-Swords now has the "Serrated Strikes" Ability
 Mining now has the "Super Breaker" Ability
-Axes now has the "Skull Splitter" Ability
 Excavation now has the "Giga Drill Breaker" Ability
 Added /mcrefresh <playername> - tool for refreshing cooldowns
-Unarmed now has the "Deflect Arrows" passive skill
 Chimaera Wing Item Added
 
 --CHANGES--
@@ -1862,14 +1736,10 @@ HP Regen & Bleed are back
 Woodcutting will drop the appropriate log on double drop procs
 Herbalism now applies double drops to herbs
 /<skillname> now shows much more information to the player regarding their stats
-Axes skill Critical Strikes are now based directly on your skill level
-Swords skill Bleed chance is now based directly on your skill level
-Unarmed disarm chance is now based directly on your skill level
 Acrobatics now gives XP when you roll
 
 --BUGFIXES--
 Memory Leak Fixed
-Axes not doing critical strikes
 Gold Armor repair
 Capped skills now have the correct proc chance
 /mmoedit is no longer case sensitive
@@ -1881,7 +1751,6 @@ If combat interactions are cancelled by other plugins MCMMO should ignore the ev
 If block damage interactions are cancelled by other plugins MCMMO should ignore the event
 
 Version 0.8.22
-	Fixed bug where Axes did less damage than normal
 	Acrobatic rolls now give XP
 	Acrobatics XP increased for non-rolls
 Version 0.8.21
@@ -1907,18 +1776,14 @@ Version 0.8.16
 	Moved configuration file to /plugins/MCMMO
 	Arrows now have a chance to Ignite enemiesw
 	Fixed arrows not being retrievable from corpses
-	Added info about ignition to /archery
 Version 0.8.14
 	Mining, Woodcutting, Herbalism, and Acrobatics proc rates now are based on your skill level directly rather than tiers you unlock via skill levels
-	Archery's ability to retrieve arrows from corpses now is based on your skill level directly rather than tiers you unlock via skill levels
-	Mining, Woodcutting, Herbalism, Archery, and Acrobatics now show their proc % relative to your skill if you type /<skillname>
 	You can now adjust what level is required to repair diamond in the configuration file
 	Changed mining XP rates to be a tad higher for some things
 	You can now get XP from sandstone
 	XP rates increased for gathering glowstone with excavation
 	XP rates increased a bit for excavation
 	Skill info is now a bit more detailed for certain skills
-	Added info about arrow retrieval to /archery
 Version 0.8.13
 	Enemies no longer look like they have frozen when they die
 	Item duping fix
@@ -1929,7 +1794,6 @@ Version 0.8.11
 Version 0.8.9
 	Fixed NPE for My Spawn
 	Fixed NPE for onBlockDamage
-	Bleed proc now correctly checks for Swords permissions
 Version 0.8.8
 	Gold can now be repaired
 	Tweaked Mining XP gains
@@ -1953,7 +1817,6 @@ Version 0.8.3
 	All skills now have an individual modifier (Set by default to 2)
 	There is now a global XP modifier (Set by default to 1)
 	Herbalism now correctly follows its skill curve
-	Unarmed no longer gives experience for harming other players
 	Players can no longer exploit mob spawners for experience
 Version 0.8.2
 	Fixed Concurrent Modification Exception
@@ -1962,17 +1825,14 @@ Version 0.8.2
 	Fixed bleed proc rate for very high skill levels
 	Changed regeneration permissions to 'mcmmo.regeneration'
 Version 0.8
-	Archery skill now lets players recover arrows from downed foes
 	Health regenerates based on power level
 	Added toggle to myspawn clearing player inventory in settings file
-	Swords now have a bleed effect
 	Rewrote Skill descriptions to be more informative/better
 Version 0.7.9
 	XP Curve now follows a new formula
 	Acrobatics XP gains changed
 	Compiled against permissions 2.1
 Version 0.7.8
-	Massive tweaks to XP gain for Archery, Swords, Axes, Unarmed
 Version 0.7.7
 	Minor tweak to how players are added to the flat file
 	Fixed some nullpointer exceptions when players die
@@ -1996,12 +1856,10 @@ Version 0.7
 	Added an XP skillrate modifier to the settings file
 
 Version 0.6.2
-	Axes now do critical strikes against farm animals
 	Removed the "Stupidly Long Constructor"
 	Now compatible with the latest CB builds
 Version 0.6.1
 	Customizable command names
-	Axes can now be modified with /mmoedit
 	Party members are now correctly informed when you leave the party
 	Fixed incorrect commands in /mcc
 Version 0.5.17
@@ -2013,10 +1871,8 @@ Version 0.5.17
 
 Version 0.5.16
 
-	Fixed unarmed not checking for permissions when hitting players
 
 Version 0.5.15
-	Fixed stone swords not being recognized as swords
 	Fixed /a not working if you were an op but did not have permissions
 
 Version 0.5.14
@@ -2035,8 +1891,6 @@ Version 0.5.11
 
 	Added /mmoedit command
 	Fixed bug preventing player versus player damage
-	Fixed bug preventing damage from scaling with unarmed & bows
-	Fixed disarm proc making the opponent dupe his/her items
 	Added mcmmo.tools.mmoedit permission
 	Added mcmmo.commands.setmyspawn permission
 	Added totalskill to /stats
@@ -2068,12 +1922,9 @@ Version 0.5.3
 
 Version 0.5.2
 
-    Fixed MAJOR bug preventing swords skill from gaining through combat
 
 Version 0.5
 
-    Archery Added
-    Swords Added
     Acrobatics Added
     Logging for Party/Admin chat added
     Fixed whois to show correct values for Excavation
@@ -2092,7 +1943,6 @@ Version 0.4.2
 Version 0.4.1
 
     Fixed /mcc showing incorrect command for herbalism
-    Changed unarmed skillrate to be much slower than before
     Modified a few skill descriptions
     Added permission for /whois
     Players can now use admin chat without being op as long as they have the correct permission (requires Permissions)
@@ -2107,7 +1957,6 @@ Version 0.4
 
 Version 0.3.4
 
-    Creepers now give double xp for unarmed
     Iron armor can now be repaired!
     Fixed bug stopping items from being repaired
 
@@ -2120,9 +1969,6 @@ Version 0.3.2
     Changed excavation loot tables to be more rewarding
     Changed sand to give normal excavation xp instead of double xp
     Fixed herbalism skill exploit
-    Mobs killed with unarmed now drop loot properly
-    Unarmed xp rate depends on mob (zombies lowest fyi)
-    Huge player crashing bug fix on disarm!
 
 Version 0.3.1
 
@@ -2131,7 +1977,6 @@ Version 0.3.1
 
 Version 0.3
 
-    Unarmed skill
     Herbalism skill
     Excavation skill
     Many bugfixes (thanks for reporting them!)

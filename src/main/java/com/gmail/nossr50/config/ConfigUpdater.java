@@ -8,6 +8,7 @@ import java.util.Map;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.nodes.MappingNode;
 import org.yaml.snakeyaml.nodes.Node;
@@ -29,6 +30,11 @@ final class ConfigUpdater {
     }
 
     static String update(String text, String defaults, FileConfiguration expected) throws InvalidConfigurationException {
+        return update(text, defaults, expected, new SkillConfigUpgrade());
+    }
+
+    static String update(String text, String defaults, FileConfiguration expected, SkillConfigUpgrade upgrade)
+            throws InvalidConfigurationException {
         // Terminate the final line so SnakeYAML's end marks always fall on
         // the first line after a block, including at the end of the file.
         if (!text.endsWith("\n")) {
@@ -47,6 +53,11 @@ final class ConfigUpdater {
             updater.additions.put(updater.source.length, new StringBuilder(defaults.replace("\r\n", "\n").replace("\n", updater.newline)));
         }
         else if (root instanceof MappingNode && bundled instanceof MappingNode) {
+            if (upgrade.changed()) {
+                updater.cleanGeneratedComments();
+                updater.convert((MappingNode) root, "", upgrade, expected, false);
+                if (!upgrade.moved.isEmpty()) updater.convert((MappingNode) bundled, "", upgrade, expected, true);
+            }
             updater.merge((MappingNode) root, (MappingNode) bundled);
         }
         else {
@@ -68,6 +79,62 @@ final class ConfigUpdater {
             }
         }
         return output;
+    }
+
+    private void cleanGeneratedComments() {
+        for (int i = 0; i < source.length; i++) {
+            if (source[i].trim().equals("# Settings for /<skillname> (e.g. /mining, /unarmed)")) {
+                source[i] = source[i].replace("/unarmed", "/taming");
+            }
+            if (source[i].trim().equals("# Giga Drill Breaker, and Berserk. Resource intensive for larger servers.")) {
+                source[i] = source[i].replace("Giga Drill Breaker, and Berserk.", "or Giga Drill Breaker.");
+                if (i > 0) source[i - 1] = source[i - 1].replace("Super Breaker,", "Super Breaker");
+            }
+        }
+    }
+
+    // Replace only entries selected by the migration. Line offsets must stay stable
+    // until merge() has placed all missing defaults, even for CRLF configuration files.
+    private void convert(MappingNode node, String prefix, SkillConfigUpgrade upgrade,
+                         FileConfiguration expected, boolean bundled) throws InvalidConfigurationException {
+        for (NodeTuple entry : node.getValue()) {
+            Node key = entry.getKeyNode();
+            Node value = entry.getValueNode();
+            if (!(key instanceof ScalarNode)) throw new InvalidConfigurationException("Expected a scalar key");
+            String name = ((ScalarNode) key).getValue();
+            String path = prefix + name;
+            boolean remove = !bundled && upgrade.removed.contains(path);
+            if (remove || (bundled ? upgrade.moved : upgrade.parents).contains(path)) {
+                if (Boolean.TRUE.equals(node.getFlowStyle())) {
+                    throw new InvalidConfigurationException("Cannot edit an inline YAML mapping at " + path);
+                }
+                int start = key.getStartMark().getLine();
+                if (bundled) {
+                    // The migrated numeric/boolean value may be part of a whole missing section.
+                    template[start] = template[start].substring(0, key.getStartMark().getColumn()) +
+                            name + ": " + expected.get(path);
+                    continue;
+                }
+                int end = value.getEndMark().getLine();
+                if (end == start || (value instanceof ScalarNode && value.getEndMark().getColumn() > 0)) end++;
+                if (end > start + 1) end = beforeComments(source, end);
+                if (remove) {
+                    // Only discard the headings belonging to the bundled legacy settings.
+                    if (path.equals("Skills.Archery") && start >= 2 && source[start - 2].trim().startsWith("# For Archery,")
+                            && source[start - 1].trim().startsWith("# These settings apply even when")) start -= 2;
+                    if (start >= 3 && source[start - 2].trim().equals("#  Settings for " + name)
+                            && source[start - 1].trim().equals("###") && source[start - 3].trim().equals("#")) start -= 3;
+                }
+                for (int line = start; line < end; line++) source[line] = "";
+                if (!remove) {
+                    String list = new Yaml().dumpAs(expected.get(path), Tag.SEQ, DumperOptions.FlowStyle.FLOW).trim();
+                    source[start] = name + ": " + list + newline;
+                }
+            }
+            else if (value instanceof MappingNode && upgrade.hasDescendants(path + ".", bundled)) {
+                convert((MappingNode) value, path + ".", upgrade, expected, bundled);
+            }
+        }
     }
 
     private void merge(MappingNode current, MappingNode defaults) throws InvalidConfigurationException {

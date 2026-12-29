@@ -148,7 +148,6 @@ public class BlockListener implements Listener {
                     if (values.get(0).value() == null) return;
                     Block spawn = ((org.bukkit.Location) values.get(0).value()).getBlock();
 
-
                     MCMMO.getPlaceStore().setTrue( event.getBlock() );
                     MCMMO.getPlaceStore().setFalse( spawn );
 
@@ -372,12 +371,6 @@ public class BlockListener implements Listener {
             else if (skillPlayer.getToolPreparationMode(ToolType.SHOVEL) && ItemUtils.isShovel(heldItem) && BlockUtils.affectedByGigaDrillBreaker(blockState) && Permissions.gigaDrillBreaker(player)) {
                 skillPlayer.checkAbilityActivation(SkillType.EXCAVATION);
             }
-            else if (skillPlayer.getToolPreparationMode(ToolType.FISTS) && heldItem.getType() == Material.AIR
-                    && SkillType.UNARMED.getPVEEnabled() && Permissions.berserk(player)
-                    && (BlockUtils.affectedByGigaDrillBreaker(blockState) || blockState.getType() == Material.SNOW
-                        || BlockUtils.affectedByBlockCracker(blockState))) {
-                skillPlayer.checkAbilityActivation(SkillType.UNARMED);
-            }
         }
 
         /*
@@ -420,18 +413,6 @@ public class BlockListener implements Listener {
         if (skillPlayer.getAbilityMode(AbilityType.GREEN_TERRA) && BlockUtils.canMakeMossy(blockState)) {
             if (skillPlayer.getHerbalismManager().processGreenTerra(blockState)) {
                 blockState.update(true);
-            }
-        }
-        else if (skillPlayer.getAbilityMode(AbilityType.BERSERK) && heldItem.getType() == Material.AIR
-                && SkillType.UNARMED.getPVEEnabled() && Permissions.berserk(player)) {
-            if (AbilityType.BERSERK.blockCheck(block.getState()) && EventUtils.simulateBlockBreak(block, player, true)) {
-                event.setInstaBreak(true);
-                Misc.playSound(player, block.getLocation(), Sound.ITEM_PICKUP, Misc.POP_VOLUME, Misc.getPopPitch());
-            }
-            else if (skillPlayer.getUnarmedManager().canUseBlockCracker() && BlockUtils.affectedByBlockCracker(blockState) && EventUtils.simulateBlockBreak(block, player, true)) {
-                if (skillPlayer.getUnarmedManager().blockCrackerCheck(blockState)) {
-                    blockState.update();
-                }
             }
         }
         else if (skillPlayer.getWoodcuttingManager().canUseLeafBlower(heldItem) && BlockUtils.isLeaves(blockState) && EventUtils.simulateBlockBreak(block, player, true)) {

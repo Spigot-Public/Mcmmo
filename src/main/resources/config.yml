@@ -27,8 +27,8 @@ General:
     LevelUp_Sounds: false
 
     # This should fix blocks being broken client side, but not server-side.
-    # Enable to refresh the chunks around a player at the end of Super Breaker,
-    # Giga Drill Breaker, and Berserk. Resource intensive for larger servers.
+    # Enable to refresh the chunks around a player at the end of Super Breaker
+    # or Giga Drill Breaker. Resource intensive for larger servers.
     Refresh_Chunks: false
 
 #
@@ -86,7 +86,7 @@ Scoreboard:
             Print: true
             Board: false
             Display_Time: 41
-        # Settings for /<skillname> (e.g. /mining, /unarmed)
+        # Settings for /<skillname> (e.g. /mining, /taming)
         # No "print" option is given here; the information will always be displayed in chat.
         # It should also be noted that this display is pretty dang cool.
         Skill:
@@ -162,16 +162,12 @@ Hardcore:
         Enabled:
             Acrobatics: false
             Alchemy: false
-            Archery: false
-            Axes: false
             Excavation: false
             Fishing: false
             Herbalism: false
             Mining: false
             Repair: false
-            Swords: false
             Taming: false
-            Unarmed: false
             Woodcutting: false
     Vampirism:
         Leech_Percentage: 5.0
@@ -179,16 +175,12 @@ Hardcore:
         Enabled:
             Acrobatics: false
             Alchemy: false
-            Archery: false
-            Axes: false
             Excavation: false
             Fishing: false
             Herbalism: false
             Mining: false
             Repair: false
-            Swords: false
             Taming: false
-            Unarmed: false
             Woodcutting: false
 
 #
@@ -231,21 +223,15 @@ Abilities:
     Activation:
         Only_Activate_When_Sneaking: false
     Cooldowns:
-        Berserk: 300
         Blast_Mining: 120
         Giga_Drill_Breaker: 300
         Green_Terra: 300
-        Serrated_Strikes: 300
-        Skull_Splitter: 300
         Super_Breaker: 300
         Tree_Feller: 300
     Max_Seconds:
-        Berserk: 0
         Blast_Mining: 0
         Giga_Drill_Breaker: 0
         Green_Terra: 0
-        Serrated_Strikes: 0
-        Skull_Splitter: 0
         Super_Breaker: 0
         Tree_Feller: 0
     Limits:
@@ -276,16 +262,6 @@ Skills:
         # Prevent Hoppers from transferring bottles into Brewing Stands
         Prevent_Hopper_Transfer_Bottles: false
         Level_Cap: 2000
-    # For Archery, Axes, Swords and Unarmed, set both modes to false to disable the skill.
-    # These settings apply even when Skill_Unlocks.Enabled is false.
-    Archery:
-        Enabled_For_PVP: false
-        Enabled_For_PVE: false
-        Level_Cap: 1000
-    Axes:
-        Enabled_For_PVP: false
-        Enabled_For_PVE: false
-        Level_Cap: 30
     Excavation:
         Level_Cap: 2000
     Fishing:
@@ -318,10 +294,6 @@ Skills:
         Confirm_Required: false
     Smelting:
         Level_Cap: 1000
-    Swords:
-        Enabled_For_PVP: false
-        Enabled_For_PVE: false
-        Level_Cap: 30
     Taming:
         Enabled_For_PVP: true
         Enabled_For_PVE: true
@@ -354,17 +326,6 @@ Skills:
             # Range to check for nearby pets when using Call Of The Wild, 0 will disable the check
             Range: 40.0
 
-    Unarmed:
-        Enabled_For_PVP: false
-        Enabled_For_PVE: false
-        Level_Cap: 1
-        Block_Cracker:
-            SmoothBrick_To_CrackedBrick: false
-        # When using Unarmed, picked up items will automatically get moved to a free slot instead of going in the slot
-        # of your hand. Should item pickup be disabled when your entire inventory - except for your hand - is full?
-        Item_Pickup_Disabled_Full_Inventory: true
-        # Any attacks made without a tool, i.e. with one's open hand, a block, etc., will count as unarmed. 
-        Items_As_Unarmed: true
     Woodcutting:
         Tree_Feller_Sounds: true
         Level_Cap: 2000
@@ -446,7 +407,7 @@ Particles:
     Bleed: false
     Dodge: false
     Flux: false
-    Greater_Impact: false
+    Pummel: false
     Call_of_the_Wild: false
 
     # These settings determine if fireworks should get launched when a player levels-up,

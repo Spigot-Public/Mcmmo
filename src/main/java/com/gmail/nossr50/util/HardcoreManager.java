@@ -7,7 +7,6 @@ import org.bukkit.entity.Player;
 import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
 import com.gmail.nossr50.datatypes.skills.SkillType;
-import com.gmail.nossr50.datatypes.skills.XPGainReason;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.player.UserManager;
 
@@ -25,7 +24,7 @@ public final class HardcoreManager {
         HashMap<String, Float> experienceChanged = new HashMap<String, Float>();
 
         for (SkillType skillType : SkillType.NON_CHILD_SKILLS) {
-            if (!skillType.isAvailable() || !skillType.getHardcoreStatLossEnabled()) {
+            if (!skillType.getHardcoreStatLossEnabled()) {
                 levelChanged.put(skillType.toString(), 0);
                 experienceChanged.put(skillType.toString(), 0F);
                 continue;
@@ -68,7 +67,7 @@ public final class HardcoreManager {
         HashMap<String, Float> experienceChanged = new HashMap<String, Float>();
 
         for (SkillType skillType : SkillType.NON_CHILD_SKILLS) {
-            if (!Config.getInstance().allowsProgression(skillType, XPGainReason.VAMPIRISM) || !skillType.getHardcoreVampirismEnabled()) {
+            if (!skillType.getHardcoreVampirismEnabled()) {
                 levelChanged.put(skillType.toString(), 0);
                 experienceChanged.put(skillType.toString(), 0F);
                 continue;

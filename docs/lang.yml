@@ -1,4 +1,4 @@
-# MCMMO | lang.yml | format 6
+# MCMMO | lang.yml | format 7
 # Generated from locale en_US
 # Edit the text on the right. Keep the keys and their capitalization.
 # Use & color codes. Keep {0}, {1}, etc. where you want the values to appear.
@@ -170,17 +170,13 @@ Commands:
   XPGain: "&8XP GAIN: &f{0}"
   XPGain.Acrobatics: "Falling"
   XPGain.Alchemy: "Brewing Potions"
-  XPGain.Archery: "Attacking Monsters"
-  XPGain.Axes: "Attacking Monsters"
   XPGain.Child: "Gains levels from Parent Skills"
   XPGain.Excavation: "Digging and finding treasures"
   XPGain.Fishing: "Fishing (Go figure!)"
   XPGain.Herbalism: "Harvesting Herbs"
   XPGain.Mining: "Mining Stone & Ore"
   XPGain.Repair: "Repairing"
-  XPGain.Swords: "Attacking Monsters"
   XPGain.Taming: "Animal Taming, or combat w/ your wolves"
-  XPGain.Unarmed: "Attacking Monsters"
   XPGain.Woodcutting: "Chopping down trees"
   addlevels:
     AwardAll.1: "&aYou were awarded {0} levels in all skills!"
@@ -278,12 +274,9 @@ Ability:
     Template: "&c{0}: &e{1}"
     Template.Lock: "&7{0}"
   Name:
-    BERSERK: "Berserk"
     BLAST_MINING: "Blast Mining"
     GIGA_DRILL_BREAKER: "Giga Drill Breaker"
     GREEN_TERRA: "Green Terra"
-    SERRATED_STRIKES: "Serrated Strikes"
-    SKULL_SPLITTER: "Skull Splitter"
     SUPER_BREAKER: "Super Breaker"
     TREE_FELLER: "Tree Feller"
 
@@ -331,63 +324,7 @@ Alchemy:
   SkillName: "ALCHEMY"
   Skillup: "&eAlchemy skill increased by {0}. Total ({1})"
 
-Archery:
-  Combat:
-    DazeChance: "&cChance to Daze: &e{0}"
-    RetrieveChance: "&cChance to Retrieve Arrows: &e{0}"
-    SkillshotBonus: "&cSkill Shot Bonus Damage: &e{0}"
-  Effect:
-    "0": "Skill Shot"
-    "1": "Increases damage done with bows"
-    "2": "Daze (Players)"
-    "3": "Disorients foes and deals {0} DMG"
-    "4": "Arrow Retrieval"
-    "5": "Chance to retrieve arrows from corpses"
-  Listener: "Archery:"
-  SkillName: "ARCHERY"
-  Skillup: "&eArchery skill increased by {0}. Total ({1})"
-
-Axes:
-  Ability:
-    Bonus.0: "Axe Mastery"
-    Bonus.1: "Bonus {0} damage"
-    Bonus.2: "Armor Impact"
-    Bonus.3: "Deal {0} Bonus DMG to armor"
-    Bonus.4: "Greater Impact"
-    Bonus.5: "Deal {0} Bonus DMG to unarmored foes"
-    Lower: "&7**YOU LOWER YOUR AXE**"
-    Ready: "&a**YOU READY YOUR AXE**"
-  Combat:
-    CritChance: "&cChance to critically strike: &e{0}"
-    CritStruck: "&4You were CRITICALLY hit!"
-    CriticalHit: "&cCRITICAL HIT!"
-    GI.Proc: "&a**STRUCK WITH GREAT FORCE**"
-    GI.Struck: "&c**HIT BY GREATER IMPACT**"
-    SS.Length: "&cSkull Splitter Length: &e{0}s"
-    SS.Struck: "&4Struck by SKULL SPLITTER!"
-  Effect:
-    "0": "Skull Splitter (Ability)"
-    "1": "Deal AoE Damage"
-    "2": "Critical Strikes"
-    "3": "Double Damage"
-    "4": "Axe Mastery"
-    "5": "Adds bonus DMG"
-    "6": "Armor Impact"
-    "7": "Strike with enough force to shatter armor"
-    "8": "Greater Impact"
-    "9": "Deal bonus damage to unarmored foes"
-  Listener: "Axes:"
-  SkillName: "AXES"
-  Skills:
-    SS.Off: "&c**Skull Splitter has worn off**"
-    SS.On: "&a**Skull Splitter ACTIVATED**"
-    SS.Other.Off: "&cSkull Splitter&a has worn off for &e{0}"
-    SS.Other.On: "&a{0}&2 has used &cSkull Splitter!"
-    SS.Refresh: "&aYour &eSkull Splitter &aability is refreshed!"
-  Skillup: "&eAxes skill increased by {0}. Total ({1})"
-
 Combat:
-  ArrowDeflect: "&f**ARROW DEFLECT**"
   BeastLore: "&a**BEAST LORE**"
   BeastLoreHealth: "&3Health (&a{0}&3/{1})"
   BeastLoreOwner: "&3Owner (&c{0}&3)"
@@ -395,8 +332,6 @@ Combat:
   BeastLoreWild: "{0} {1}"
   Gore: "&a**GORED**"
   StruckByGore: "&c**YOU HAVE BEEN GORED**"
-  TargetDazed: "Target was &4Dazed"
-  TouchedFuzzy: "&4Touched Fuzzy. Felt Dizzy."
   UnknownMob: "a mob"
 
 Effects:
@@ -663,7 +598,6 @@ Skills:
   ChildHeader: "{0} {1}"
   ChildStats: "&e{0}&a{1}"
   ConfirmOrCancel: "&aRight-click again to confirm &6{0}&a. Left-click to cancel."
-  Disarmed: "&4You have been disarmed!"
   Header: "&c-----[]&a{0}&c[]-----"
   NeedMore: "&4You need more &7{0}"
   ParentLevel: "{0} - {1}"
@@ -691,42 +625,6 @@ Smelting:
   Listener: "Smelting:"
   SkillName: "SMELTING"
 
-Swords:
-  Ability:
-    Lower: "&7**YOU LOWER YOUR SWORD**"
-    Ready: "&a**YOU READY YOUR SWORD**"
-  Combat:
-    Bleed.Chance: "&cBleed Chance: &e{0}"
-    Bleed.Length: "&cBleed Length: &e{0} ticks"
-    Bleed.Note: "&7NOTE: &e1 Tick happens every 2 seconds"
-    Bleeding: "&a**ENEMY BLEEDING**"
-    Bleeding.Started: "&4 You're bleeding!"
-    Bleeding.Stopped: "&7The bleeding has &astopped&7!"
-    Counter.Chance: "&cCounter Attack Chance: &e{0}"
-    Counter.Hit: "&4Hit with a counter-attack!"
-    Countered: "&a**COUNTER-ATTACKED**"
-    SS.Struck: "&4Struck by SERRATED STRIKES!"
-  Effect:
-    "0": "Counter Attack"
-    "1": "Reflect {0} of damage taken while blocking"
-    "2": "Serrated Strikes (ABILITY)"
-    "3": "{0} DMG AoE, Bleed+ AoE"
-    "4": "Serrated Strikes Bleed+"
-    "5": "{0} Tick Bleed"
-    "6": "Bleed"
-    "7": "Apply a bleed DoT"
-  Listener: "Swords:"
-  SS:
-    Length: "&cSerrated Strikes Length: &e{0}s"
-  SkillName: "SWORDS"
-  Skills:
-    SS.Off: "&c**Serrated Strikes has worn off**"
-    SS.On: "&a**SERRATED STRIKES ACTIVATED**"
-    SS.Other.Off: "&cSerrated Strikes&a has worn off for &e{0}"
-    SS.Other.On: "&a{0}&2 has used &cSerrated Strikes!"
-    SS.Refresh: "&aYour &eSerrated Strikes &aability is refreshed!"
-  Skillup: "&eSwords skill increased by {0}. Total ({1})"
-
 Taming:
   Ability:
     Bonus.0: "Environmentally Aware"
@@ -748,6 +646,7 @@ Taming:
     Locked.4: "LOCKED UNTIL {0}+ SKILL (FAST FOOD SERVICE)"
     Locked.5: "LOCKED UNTIL {0}+ SKILL (HOLY HOUND)"
   Combat:
+    Bleeding.Stopped: "&7The bleeding has &astopped&7!"
     Chance.Gore: "&cGore Chance: &e{0}"
     Pummel: "Wolf pummeled at you"
   Effect:
@@ -786,39 +685,6 @@ Taming:
     Name.Format: "{0}'s {1}"
     Result: "{0}{1}"
 
-Unarmed:
-  Ability:
-    Berserk.Length: "&cBerserk Length: &e{0}s"
-    Bonus.0: "Iron Arm Style"
-    Bonus.1: "+{0} DMG Upgrade"
-    Chance.ArrowDeflect: "&cArrow Deflect Chance: &e{0}"
-    Chance.Disarm: "&cDisarm Chance: &e{0}"
-    Chance.IronGrip: "&cIron Grip Chance: &e{0}"
-    IronGrip.Attacker: "&cYour opponent has an iron grip!"
-    IronGrip.Defender: "&aYour iron grip kept you from being disarmed!"
-    Lower: "&7**YOU LOWER YOUR FISTS**"
-    Ready: "&a**YOU READY YOUR FISTS**"
-  Effect:
-    "0": "Berserk (ABILITY)"
-    "1": "+50% DMG, Breaks weak materials"
-    "2": "Disarm (Players)"
-    "3": "Drops the foes item held in hand"
-    "4": "Iron Arm Style"
-    "5": "Hardens your arm over time"
-    "6": "Arrow Deflect"
-    "7": "Deflect arrows"
-    "8": "Iron Grip"
-    "9": "Prevents you from being disarmed"
-  Listener: "Unarmed:"
-  SkillName: "UNARMED"
-  Skills:
-    Berserk.Off: "&c**Berserk has worn off**"
-    Berserk.On: "&a**BERSERK ACTIVATED**"
-    Berserk.Other.Off: "&cBerserk&a has worn off for &e{0}"
-    Berserk.Other.On: "&a{0}&2 has used &cBerserk!"
-    Berserk.Refresh: "&aYour &eBerserk &aability is refreshed!"
-  Skillup: "&eUnarmed skill increased by {0}. Total ({1})"
-
 Woodcutting:
   Ability:
     "0": "Leaf Blower"
@@ -826,6 +692,8 @@ Woodcutting:
     Chance.DDrop: "&cDouble Drop Chance: &e{0}"
     Length: "&cTree Feller Length: &e{0}s"
     Locked.0: "LOCKED UNTIL {0}+ SKILL (LEAF BLOWER)"
+    Lower: "&7**YOU LOWER YOUR AXE**"
+    Ready: "&a**YOU READY YOUR AXE**"
   Effect:
     "0": "Tree Feller (ABILITY)"
     "1": "Make trees explode"
@@ -924,83 +792,7 @@ Guides:
       - ""
       - "&3Concoctions tier 8 ingredients:"
       - "&eRegular Golden Apple (Potion of Resistance)"
-  Archery:
-    Section.0:
-      - "&3About Archery:"
-      - "&eArchery is about shooting with your bow and arrow."
-      - "&eIt provides various combat bonuses, such as a damage boost"
-      - "&ethat scales with your level and the ability to daze your"
-      - "&eopponents in PvP. In addition to this, you can retrieve"
-      - "&esome of your spent arrows from the corpses of your foes."
-      - ""
-      - ""
-      - "&3XP GAIN:"
-      - "&eTo gain XP in this skill you need to shoot mobs or"
-      - "&eother players."
-    Section.1:
-      - "&3How does Skill Shot work?"
-      - "&eSkill Shot provides additional damage to your shots."
-      - "&eThe bonus damage from Skill Shot increases as you"
-      - "&elevel in Archery."
-      - "&eWith the default settings, your archery damage increases 10%"
-      - "&eevery 50 levels, to a maximum of 200% bonus damage."
-    Section.2:
-      - "&3How does Daze work?"
-      - "&eYou have a passive chance to daze other players when"
-      - "&eyou shoot them. When Daze triggers it forces your opponents"
-      - "&eto look straight up for a short duration."
-      - "&eA Daze shot also deals an additional 4 damage (2 hearts)."
-    Section.3:
-      - "&3How does Arrow Retrieval work?"
-      - "&eYou have a passive chance to retrieve some of your arrows"
-      - "&ewhen you kill a mob with your bow."
-      - "&eThis chance increases as you level in Archery."
-      - "&eBy default, this ability increases by 0.1% per level, up to 100%"
-      - "&eat level 1000."
   Available: "&3Guide for {0} available - type /{1} ? [page]"
-  Axes:
-    Section.0:
-      - "&3About Axes:"
-      - "&eWith the Axes skill you can use your axe for much more then"
-      - "&ejust deforesting! You can hack and chop away at mobs"
-      - "&eand players to gain XP, hitting mobs with the effect of"
-      - "&eknockback and inflicting DEADLY criticals on mobs and players."
-      - "&eYour axe also becomes a hand-held woodchipper,"
-      - "&ebreaking down the enemy's armor with ease as your level"
-      - "&eincreases."
-      - "&3XP GAIN:"
-      - "&eTo gain XP in this skill you need hit other mobs or players"
-      - "&ewith an Axe."
-    Section.1:
-      - "&3How does Skull Splitter work?"
-      - "&eThis ability allows you to deal an AoE (Area of Effect) hit."
-      - "&eThis AoE hit will deal half as much damage as you did to the"
-      - "&emain target, so it's great for clearing out large piles of mobs."
-    Section.2:
-      - "&3How does Critical Strikes work?"
-      - "&eCritical Strikes is a passive ability which gives players a"
-      - "&echance to deal additional damage."
-      - "&eWith the default settings, every 2 skill levels in Axes awards a"
-      - "&e0.1% chance to deal a Critical Strike, causing 2.0 times damage"
-      - "&eto mobs or 1.5 times damage against other players."
-    Section.3:
-      - "&3How does Axe Mastery work?"
-      - "&eAxe Mastery is a passive ability that will add additional damage"
-      - "&eto your hits when using Axes."
-      - "&eBy default, the bonus damage increases by 1 every 50 levels,"
-      - "&eup to a cap of 4 extra damage at level 200."
-    Section.4:
-      - "&3How does Armor Impact work?"
-      - "&eStrike with enough force to shatter armor!"
-      - "&eArmor Impact has a passive chance to damage your"
-      - "&eopponent's armor. This damage increases as you level in Axes."
-    Section.5:
-      - "&3How does Greater Impact work?"
-      - "&eYou have a passive chance to achieve a greater impact when"
-      - "&ehitting mobs or players with your axe."
-      - "&eBy default this chance is 25%. This passive ability has an"
-      - "&eextreme knockback effect, similar to the Knockback II"
-      - "&eenchantment. In addition, it deals bonus damage to the target."
   Excavation:
     Section.0:
       - "&3About Excavation:"
@@ -1245,32 +1037,6 @@ Guides:
       - "&eit was on the item."
   Smelting:
     Section.0: "Coming soon..."
-  Swords:
-    Section.0:
-      - "&3About Swords:"
-      - "&eThis skill awards combat bonuses to anyone fighting with a"
-      - "&esword."
-      - ""
-      - "&3XP GAIN:"
-      - "&eXP is gained based on the amount of damage dealt to mobs or "
-      - "&eother players when wielding a sword."
-    Section.1:
-      - "&3How does Serrated Strikes work?"
-      - "&eSerrated Strikes is an active ability, you can activate it by"
-      - "&eright-clicking with a sword. This ability allows you to deal "
-      - "&ean AoE (Area of Effect) hit. This AoE will do a bonus 25%"
-      - "&edamage and will inflict a bleed effect that lasts for 5 ticks."
-    Section.2:
-      - "&3How does Counter Attack work?"
-      - "&eCounter Attack is an active ability. When blocking and taking"
-      - "&ehits from mobs, you will have a chance to reflect 50% of "
-      - "&ethe damage that was taken."
-    Section.3:
-      - "&3How does Bleed work?"
-      - "&eBleed causes enemies to take damage every two seconds. The "
-      - "&etarget will bleed until the effect wears off, or death, "
-      - "&ewhichever comes first."
-      - "&eThe duration of the bleed is increased by your sword skill."
   Taming:
     Section.0:
       - "&3About Taming:"
@@ -1315,38 +1081,6 @@ Guides:
       - "&3How does Fast Food Service work?"
       - "&eThis passive ability gives wolves a chance to heal whenever"
       - "&ethey perform an attack."
-  Unarmed:
-    Section.0:
-      - "&3About Unarmed:"
-      - "&eUnarmed will give players various combat bonuses when using"
-      - "&eyour fists as a weapon. "
-      - ""
-      - "&3XP GAIN:"
-      - "&eXP is gained based on the amount of damage dealt to mobs "
-      - "&eor other players when unarmed."
-    Section.1:
-      - "&3How does Berserk work?"
-      - "&eBeserk is an active ability that is activated by"
-      - "&eright-clicking. While in Beserk mode, you deal 50% more"
-      - "&edamage and you can break weak materials instantly, such as"
-      - "&eDirt and Grass."
-    Section.2:
-      - "&3How does Iron Arm work?"
-      - "&eIron Arm increases the damage dealt when hitting mobs or"
-      - "&eplayers with your fists."
-    Section.3:
-      - "&3How does Arrow Deflect work?"
-      - "&eArrow Deflect is a passive ability that gives you a chance"
-      - "&eto deflect arrows shot by Skeletons or other players."
-      - "&eThe arrow will fall harmlessly to the ground."
-    Section.4:
-      - "&3How does Iron Grip work?"
-      - "&eIron Grip is a passive ability that counters disarm. As your"
-      - "&eunarmed level increases, the chance of preventing a disarm increases."
-    Section.5:
-      - "&3How does Disarm work?"
-      - "&eThis passive ability allows players to disarm other players,"
-      - "&ecausing the target's equipped item to fall to the ground."
   Woodcutting:
     Section.0:
       - "&3About Woodcutting:"

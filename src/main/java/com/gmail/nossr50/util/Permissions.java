@@ -75,7 +75,7 @@ public final class Permissions {
     public static boolean mcrefreshOthers(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.mcrefresh.others")); }
 
     public static boolean mctop(Permissible permissible, SkillType skill) {
-        if (!skill.isAvailable() || !playerCommands(permissible)) {
+        if (!playerCommands(permissible)) {
             return false;
         }
 
@@ -150,13 +150,6 @@ public final class Permissions {
     public static boolean catalysis(Permissible permissible) { return SkillType.ALCHEMY.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.alchemy.catalysis"); }
     public static boolean concoctions(Permissible permissible) { return SkillType.ALCHEMY.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.alchemy.concoctions"); }
 
-    /* ARCHERY */
-    public static boolean arrowRetrieval(Permissible permissible) { return SkillType.ARCHERY.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.archery.trackarrows"); }
-    public static boolean daze(Permissible permissible) { return SkillType.ARCHERY.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.archery.daze"); }
-
-    /* AXES */
-    public static boolean skullSplitter(Permissible permissible) { return SkillType.AXES.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.axes.skullsplitter"); }
-
     /* EXCAVATION */
     public static boolean gigaDrillBreaker(Permissible permissible) { return SkillType.EXCAVATION.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.excavation.gigadrillbreaker"); }
 
@@ -186,15 +179,9 @@ public final class Permissions {
     public static boolean fluxMining(Permissible permissible) { return SkillType.SMELTING.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.smelting.fluxmining"); }
     public static boolean fuelEfficiency(Permissible permissible) { return SkillType.SMELTING.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.smelting.fuelefficiency"); }
 
-    /* SWORDS */
-    public static boolean serratedStrikes(Permissible permissible) { return SkillType.SWORDS.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.swords.serratedstrikes"); }
-
     /* TAMING */
     public static boolean callOfTheWild(Permissible permissible, EntityType type) { return SkillType.TAMING.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.taming.callofthewild." + type.toString().toLowerCase(java.util.Locale.ROOT)); }
     public static boolean renamePets(Permissible permissible) { return SkillType.TAMING.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.taming.callofthewild.renamepets"); }
-
-    /* UNARMED */
-    public static boolean berserk(Permissible permissible) { return SkillType.UNARMED.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.unarmed.berserk"); }
 
     /* WOODCUTTING */
     public static boolean treeFeller(Permissible permissible) { return SkillType.WOODCUTTING.isUnlocked(permissible) && permissible.hasPermission("mcmmo.ability.woodcutting.treefeller"); }

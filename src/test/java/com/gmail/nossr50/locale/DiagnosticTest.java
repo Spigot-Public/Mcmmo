@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 
 public class DiagnosticTest {
     @Test public void allTemplatesFormatWithoutMissingArguments() {
-        assertEquals(139, Diagnostic.values().length);
+        assertEquals(138, Diagnostic.values().length);
         for (Diagnostic message : Diagnostic.values()) {
             String expanded = message.format("Alpha", "Bravo", "Charlie");
             assertFalse(message.name(), expanded.trim().isEmpty());

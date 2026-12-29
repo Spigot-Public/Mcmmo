@@ -221,7 +221,7 @@ public class TamingManager extends SkillManager {
             return;
         }
 
-        ParticleEffectUtils.playGreaterImpactEffect(target);
+        ParticleEffectUtils.playPummelEffect(target);
         target.setVelocity(wolf.getLocation().getDirection().normalize().multiply(1.5D));
 
         if (target instanceof Player) {

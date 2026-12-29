@@ -285,22 +285,6 @@ public final class BlockUtils {
     }
 
     /**
-     * Determine if a given block should be affected by Block Cracker
-     *
-     * @param blockState The {@link BlockState} of the block to check
-     * @return true if the block should affected by Block Cracker, false otherwise
-     */
-    public static boolean affectedByBlockCracker(BlockState blockState) {
-        switch (blockState.getType()) {
-            case SMOOTH_BRICK:
-                return ((SmoothBrick) blockState.getData()).getMaterial() == Material.STONE;
-
-            default:
-                return false;
-        }
-    }
-
-    /**
      * Determine if a given block can be made into Mycelium
      *
      * @param blockState The {@link BlockState} of the block to check

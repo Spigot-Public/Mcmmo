@@ -94,11 +94,6 @@ public class ExperienceConfig extends AutoUpdateConfigLoader {
             }
         }
 
-        /* Archery */
-        if (getArcheryDistanceMultiplier() < 0) {
-            reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Experience.Archery.Distance_Multiplier", "0"));
-        }
-
         /* Combat XP Multipliers */
         if (getAnimalsXP() < 0) {
             reason.add(Diagnostic.VALIDATION_AT_LEAST.format("Experience.Combat.Multiplier.Animals", "0"));
@@ -224,9 +219,6 @@ public class ExperienceConfig extends AutoUpdateConfigLoader {
 
     /* Alchemy */
     public double getPotionXP(PotionStage stage) { return config.getDouble("Experience.Alchemy.Potion_Stage_" + stage.toNumerical(), 10D); }
-
-    /* Archery */
-    public double getArcheryDistanceMultiplier() { return config.getDouble("Experience.Archery.Distance_Multiplier", 0.025); }
 
     /* Excavation */
     public int getDirtAndSandXp(MaterialData data) {

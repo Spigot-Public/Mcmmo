@@ -12,7 +12,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 
 import com.gmail.nossr50.plugin.MCMMO;
-import com.gmail.nossr50.config.Config;
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.player.PlayerProfile;
 import com.gmail.nossr50.datatypes.skills.AbilityType;
@@ -36,7 +35,6 @@ import com.gmail.nossr50.events.skills.fishing.McMMOPlayerFishingTreasureEvent;
 import com.gmail.nossr50.events.skills.fishing.McMMOPlayerMagicHunterEvent;
 import com.gmail.nossr50.events.skills.repair.McMMOPlayerRepairCheckEvent;
 import com.gmail.nossr50.events.skills.secondaryabilities.SecondaryAbilityEvent;
-import com.gmail.nossr50.events.skills.unarmed.McMMOPlayerDisarmEvent;
 import com.gmail.nossr50.util.player.UserManager;
 
 public class EventUtils {
@@ -128,9 +126,6 @@ public class EventUtils {
             PlayerProfile playerProfile = UserManager.getPlayer(player).getProfile();
 
             for (SkillType skillType : SkillType.NON_CHILD_SKILLS) {
-                if (!skillType.isAvailable()) {
-                    continue;
-                }
                 String skillName = skillType.toString();
                 int playerSkillLevel = playerProfile.getSkillLevel(skillType);
 
@@ -169,9 +164,6 @@ public class EventUtils {
             PlayerProfile victimProfile = UserManager.getPlayer(victim).getProfile();
 
             for (SkillType skillType : SkillType.NON_CHILD_SKILLS) {
-                if (!Config.getInstance().allowsProgression(skillType, XPGainReason.VAMPIRISM)) {
-                    continue;
-                }
                 String skillName = skillType.toString();
                 int victimSkillLevel = victimProfile.getSkillLevel(skillType);
 
@@ -224,13 +216,6 @@ public class EventUtils {
 
     public static McMMOPlayerPreDeathPenaltyEvent callPreDeathPenaltyEvent(Player player) {
         McMMOPlayerPreDeathPenaltyEvent event = new McMMOPlayerPreDeathPenaltyEvent(player);
-        MCMMO.p.getServer().getPluginManager().callEvent(event);
-
-        return event;
-    }
-
-    public static McMMOPlayerDisarmEvent callDisarmEvent(Player defender) {
-        McMMOPlayerDisarmEvent event = new McMMOPlayerDisarmEvent(defender);
         MCMMO.p.getServer().getPluginManager().callEvent(event);
 
         return event;

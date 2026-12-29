@@ -56,7 +56,7 @@ public class BleedTimerTask extends BukkitRunnable {
                 ParticleEffectUtils.playBleedEffect(entity);
             }
             if (player && ticks <= 1 && !isBleeding(entity)) {
-                ((Player) entity).sendMessage(LocaleLoader.getString("Swords.Combat.Bleeding.Stopped"));
+                ((Player) entity).sendMessage(LocaleLoader.getString("Taming.Combat.Bleeding.Stopped"));
             }
         }
     }

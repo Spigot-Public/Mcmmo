@@ -1,6 +1,7 @@
 package com.gmail.nossr50.config;
 
 import com.gmail.nossr50.locale.Diagnostic;
+import com.gmail.nossr50.util.SafeFiles;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -8,7 +9,6 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.logging.Level;
 
@@ -36,7 +36,9 @@ public abstract class AutoUpdateConfigLoader extends ConfigLoader {
             YamlConfiguration defaults = new YamlConfiguration();
             defaults.loadFromString(template);
 
-            if (config.getKeys(true).containsAll(defaults.getKeys(true))) {
+            SkillConfigUpgrade upgrade = new SkillConfigUpgrade();
+            upgrade.apply(fileName, config, defaults);
+            if (!upgrade.changed() && config.getKeys(true).containsAll(defaults.getKeys(true))) {
                 return;
             }
 
@@ -61,21 +63,26 @@ public abstract class AutoUpdateConfigLoader extends ConfigLoader {
             Path source = getFile().toPath();
             byte[] original = Files.readAllBytes(source);
             String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(original)).toString();
-            String output = ConfigUpdater.update(text, template, config);
+            String output = ConfigUpdater.update(text, template, config, upgrade);
 
             // Config may still be loading, so use the plugin's configuration directly.
             boolean overwrite = plugin.getConfig().getBoolean("General.Config_Update_Overwrite", true);
-            Path target = overwrite ? source.toRealPath() : source.resolveSibling(fileName + ".new");
-            Path temp = Files.createTempFile(target.getParent(), fileName, ".tmp");
-            try {
-                Files.write(temp, output.getBytes(StandardCharsets.UTF_8));
-                if (!Arrays.equals(original, Files.readAllBytes(source))) {
-                    throw new IOException("File changed during update");
+            byte[] data = output.getBytes(StandardCharsets.UTF_8);
+            if (overwrite) {
+                if (upgrade.changed()) {
+                    Path backup = SafeFiles.backup(source);
+                    if (!Arrays.equals(original, Files.readAllBytes(backup))) {
+                        throw new IOException(fileName + " changed while it was being backed up");
+                    }
                 }
-                Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                SafeFiles.writeIfUnchanged(source, original, data);
             }
-            finally {
-                Files.deleteIfExists(temp);
+            else {
+                Path preview = source.resolveSibling(fileName + ".new");
+                if (Files.isSymbolicLink(preview)) throw new IOException("Cannot write to symbolic link " + preview);
+                byte[] existing = SafeFiles.readIfExists(preview);
+                if (existing == null) SafeFiles.writeIfUnchanged(preview, null, data);
+                else if (!Arrays.equals(existing, data)) throw new IOException("Move the existing " + preview + " aside first");
             }
         }
         catch (IOException | InvalidConfigurationException | YAMLException e) {

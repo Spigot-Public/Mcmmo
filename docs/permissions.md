@@ -2,7 +2,7 @@
 
 [Command guide](../README.md#commands) · [Skill unlocks](../README.md#skill-unlocks) · [Permission definitions](../src/main/resources/plugin.yml)
 
-This reference lists all 470 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides and skill unlocks still apply.
+This reference lists all 389 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides and skill unlocks still apply.
 
 Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#shared-permission). Legacy command nodes remain listed for compatibility. Individual action nodes can restrict specific subcommands.
 
@@ -14,16 +14,12 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | --- | --- | --- |
 | `mcmmo.unlock.acrobatics` | Off | Bypass the purchase requirement for Acrobatics. |
 | `mcmmo.unlock.alchemy` | Off | Bypass the purchase requirement for Alchemy. |
-| `mcmmo.unlock.archery` | Off | Bypass the purchase requirement for Archery when enabled. |
-| `mcmmo.unlock.axes` | Off | Bypass the purchase requirement for Axes when enabled. |
 | `mcmmo.unlock.excavation` | Off | Bypass the purchase requirement for Excavation. |
 | `mcmmo.unlock.fishing` | Off | Bypass the purchase requirement for Fishing. |
 | `mcmmo.unlock.herbalism` | Off | Bypass the purchase requirement for Herbalism. |
 | `mcmmo.unlock.mining` | Off | Bypass the purchase requirement for Mining. |
 | `mcmmo.unlock.repair` | Off | Bypass the purchase requirement for Repair. |
-| `mcmmo.unlock.swords` | Off | Bypass the purchase requirement for Swords when enabled. |
 | `mcmmo.unlock.taming` | Off | Bypass the purchase requirement for Taming. |
-| `mcmmo.unlock.unarmed` | Off | Bypass the purchase requirement for Unarmed when enabled. |
 | `mcmmo.unlock.woodcutting` | Off | Bypass the purchase requirement for Woodcutting. |
 
 ## Commands
@@ -38,8 +34,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.commands.addxp.others` | OP | Allows access to the addxp command for other players. |
 | `mcmmo.commands.alchemy` | Everyone | Allows access to the alchemy command. |
 | `mcmmo.commands.all` | Off | Includes player and operator command groups. |
-| `mcmmo.commands.archery` | Everyone | Allows access to the archery command. |
-| `mcmmo.commands.axes` | Everyone | Allows access to the axes command. |
 | `mcmmo.commands.defaults` | Everyone | Default command group for players. |
 | `mcmmo.commands.defaultsop` | OP | Command group for operators. Includes the default commands and `mcmmo.commands.player`. |
 | `mcmmo.commands.excavation` | Everyone | Allows access to the excavation command. |
@@ -88,8 +82,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.commands.mctop.acrobatics` | OP | Allows access to the mctop command for acrobatics. |
 | `mcmmo.commands.mctop.alchemy` | OP | Allows access to the mctop command for alchemy. |
 | `mcmmo.commands.mctop.all` | OP | Implies access to all `mcmmo.commands.mctop` permissions. |
-| `mcmmo.commands.mctop.archery` | OP | Allows access to the mctop command for archery. |
-| `mcmmo.commands.mctop.axes` | OP | Allows access to the mctop command for axes. |
 | `mcmmo.commands.mctop.excavation` | OP | Allows access to the mctop command for excavation. |
 | `mcmmo.commands.mctop.fishing` | OP | Allows access to the mctop command for fishing. |
 | `mcmmo.commands.mctop.herbalism` | OP | Allows access to the mctop command for herbalism. |
@@ -97,9 +89,7 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.commands.mctop.repair` | OP | Allows access to the mctop command for repair. |
 | `mcmmo.commands.mctop.salvage` | OP | Allows access to the mctop command for salvage. |
 | `mcmmo.commands.mctop.smelting` | OP | Allows access to the mctop command for smelting. |
-| `mcmmo.commands.mctop.swords` | OP | Allows access to the mctop command for swords. |
 | `mcmmo.commands.mctop.taming` | OP | Allows access to the mctop command for taming. |
-| `mcmmo.commands.mctop.unarmed` | OP | Allows access to the mctop command for unarmed. |
 | `mcmmo.commands.mctop.woodcutting` | OP | Allows access to the mctop command for woodcutting. |
 | `mcmmo.commands.mining` | Everyone | Allows access to the mining command. |
 | `mcmmo.commands.mmoedit` | OP | Allows access to the mmoedit command. |
@@ -114,8 +104,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.commands.skillreset.acrobatics` | OP | Allows access to the skillreset command for acrobatics. |
 | `mcmmo.commands.skillreset.alchemy` | OP | Allows access to the skillreset command for alchemy. |
 | `mcmmo.commands.skillreset.all` | OP | Implies access to all `mcmmo.commands.skillreset` permissions. |
-| `mcmmo.commands.skillreset.archery` | OP | Allows access to the skillreset command for archery. |
-| `mcmmo.commands.skillreset.axes` | OP | Allows access to the skillreset command for axes. |
 | `mcmmo.commands.skillreset.excavation` | OP | Allows access to the skillreset command for excavation. |
 | `mcmmo.commands.skillreset.fishing` | OP | Allows access to the skillreset command for fishing. |
 | `mcmmo.commands.skillreset.herbalism` | OP | Allows access to the skillreset command for herbalism. |
@@ -125,8 +113,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.commands.skillreset.others.acrobatics` | OP | Allows access to the skillreset command for acrobatics for other players. |
 | `mcmmo.commands.skillreset.others.alchemy` | OP | Allows access to the skillreset command for alchemy for other players. |
 | `mcmmo.commands.skillreset.others.all` | OP | Implies access to all `mcmmo.commands.skillreset.others` permissions. |
-| `mcmmo.commands.skillreset.others.archery` | OP | Allows access to the skillreset command for archery for other players. |
-| `mcmmo.commands.skillreset.others.axes` | OP | Allows access to the skillreset command for axes for other players. |
 | `mcmmo.commands.skillreset.others.excavation` | OP | Allows access to the skillreset command for excavation for other players. |
 | `mcmmo.commands.skillreset.others.fishing` | OP | Allows access to the skillreset command for fishing for other players. |
 | `mcmmo.commands.skillreset.others.herbalism` | OP | Allows access to the skillreset command for herbalism for other players. |
@@ -134,21 +120,15 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.commands.skillreset.others.repair` | OP | Allows access to the skillreset command for repair for other players. |
 | `mcmmo.commands.skillreset.others.salvage` | OP | Allows access to the skillreset command for salvage for other players. |
 | `mcmmo.commands.skillreset.others.smelting` | OP | Allows access to the skillreset command for smelting for other players. |
-| `mcmmo.commands.skillreset.others.swords` | OP | Allows access to the skillreset command for swords for other players. |
 | `mcmmo.commands.skillreset.others.taming` | OP | Allows access to the skillreset command for taming for other players. |
-| `mcmmo.commands.skillreset.others.unarmed` | OP | Allows access to the skillreset command for unarmed for other players. |
 | `mcmmo.commands.skillreset.others.woodcutting` | OP | Allows access to the skillreset command for woodcutting for other players. |
 | `mcmmo.commands.skillreset.repair` | OP | Allows access to the skillreset command for repair. |
 | `mcmmo.commands.skillreset.salvage` | OP | Allows access to the skillreset command for smelting. |
 | `mcmmo.commands.skillreset.smelting` | OP | Allows access to the skillreset command for smelting. |
-| `mcmmo.commands.skillreset.swords` | OP | Allows access to the skillreset command for swords. |
 | `mcmmo.commands.skillreset.taming` | OP | Allows access to the skillreset command for taming. |
-| `mcmmo.commands.skillreset.unarmed` | OP | Allows access to the skillreset command for unarmed. |
 | `mcmmo.commands.skillreset.woodcutting` | OP | Allows access to the skillreset command for woodcutting. |
 | `mcmmo.commands.smelting` | Everyone | Allows access to the smelting command. |
-| `mcmmo.commands.swords` | Everyone | Allows access to the swords command. |
 | `mcmmo.commands.taming` | Everyone | Allows access to the taming command. |
-| `mcmmo.commands.unarmed` | Everyone | Allows access to the unarmed command. |
 | `mcmmo.commands.vampirism` | OP | Allows access to the vampirism command. |
 | `mcmmo.commands.vampirism.*` | Off | Implies access to all `mcmmo.commands.vampirism` permissions. |
 | `mcmmo.commands.vampirism.all` | OP | Implies access to all `mcmmo.commands.vampirism` permissions. |
@@ -177,8 +157,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.skills.acrobatics` | Everyone | Allows access to the Acrobatics skill. |
 | `mcmmo.skills.alchemy` | Everyone | Allows access to the Alchemy skill. |
 | `mcmmo.skills.all` | Everyone | Grants the standard skill permissions. Paid skill checks still apply. |
-| `mcmmo.skills.archery` | Everyone | Allows access to the Archery skill. |
-| `mcmmo.skills.axes` | Everyone | Allows access to the Axes skill. |
 | `mcmmo.skills.excavation` | Everyone | Allows access to the Excavation skill. |
 | `mcmmo.skills.fishing` | Everyone | Allows access to the Fishing skill. |
 | `mcmmo.skills.herbalism` | Everyone | Allows access to the Herbalism skill. |
@@ -186,9 +164,7 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.skills.repair` | Everyone | Allows access to the Repair skill. |
 | `mcmmo.skills.salvage` | Everyone | Allows access to the Salvage skill. |
 | `mcmmo.skills.smelting` | Everyone | Allows access to the Smelting skill. |
-| `mcmmo.skills.swords` | Everyone | Allows access to the Swords skill. |
 | `mcmmo.skills.taming` | Everyone | Allows access to the Taming skill. |
-| `mcmmo.skills.unarmed` | Everyone | Allows access to the Unarmed skill. |
 | `mcmmo.skills.woodcutting` | Everyone | Allows access to the Woodcutting skill. |
 
 ## Abilities
@@ -206,18 +182,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.ability.alchemy.catalysis` | Everyone | Allows access to the Catalysis ability. |
 | `mcmmo.ability.alchemy.concoctions` | Everyone | Allows access to the Concoctions ability. |
 | `mcmmo.ability.all` | Off | Grants the ability groups. Individual skill unlocks still apply. |
-| `mcmmo.ability.archery.*` | Off | Allows access to all Archery abilities. |
-| `mcmmo.ability.archery.all` | Everyone | Allows access to all Archery abilities. |
-| `mcmmo.ability.archery.daze` | Everyone | Allows access to the Daze ability. |
-| `mcmmo.ability.archery.retrieve` | Everyone | Allows tracking &amp; retrieval of arrows. |
-| `mcmmo.ability.archery.skillshot` | Everyone | Allows bonus damage from the Archery SkillShot ability. |
-| `mcmmo.ability.axes.*` | Off | Allows access to all Axes abilities. |
-| `mcmmo.ability.axes.all` | Everyone | Allows access to all Axes abilities. |
-| `mcmmo.ability.axes.armorimpact` | Everyone | Allows access to the Impact ability. |
-| `mcmmo.ability.axes.axemastery` | Everyone | Allows bonus damage from Axes. |
-| `mcmmo.ability.axes.criticalhit` | Everyone | Allows access to the Critical Hit ability. |
-| `mcmmo.ability.axes.greaterimpact` | Everyone | Allows access to the Greater Impact ability. |
-| `mcmmo.ability.axes.skullsplitter` | Everyone | Allows access to the Skull Splitter ability. |
 | `mcmmo.ability.excavation.*` | Off | Allows access to all Excavation abilities. |
 | `mcmmo.ability.excavation.all` | Everyone | Allows access to all Excavation abilities. |
 | `mcmmo.ability.excavation.gigadrillbreaker` | Everyone | Allows access to the Giga Drill Breaker ability. |
@@ -299,11 +263,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.ability.smelting.fuelefficiency` | Everyone | Allows access to the Fuel Efficiency ability. |
 | `mcmmo.ability.smelting.secondsmelt` | Everyone | Allows access to the Second Smelt ability. |
 | `mcmmo.ability.smelting.vanillaxpboost` | Everyone | Allows vanilla XP boost from Smelting. |
-| `mcmmo.ability.swords.*` | Off | Allows access to all Swords abilities. |
-| `mcmmo.ability.swords.all` | Everyone | Allows access to all Swords abilities. |
-| `mcmmo.ability.swords.bleed` | Everyone | Allows access to the Bleed ability. |
-| `mcmmo.ability.swords.counter` | Everyone | Allows access to the Counter Attack ability. |
-| `mcmmo.ability.swords.serratedstrikes` | Everyone | Allows access to the Serrated Strikes ability. |
 | `mcmmo.ability.taming.*` | Off | Allows access to all Taming abilities. |
 | `mcmmo.ability.taming.all` | Everyone | Allows access to all Taming abilities. |
 | `mcmmo.ability.taming.beastlore` | Everyone | Allows access to the Beast Lore ability. |
@@ -322,14 +281,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.ability.taming.sharpenedclaws` | Everyone | Allows access to the Sharpened Claws ability. |
 | `mcmmo.ability.taming.shockproof` | Everyone | Allows access to the Shock Proof ability. |
 | `mcmmo.ability.taming.thickfur` | Everyone | Allows access to the Thick Fur ability. |
-| `mcmmo.ability.unarmed.*` | Off | Allows access to all Unarmed abilities. |
-| `mcmmo.ability.unarmed.all` | Everyone | Allows access to all Unarmed abilities. |
-| `mcmmo.ability.unarmed.berserk` | Everyone | Allows access to the Berserker ability. |
-| `mcmmo.ability.unarmed.blockcracker` | Everyone | Allows access to the Block Cracker ability. |
-| `mcmmo.ability.unarmed.deflect` | Everyone | Allows access to the Deflect ability. |
-| `mcmmo.ability.unarmed.disarm` | Everyone | Allows access to the Disarm ability. |
-| `mcmmo.ability.unarmed.ironarm` | Everyone | Allows bonus damage from the Iron Arm ability. |
-| `mcmmo.ability.unarmed.irongrip` | Everyone | Allows access to the Iron Grip ability. |
 | `mcmmo.ability.woodcutting.*` | Off | Allows access to all Woodcutting abilities. |
 | `mcmmo.ability.woodcutting.all` | Everyone | Allows access to all Woodcutting abilities. |
 | `mcmmo.ability.woodcutting.doubledrops` | Everyone | Allows double drop chance when woodcutting. |
@@ -356,8 +307,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.perks.lucky.acrobatics` | Off | Gives Acrobatics abilities &amp; skills a 33.3% better chance to activate. |
 | `mcmmo.perks.lucky.alchemy` | Off | Gives Alchemy abilities &amp; skills a 33.3% better chance to activate. |
 | `mcmmo.perks.lucky.all` | Off | Gives all abilities &amp; skills a 33.3% better chance to activate. |
-| `mcmmo.perks.lucky.archery` | Off | Gives Archery abilities &amp; skills a 33.3% better chance to activate. |
-| `mcmmo.perks.lucky.axes` | Off | Gives Axes abilities &amp; skills a 33.3% better chance to activate. |
 | `mcmmo.perks.lucky.excavation` | Off | Gives Excavation abilities &amp; skills a 33.3% better chance to activate. |
 | `mcmmo.perks.lucky.fishing` | Off | Gives Fishing abilities &amp; skills a 33.3% better chance to activate. |
 | `mcmmo.perks.lucky.herbalism` | Off | Gives Herbalism abilities &amp; skills a 33.3% better chance to activate. |
@@ -365,9 +314,7 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.perks.lucky.repair` | Off | Gives Repair abilities &amp; skills a 33.3% better chance to activate. |
 | `mcmmo.perks.lucky.salvage` | Off | Gives Salvage abilities &amp; skills a 33.3% better chance to activate. |
 | `mcmmo.perks.lucky.smelting` | Off | Gives Smelting abilities &amp; skills a 33.3% better chance to activate. |
-| `mcmmo.perks.lucky.swords` | Off | Gives Swords abilities &amp; skills a 33.3% better chance to activate. |
 | `mcmmo.perks.lucky.taming` | Off | Gives Taming abilities &amp; skills a 33.3% better chance to activate. |
-| `mcmmo.perks.lucky.unarmed` | Off | Gives Unarmed abilities &amp; skills a 33.3% better chance to activate. |
 | `mcmmo.perks.lucky.woodcutting` | Off | Gives Woodcutting abilities &amp; skills a 33.3% better chance to activate. |
 | `mcmmo.perks.xp.*` | Off | XP Perks typically given to donors or VIPs. |
 | `mcmmo.perks.xp.10percentboost` | Off | Multiplies incoming XP by 1.1. |
@@ -375,51 +322,39 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.perks.xp.10percentboost.acrobatics` | Off | Multiplies incoming Acrobatics XP by 1.1. |
 | `mcmmo.perks.xp.10percentboost.alchemy` | Off | Multiplies incoming Acrobatics XP by 1.1. |
 | `mcmmo.perks.xp.10percentboost.all` | Off | Multiplies incoming XP by 1.1. |
-| `mcmmo.perks.xp.10percentboost.archery` | Off | Multiplies incoming Archery XP by 1.1. |
-| `mcmmo.perks.xp.10percentboost.axes` | Off | Multiplies incoming Axes XP by 1.1. |
 | `mcmmo.perks.xp.10percentboost.excavation` | Off | Multiplies incoming Excavation XP by 1.1. |
 | `mcmmo.perks.xp.10percentboost.fishing` | Off | Multiplies incoming Fishing XP by 1.1. |
 | `mcmmo.perks.xp.10percentboost.herbalism` | Off | Multiplies incoming Herbalism XP by 1.1. |
 | `mcmmo.perks.xp.10percentboost.mining` | Off | Multiplies incoming Mining XP by 1.1. |
 | `mcmmo.perks.xp.10percentboost.repair` | Off | Multiplies incoming Repair XP by 1.1. |
 | `mcmmo.perks.xp.10percentboost.smelting` | Off | Multiplies incoming Smelting XP by 1.1. |
-| `mcmmo.perks.xp.10percentboost.swords` | Off | Multiplies incoming Swords XP by 1.1. |
 | `mcmmo.perks.xp.10percentboost.taming` | Off | Multiplies incoming Taming XP by 1.1. |
-| `mcmmo.perks.xp.10percentboost.unarmed` | Off | Multiplies incoming Unarmed XP by 1.1. |
 | `mcmmo.perks.xp.10percentboost.woodcutting` | Off | Multiplies incoming Woodcutting XP by 1.1. |
 | `mcmmo.perks.xp.150percentboost` | Off | Multiplies incoming XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.*` | Off | Multiplies incoming XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.acrobatics` | Off | Multiplies incoming Acrobatics XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.alchemy` | Off | Multiplies incoming Alchemy XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.all` | Off | Multiplies incoming XP by 2.5. |
-| `mcmmo.perks.xp.150percentboost.archery` | Off | Multiplies incoming Archery XP by 2.5. |
-| `mcmmo.perks.xp.150percentboost.axes` | Off | Multiplies incoming Axes XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.excavation` | Off | Multiplies incoming Excavation XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.fishing` | Off | Multiplies incoming Fishing XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.herbalism` | Off | Multiplies incoming Herbalism XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.mining` | Off | Multiplies incoming Mining XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.repair` | Off | Multiplies incoming Repair XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.smelting` | Off | Multiplies incoming Smelting XP by 2.5. |
-| `mcmmo.perks.xp.150percentboost.swords` | Off | Multiplies incoming Swords XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.taming` | Off | Multiplies incoming Taming XP by 2.5. |
-| `mcmmo.perks.xp.150percentboost.unarmed` | Off | Multiplies incoming Unarmed XP by 2.5. |
 | `mcmmo.perks.xp.150percentboost.woodcutting` | Off | Multiplies incoming Woodcutting XP by 2.5. |
 | `mcmmo.perks.xp.50percentboost` | Off | Multiplies incoming XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.*` | Off | Multiplies incoming XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.acrobatics` | Off | Multiplies incoming Acrobatics XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.alchemy` | Off | Multiplies incoming Acrobatics XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.all` | Off | Multiplies incoming XP by 1.5. |
-| `mcmmo.perks.xp.50percentboost.archery` | Off | Multiplies incoming Archery XP by 1.5. |
-| `mcmmo.perks.xp.50percentboost.axes` | Off | Multiplies incoming Axes XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.excavation` | Off | Multiplies incoming Excavation XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.fishing` | Off | Multiplies incoming Fishing XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.herbalism` | Off | Multiplies incoming Herbalism XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.mining` | Off | Multiplies incoming Mining XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.repair` | Off | Multiplies incoming Repair XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.smelting` | Off | Multiplies incoming Smelting XP by 1.5. |
-| `mcmmo.perks.xp.50percentboost.swords` | Off | Multiplies incoming Swords XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.taming` | Off | Multiplies incoming Taming XP by 1.5. |
-| `mcmmo.perks.xp.50percentboost.unarmed` | Off | Multiplies incoming Unarmed XP by 1.5. |
 | `mcmmo.perks.xp.50percentboost.woodcutting` | Off | Multiplies incoming Woodcutting XP by 1.5. |
 | `mcmmo.perks.xp.all` | Off | XP Perks typically given to donors or VIPs. |
 | `mcmmo.perks.xp.customboost` | Off | Multiplies incoming XP by the boost amount defined in the experience config. |
@@ -427,68 +362,52 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.perks.xp.customboost.acrobatics` | Off | Multiplies incoming Acrobatics XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.customboost.alchemy` | Off | Multiplies incoming Acrobatics XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.customboost.all` | Off | Multiplies incoming XP by the boost amount defined in the experience config. |
-| `mcmmo.perks.xp.customboost.archery` | Off | Multiplies incoming Archery XP by the boost amount defined in the experience config. |
-| `mcmmo.perks.xp.customboost.axes` | Off | Multiplies incoming Axes XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.customboost.excavation` | Off | Multiplies incoming Excavation XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.customboost.fishing` | Off | Multiplies incoming Fishing XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.customboost.herbalism` | Off | Multiplies incoming Herbalism XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.customboost.mining` | Off | Multiplies incoming Mining XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.customboost.repair` | Off | Multiplies incoming Repair XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.customboost.smelting` | Off | Multiplies incoming Smelting XP by the boost amount defined in the experience config. |
-| `mcmmo.perks.xp.customboost.swords` | Off | Multiplies incoming Swords XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.customboost.taming` | Off | Multiplies incoming Taming XP by the boost amount defined in the experience config. |
-| `mcmmo.perks.xp.customboost.unarmed` | Off | Multiplies incoming Unarmed XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.customboost.woodcutting` | Off | Multiplies incoming Woodcutting XP by the boost amount defined in the experience config. |
 | `mcmmo.perks.xp.double` | Off | Doubles incoming XP. |
 | `mcmmo.perks.xp.double.*` | Off | Doubles incoming XP. |
 | `mcmmo.perks.xp.double.acrobatics` | Off | Doubles incoming Acrobatics XP. |
 | `mcmmo.perks.xp.double.alchemy` | Off | Doubles incoming Alchemy XP. |
 | `mcmmo.perks.xp.double.all` | Off | Doubles incoming XP. |
-| `mcmmo.perks.xp.double.archery` | Off | Doubles incoming Archery XP. |
-| `mcmmo.perks.xp.double.axes` | Off | Doubles incoming Axes XP. |
 | `mcmmo.perks.xp.double.excavation` | Off | Doubles incoming Excavation XP. |
 | `mcmmo.perks.xp.double.fishing` | Off | Doubles incoming Fishing XP. |
 | `mcmmo.perks.xp.double.herbalism` | Off | Doubles incoming Herbalism XP. |
 | `mcmmo.perks.xp.double.mining` | Off | Doubles incoming Mining XP. |
 | `mcmmo.perks.xp.double.repair` | Off | Doubles incoming Repair XP. |
 | `mcmmo.perks.xp.double.smelting` | Off | Doubles incoming Smelting XP. |
-| `mcmmo.perks.xp.double.swords` | Off | Doubles incoming Swords XP. |
 | `mcmmo.perks.xp.double.taming` | Off | Doubles incoming Taming XP. |
-| `mcmmo.perks.xp.double.unarmed` | Off | Doubles incoming Unarmed XP. |
 | `mcmmo.perks.xp.double.woodcutting` | Off | Doubles incoming Woodcutting XP. |
 | `mcmmo.perks.xp.quadruple` | Off | Quadruples incoming XP. |
 | `mcmmo.perks.xp.quadruple.*` | Off | Quadruples incoming XP. |
 | `mcmmo.perks.xp.quadruple.acrobatics` | Off | Quadruples incoming Acrobatics XP. |
 | `mcmmo.perks.xp.quadruple.alchemy` | Off | Quadruples incoming Alchemy XP. |
 | `mcmmo.perks.xp.quadruple.all` | Off | Quadruples incoming XP. |
-| `mcmmo.perks.xp.quadruple.archery` | Off | Quadruples incoming Archery XP. |
-| `mcmmo.perks.xp.quadruple.axes` | Off | Quadruples incoming Axes XP. |
 | `mcmmo.perks.xp.quadruple.excavation` | Off | Quadruples incoming Excavation XP. |
 | `mcmmo.perks.xp.quadruple.fishing` | Off | Quadruples incoming Fishing XP. |
 | `mcmmo.perks.xp.quadruple.herbalism` | Off | Quadruples incoming Herbalism XP. |
 | `mcmmo.perks.xp.quadruple.mining` | Off | Quadruples incoming Mining XP. |
 | `mcmmo.perks.xp.quadruple.repair` | Off | Quadruples incoming Repair XP. |
 | `mcmmo.perks.xp.quadruple.smelting` | Off | Quadruples incoming Smelting XP. |
-| `mcmmo.perks.xp.quadruple.swords` | Off | Quadruples incoming Swords XP. |
 | `mcmmo.perks.xp.quadruple.taming` | Off | Quadruples incoming Taming XP. |
-| `mcmmo.perks.xp.quadruple.unarmed` | Off | Quadruples incoming Unarmed XP. |
 | `mcmmo.perks.xp.quadruple.woodcutting` | Off | Quadruples incoming Woodcutting XP. |
 | `mcmmo.perks.xp.triple` | Off | Triples incoming XP. |
 | `mcmmo.perks.xp.triple.*` | Off | Triples incoming XP. |
 | `mcmmo.perks.xp.triple.acrobatics` | Off | Triples incoming Acrobatics XP. |
 | `mcmmo.perks.xp.triple.alchemy` | Off | Triples incoming Acrobatics XP. |
 | `mcmmo.perks.xp.triple.all` | Off | Triples incoming XP. |
-| `mcmmo.perks.xp.triple.archery` | Off | Triples incoming Archery XP. |
-| `mcmmo.perks.xp.triple.axes` | Off | Triples incoming Axes XP. |
 | `mcmmo.perks.xp.triple.excavation` | Off | Triples incoming Excavation XP. |
 | `mcmmo.perks.xp.triple.fishing` | Off | Triples incoming Fishing XP. |
 | `mcmmo.perks.xp.triple.herbalism` | Off | Triples incoming Herbalism XP. |
 | `mcmmo.perks.xp.triple.mining` | Off | Triples incoming Mining XP. |
 | `mcmmo.perks.xp.triple.repair` | Off | Triples incoming Repair XP. |
 | `mcmmo.perks.xp.triple.smelting` | Off | Triples incoming Smelting XP. |
-| `mcmmo.perks.xp.triple.swords` | Off | Triples incoming Swords XP. |
 | `mcmmo.perks.xp.triple.taming` | Off | Triples incoming Taming XP. |
-| `mcmmo.perks.xp.triple.unarmed` | Off | Triples incoming Unarmed XP. |
 | `mcmmo.perks.xp.triple.woodcutting` | Off | Triples incoming Woodcutting XP. |
 
 ## Bypasses
