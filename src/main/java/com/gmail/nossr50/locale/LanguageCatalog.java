@@ -84,6 +84,7 @@ final class LanguageCatalog {
                     } else if (!text.equals(template)) {
                         if (format > 0 && format < 3 && upgrade.oldDefault(key, text)) continue;
                         if (format > 0 && format < 4 && upgrade.previousCommandDefault(key, text)) continue;
+                        if (format > 0 && format < 8 && upgrade.previousUsageDefault(key, text, template)) continue;
                         if (valid(key, template, text)) merged.put(key, text);
                         else problems.add("Invalid text or placeholder at " + key + ". Using the default.");
                     }
@@ -145,7 +146,7 @@ final class LanguageCatalog {
                 throw new IllegalStateException("Cannot read packaged resource " + file, e);
             }
         }
-        map.replaceAll((k, v) -> ampersands(v));
+        map.replaceAll((k, v) -> CommandMessages.defaultSyntax(k, ampersands(v)));
         return map;
     }
 

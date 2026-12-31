@@ -213,7 +213,7 @@ public class CommandDenialTest {
     @Test public void invalidMcmmoArgumentsTriggerTheSharedUsageButTheBareCommandRemainsSilent() {
         McmmoCommand command = new McmmoCommand();
         assertFalse(command.onCommand(sender, null, "mcmmo", new String[]{"typo"}));
-        assertEquals("§cIncorrect Usage: §f/mcmmo help", CommandMessages.usage("mcmmo", "help"));
+        assertEquals("§cUSAGE: /mcmmo help", CommandMessages.usage("mcmmo", "help"));
         assertTrue(messages.isEmpty());
     }
 

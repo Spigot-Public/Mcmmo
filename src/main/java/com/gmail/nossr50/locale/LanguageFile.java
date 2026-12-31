@@ -39,6 +39,7 @@ final class LanguageFile {
     private static final List<String> LAST = Collections.singletonList("Guides");
     static final int MAX_BYTES = 4 * 1024 * 1024;
     private static final String HEADER = "# MCMMO | lang.yml";
+    private static final int FORMAT = 8;
     private static final String ORIGIN = "# Generated from locale ";
 
     private LanguageFile() {}
@@ -56,7 +57,7 @@ final class LanguageFile {
 
     static String render(Map<String, String> defaults, String locale) {
         StringBuilder out = new StringBuilder(96000);
-        out.append(HEADER).append(" | format 7\n").append(ORIGIN).append(locale).append('\n')
+        out.append(HEADER).append(" | format ").append(FORMAT).append('\n').append(ORIGIN).append(locale).append('\n')
             .append("# Edit the text on the right. Keep the keys and their capitalization.\n")
             .append("# Use & color codes. Keep {0}, {1}, etc. where you want the values to appear.\n")
             .append("# The version line is under MOTD.Version. Permission denials use MCMMO.NoPermission.\n")
@@ -132,12 +133,9 @@ final class LanguageFile {
     static int generatedFormat(String yaml) {
         String first = yaml.split("\n", 2)[0].trim();
         if (first.equals(HEADER)) return 1;
-        if (first.equals(HEADER + " | format 2")) return 2;
-        if (first.equals(HEADER + " | format 3")) return 3;
-        if (first.equals(HEADER + " | format 4")) return 4;
-        if (first.equals(HEADER + " | format 5")) return 5;
-        if (first.equals(HEADER + " | format 6")) return 6;
-        if (first.equals(HEADER + " | format 7")) return 7;
+        for (int version = 2; version <= FORMAT; version++) {
+            if (first.equals(HEADER + " | format " + version)) return version;
+        }
         return 0;
     }
 

@@ -101,6 +101,11 @@ final class LanguageUpgrade {
                         || "&If you don't have access to a skill it will not be shown here".equals(value)));
     }
 
+    boolean previousUsageDefault(String key, String value, String current) {
+        if ("MCMMO.IncorrectUsage".equals(key)) return "&cIncorrect Usage: &f%usage%".equals(value);
+        return current.equals(CommandMessages.defaultSyntax(key, value));
+    }
+
     void refresh(Path file, String yaml, Map<String, String> edits, Map<String, String> merged,
                  boolean overwrite, Consumer<String> warn) {
         Map<String, String> next = new LinkedHashMap<>(merged);

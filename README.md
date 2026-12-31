@@ -21,6 +21,8 @@ When another plugin declares a dependency on this build, use `MCMMO` in its plug
 
 ## Commands
 
+In usage messages, angle brackets mark arguments. For choices such as `<disabled,hearts,bar>`, enter one option. The skill and page on `/mctop` remain optional. Staff can omit the player to target themselves on commands that support it.
+
 ### Public commands
 
 Players can use these commands without a permission grant.
@@ -45,11 +47,11 @@ Grant **`mcmmo.commands.player`** to unlock all seven commands below. Operators 
 
 | Command | Aliases | Description |
 | --- | --- | --- |
-| `/mctop [skill] [page]` | — | Show the overall or skill leaderboard. |
+| `/mctop <skill> <page>` | — | Show the overall or skill leaderboard. |
 | `/mcrank` | — | Show your position in the rankings. |
 | `/inspect <player>` | — | View a nearby player's skill statistics. |
 | `/mccooldown` | `/mccooldowns` | Check how long until your abilities are ready. |
-| `/mobhealth <hearts\|bar\|disabled>` | `/mcmobhealth` | Choose how mob health appears. |
+| `/mobhealth <disabled,hearts,bar>` | `/mcmobhealth` | Choose how mob health appears. |
 | `/mcscoreboard` | `/mcsb` | Manage the scoreboard and its display time. |
 | `/mcmmo help` | `/mcmmo ?`, `/mcmmo commands` | Show the command guide. |
 
@@ -71,13 +73,13 @@ Grant only the actions a staff member needs. Operators receive the standard staf
 | --- | --- | --- |
 | `/credits give <player> <amount>` | `mcmmo.admin` | Add credits to an existing player account. |
 | `/credits take <player> <amount>` | `mcmmo.admin` | Remove credits up to the player's current balance. |
-| `/addlevels [player] <skill> <levels>` | `mcmmo.commands.addlevels` | Add skill levels. |
-| `/addxp [player] <skill> <xp>` | `mcmmo.commands.addxp` | Award skill XP. |
-| `/mmoedit [player] <skill> <level>` | `mcmmo.commands.mmoedit` | Set a skill level. |
-| `/skillreset [player] <skill>` | `mcmmo.commands.skillreset.all` | Reset one skill or all skills. This group includes other players. |
-| `/mcrefresh [player]` | `mcmmo.commands.mcrefresh` | Refresh ability cooldowns. |
-| `/mcgod [player]` | `mcmmo.commands.mcgod` | Toggle god mode. |
-| `/adminchat [message]` | `mcmmo.chat.adminchat` | Toggle staff chat or send a message with `/ac` or `/a`. |
+| `/addlevels <player> <skill> <level>` | `mcmmo.commands.addlevels` | Add skill levels. |
+| `/addxp <player> <skill> <xp>` | `mcmmo.commands.addxp` | Award skill XP. |
+| `/mmoedit <player> <skill> <level>` | `mcmmo.commands.mmoedit` | Set a skill level. |
+| `/skillreset <player> <skill>` | `mcmmo.commands.skillreset.all` | Reset one skill or all skills. This group includes other players. |
+| `/mcrefresh <player>` | `mcmmo.commands.mcrefresh` | Refresh ability cooldowns. |
+| `/mcgod <player>` | `mcmmo.commands.mcgod` | Toggle god mode. |
+| `/adminchat <message>` | `mcmmo.chat.adminchat` | Toggle staff chat or send a message with `/ac` or `/a`. |
 | `/xprate` | `mcmmo.commands.xprate.all` | Change or reset the XP rate. Alias `/mcxprate`. |
 | `/hardcore` | `mcmmo.commands.hardcore.all` | Manage skill loss on death. Alias `/mchardcore`. |
 | `/vampirism` | `mcmmo.commands.vampirism.all` | Manage skill transfers on kills. Alias `/mcvampirism`. |
@@ -180,7 +182,7 @@ The first section in [lang.yml](docs/lang.yml) controls common command replies.
 | `MCMMO.NoPermission` | A player lacks permission to use a command or subcommand. |
 | `MCMMO.InGameOnly` | A player-only command runs from the console. |
 | `MCMMO.PlayerNotFound` | No matching player exists, the command needs an online player, or the profile is still loading. |
-| `MCMMO.IncorrectUsage` | Invalid command syntax. Keep `%usage%` to include the slash, command and arguments. |
+| `MCMMO.IncorrectUsage` | Defaults to `&cUSAGE: %usage%`. The placeholder inserts the lowercase command and its arguments. |
 | `MCMMO.NoSkillNote` | The note about hidden skills on the stats screen. |
 
 The five replies and labels below `Prefix` keep their own formatting. Version lines, headings, help, skill details, scoreboards, item names and lore also keep their own formatting. Existing text inside these entries, including a literal `[MCMMO]`, stays visible.

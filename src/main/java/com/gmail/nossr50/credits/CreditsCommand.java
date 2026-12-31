@@ -59,13 +59,16 @@ final class CreditsCommand implements TabExecutor {
             if (self != null) request(sender, "self", self.player().getName(), self.player().getUniqueId(), 0);
             return true;
         }
-        String verb = args.length == 1 ? "view" : args[0].toLowerCase(Locale.ROOT);
+        String verb = args[0].toLowerCase(Locale.ROOT);
         boolean staff = verb.equals("give") || verb.equals("take");
         if (staff && !admin(sender)) {
             CommandMessages.noPermission(sender);
             return true;
         }
-        if (args.length > 1 && (args.length != 3 || (!staff && !verb.equals("pay")))) {
+        boolean transaction = staff || verb.equals("pay");
+        if (!transaction && args.length == 1) {
+            verb = "view";
+        } else if (!transaction || args.length != 3) {
             usage(sender, staff ? verb : "pay");
             return true;
         }

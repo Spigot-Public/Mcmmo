@@ -9,6 +9,10 @@ Key:
 
 MCMMO 1.0.0 for Minecraft 1.8.8
 
+Command usage
+ ! Show usage in red with lowercase commands, angle brackets and comma-separated choices.
+ = Show the matching usage when pay, give or take is missing arguments.
+
 Credits and redemption
  + Use MustBeNumber for text or mixed input when redeeming or transferring credits.
  + Use messages.Prefix in Credits.yml for balances, staff deductions,

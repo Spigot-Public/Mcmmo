@@ -225,7 +225,7 @@ public class LanguageCatalogTest {
             ResourceBundle b = ResourceBundle.getBundle("com.gmail.nossr50.locale.locale",locale);
             Map<String,String> expected = LanguageCatalog.defaults(b);
             String rendered = LanguageFile.render(expected, name);
-            assertTrue(name, rendered.startsWith("# MCMMO | lang.yml | format 7"));
+            assertTrue(name, rendered.startsWith("# MCMMO | lang.yml | format 8"));
             assertTrue(name, rendered.contains("\nMCMMO:\n  Prefix:"));
             assertEquals(name, rendered, LanguageUpgrade.normalizeBrand(rendered));
             assertFalse(name, rendered.contains("Vault:"));
@@ -373,7 +373,7 @@ public class LanguageCatalogTest {
         assertEquals("§bMCMMO v{0}", catalog.display("MOTD.Version"));
         assertEquals(LocaleLoader.getString("MCMMO.InGameOnly"), LocaleLoader.getString("mcMMO.InGameOnly"));
         byte[] upgraded = Files.readAllBytes(file);
-        assertTrue(new String(upgraded, StandardCharsets.UTF_8).startsWith("# MCMMO | lang.yml | format 7"));
+        assertTrue(new String(upgraded, StandardCharsets.UTF_8).startsWith("# MCMMO | lang.yml | format 8"));
         new LanguageCatalog(Locale.US, null, file, warnings::add);
         assertArrayEquals(upgraded, Files.readAllBytes(file));
         try (java.util.stream.Stream<Path> paths = Files.list(file.getParent().resolve("recovery"))) {
@@ -419,7 +419,7 @@ public class LanguageCatalogTest {
                 .replace("&cInsufficient permissions", "&eServer denial")
                 .replace("&aYour MCMMO profile has been loaded.", "&aReady")
                 .replace("*Console*", "Staff Console");
-        String previous = custom.replace("format 7", "format 5")
+        String previous = custom.replace("format 8", "format 5")
                 .replace("Profile:\n  Loading:\n", "Profile:\n  Loading:\n    AdminFailureNotice: 'Old notice {0}'\n")
                 + "\n# Server notices and warnings. Keep the numbered values for troubleshooting.\n"
                 + "Console:\n  Vault:\n    Connected: 'Old connection {0}'\n    LookupFailed: 'Old failure'\n"

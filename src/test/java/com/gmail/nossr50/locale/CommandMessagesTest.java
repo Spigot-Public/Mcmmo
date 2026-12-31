@@ -37,10 +37,61 @@ public class CommandMessagesTest {
     }
 
     @Test public void usageSubstitutesLiteralSyntaxExactlyOnce() {
-        assertEquals("§cUse §f/mctop <skill> [page]", CommandMessages.formatUsage("§cUse §f%usage%",
+        assertEquals("§cUse §f/mctop <skill> <page>", CommandMessages.formatUsage("§cUse §f%usage%",
                 "/mctop", " <skill> ", "", null, "[page]"));
         assertEquals("/%name%", CommandMessages.formatUsage("%usage%", "%name%"));
         assertEquals("", CommandMessages.formatUsage(" ", "mctop"));
+    }
+
+    @Test public void onlySyntaxIsLowercaseAndChoicesUseTightCommas() {
+        assertEquals("§cUSAGE: /give debuff <dffd,dff,df>", CommandMessages.usage(
+                "/GiVe", "DeBuff", "[DFFD , dFf | DF]"));
+        assertEquals("§cUSAGE: /mobhealth <disabled,hearts,bar>",
+                CommandMessages.usage("mobhealth", LocaleLoader.getString("Commands.Usage.MobHealth")));
+        assertEquals("§cUSAGE: /addxp <player> <skill> <xp>",
+                CommandMessages.usage("ADDXP", "[PLAYER]", "<SKILL>", "<XP>"));
+        assertEquals("§a[Help] /example <nuevo valor> <one,two>!",
+                CommandMessages.formatUsage("§a[Help] %usage%!", "Example", "[Nuevo Valor]", "<ONE, TWO>"));
+    }
+
+    @Test public void localizedHelpKeepsDescriptionsAndDecorativeBrackets() {
+        assertEquals("&3Guide for {0} - /{1} ? <seite>",
+                CommandMessages.defaultSyntax("Guides.Available", "&3Guide for {0} - /{1} ? [Seite]"));
+        assertEquals("&c---[]&aOTHER COMMANDS&c[]---",
+                CommandMessages.defaultSyntax("Commands.Other", "&c---[]&aOTHER COMMANDS&c[]---"));
+    }
+
+    @Test public void previousUsageDefaultsUpgradeOnceAndRetainCustomMessages() throws Exception {
+        Path file = files.newFile("lang.yml").toPath();
+        String old = HEADER.replace("format 3", "format 7")
+                + "MCMMO:\n  IncorrectUsage: '&cIncorrect Usage: &f%usage%'\n  NoPermission: '&aCustom'\n"
+                + "Commands:\n  Usage:\n    Optional: '[{0}]'\n    MobHealth: '<DISABLED | HEARTS | BAR>'\n"
+                + "    Player: 'Target'\n  Help:\n    Reset: '&3 /skillreset <skill|all> {0}'\n";
+        Files.write(file, old.getBytes(StandardCharsets.UTF_8));
+        LanguageCatalog migrated = new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertEquals("§cUSAGE: %usage%", migrated.display("MCMMO.IncorrectUsage"));
+        assertEquals("§aCustom", migrated.display("MCMMO.NoPermission"));
+        assertEquals("<{0}>", migrated.text("Commands.Usage.Optional"));
+        assertEquals("<disabled,hearts,bar>", migrated.text("Commands.Usage.MobHealth"));
+        assertEquals("Target", migrated.text("Commands.Usage.Player"));
+        assertEquals("§3 /skillreset <skill,all> {0}", migrated.text("Commands.Help.Reset"));
+        byte[] upgraded = Files.readAllBytes(file);
+        assertEquals(8, LanguageFile.generatedFormat(new String(upgraded, StandardCharsets.UTF_8)));
+        new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertArrayEquals(upgraded, Files.readAllBytes(file));
+        assertTrue(warnings.toString(), warnings.isEmpty());
+    }
+
+    @Test public void customizedAndSilentUsageTemplatesSurviveAnUpgrade() throws Exception {
+        for (String value : new String[] {"", "Try %usage%"}) {
+            Path file = files.newFile().toPath();
+            String old = HEADER.replace("format 3", "format 7") + "MCMMO:\n  IncorrectUsage: '" + value + "'\n";
+            Files.write(file, old.getBytes(StandardCharsets.UTF_8));
+            LanguageCatalog migrated = new LanguageCatalog(Locale.US, null, file, warnings::add);
+            assertEquals(value, migrated.display("MCMMO.IncorrectUsage"));
+            assertEquals(value, new LanguageCatalog(Locale.US, null, file, warnings::add).display("MCMMO.IncorrectUsage"));
+        }
+        assertTrue(warnings.toString(), warnings.isEmpty());
     }
 
     @Test public void customSharedValuesWinAndOldUsageIsMigrated() throws Exception {
