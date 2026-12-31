@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.inventory.ClickType;
@@ -22,6 +23,55 @@ public class CreditMenuTest {
             values.load(new InputStreamReader(input, StandardCharsets.UTF_8));
         }
         return values;
+    }
+
+    @Test public void refreshOnlyRebuildsButtonsWhenTheirInputsChange() throws Exception {
+        assertEquals(20L, CreditMenu.REFRESH_TICKS);
+        assertFalse(bundled().contains("MCMMOInventory.Refresh-Rate"));
+        CreditMenu.Button button = new CreditMenu.Button();
+        assertTrue(button.update(-1, 1, 2000, 0));
+        assertFalse(button.update(-1, 1, 2000, 0));
+        assertTrue(button.update(-1, 1, 2000, Long.MAX_VALUE));
+        assertTrue(button.update(-1, 2, 2000, Long.MAX_VALUE));
+        assertTrue(button.update(-1, 2, 3000, Long.MAX_VALUE));
+        assertFalse(button.update(-1, 2, 3000, Long.MAX_VALUE));
+        CreditMenu.Button toggle = new CreditMenu.Button();
+        assertTrue(toggle.update(0, 0, 0, 0));
+        assertTrue(toggle.update(1, 0, 0, 0));
+        assertFalse(toggle.update(1, 0, 0, 0));
+    }
+
+    @Test public void changedOfferRequiresAFreshClickEvenAfterAnUnrelatedBalanceUpdate() {
+        CreditMenu.Button button = new CreditMenu.Button();
+        button.update(25000, 0, 0, 0);
+        assertTrue(button.acceptsOffer(25000));
+        button.update(-1, 0, 2000, 4);
+        assertFalse(button.acceptsOffer(25000));
+        button.update(25000, 0, 0, 0);
+        button.update(25000, 0, 0, 5);
+        assertFalse(button.acceptsOffer(-1));
+        assertFalse(button.acceptsOffer(25000));
+        assertTrue(button.acceptsOffer(25000));
+        button.update(50000, 0, 0, 5);
+        assertFalse(button.acceptsOffer(25000));
+        assertFalse(button.acceptsOffer(50000));
+        assertTrue(button.acceptsOffer(50000));
+    }
+
+    @Test public void sameTickChangesKeepTheLatestBalanceAndEveryReplyInOrder() {
+        UUID from = UUID.randomUUID();
+        UUID to = UUID.randomUUID();
+        CreditTasks.Batch batch = new CreditTasks.Batch();
+        StringBuilder order = new StringBuilder();
+        batch.add(Collections.singletonMap(from, 7L), () -> order.append('a'));
+        batch.add(Collections.singletonMap(to, 2L), () -> order.append('b'));
+        batch.add(Collections.singletonMap(from, 5L), null);
+        batch.add(Collections.emptyMap(), () -> order.append('c'));
+        assertEquals(2, batch.balances.size());
+        assertEquals(Long.valueOf(5), batch.balances.get(from));
+        assertEquals(Long.valueOf(2), batch.balances.get(to));
+        batch.replies.forEach(Runnable::run);
+        assertEquals("abc", order.toString());
     }
 
     @Test public void acceptsLegacyAliasesAndTheConfiguredZeroBasedSlots() throws Exception {
@@ -83,7 +133,7 @@ public class CreditMenuTest {
         List<String> source = bundled().getStringList("LockedSkills.Lore");
         List<String> mining = CreditMenu.skillLore(source, 22, 2000, 9L, false, 25000);
         List<String> other = CreditMenu.skillLore(source, 0, 100, 51L, false, 3750);
-        assertEquals(Arrays.asList("", "&3&lStatus: &cLocked", "", "&8&m--------------------",
+        assertEquals(Arrays.asList("", "&6&lStatus: &cLocked", "", "&8&m--------------------",
                 "&7Price: &f$25,000", "&8&m--------------------", "&f&lClick to &a&l&nBuy"), mining);
         assertEquals("&7Price: &f$3,750", other.get(4));
         assertEquals("&7Price: &f%price%", source.get(4));
@@ -92,7 +142,7 @@ public class CreditMenuTest {
     @Test public void noSaleKeepsTheLockedStatusWithoutAPriceOrBuyAction() throws Exception {
         List<String> source = bundled().getStringList("LockedSkills.Lore");
         List<String> unavailable = CreditMenu.skillLore(source, 22, 2000, 9L, false, 0);
-        assertEquals(Arrays.asList("", "&3&lStatus: &cLocked", "", "&8&m--------------------"), unavailable);
+        assertEquals(Arrays.asList("", "&6&lStatus: &cLocked", "", "&8&m--------------------"), unavailable);
         assertFalse(unavailable.toString().contains("Buy"));
         assertFalse(unavailable.toString().contains("Price"));
         assertTrue(CreditMenu.skillLore(Collections.emptyList(), 0, 0, 0, false, 1).isEmpty());

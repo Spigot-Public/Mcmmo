@@ -8,9 +8,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -34,6 +37,16 @@ public final class CreditStore implements AutoCloseable {
     }
 
     private final Connection db;
+    // Only the serial credit worker consumes these snapshots. Never publish a partial transfer.
+    private Map<UUID, Long> writes;
+    private Map<UUID, Long> committed;
+
+    synchronized Map<UUID, Long> drainBalances() {
+        if (committed == null) return Collections.emptyMap();
+        Map<UUID, Long> result = committed;
+        committed = null;
+        return result;
+    }
 
     public CreditStore(Path file) throws SQLException {
         try {
@@ -293,11 +306,12 @@ public final class CreditStore implements AutoCloseable {
         ensureOpen();
         try (Statement sql = db.createStatement()) {
             sql.execute("BEGIN IMMEDIATE");
+            boolean changed;
             try {
-                boolean changed = change.run();
+                changed = change.run();
                 sql.execute("COMMIT");
-                return changed;
             } catch (Exception | Error failure) {
+                writes = null;
                 try {
                     sql.execute("ROLLBACK");
                 } catch (SQLException rollback) {
@@ -306,6 +320,12 @@ public final class CreditStore implements AutoCloseable {
                 }
                 throw failure;
             }
+            if (writes != null) {
+                if (committed == null) committed = writes;
+                else committed.putAll(writes);
+                writes = null;
+            }
+            return changed;
         }
     }
 
@@ -316,6 +336,8 @@ public final class CreditStore implements AutoCloseable {
             update.setString(1, account.toString());
             update.setLong(2, value);
             if (update.executeUpdate() != 1) throw new SQLException("Could not save credits for " + account);
+            if (writes == null) writes = new HashMap<>(4);
+            writes.put(account, value);
         }
     }
 

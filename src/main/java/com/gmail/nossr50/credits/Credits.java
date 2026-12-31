@@ -56,7 +56,7 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
         settings = CreditSettings.load(plugin);
         menu = new CreditMenu(plugin, settings.values(), this);
         CreditStore db = new CreditStore(plugin.getDataFolder().toPath().resolve("credits.db"));
-        tasks = new CreditTasks(plugin, settings, db);
+        tasks = new CreditTasks(plugin, settings, db, menu::balanceChanged);
         try {
             purchases = new SkillPurchases(plugin, settings, tasks);
             for (String record : db.pending()) {
@@ -286,6 +286,7 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
+        menu.forget(event.getPlayer().getUniqueId());
         purchases.forget(event.getPlayer().getUniqueId());
         prompts.remove(event.getPlayer().getUniqueId());
         waitingForMenu.remove(event.getPlayer().getUniqueId());

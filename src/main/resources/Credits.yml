@@ -43,7 +43,7 @@ Prices:
 LockedSkills:
     Lore:
       - ''
-      - '&3&lStatus: &cLocked'
+      - '&6&lStatus: &cLocked'
       - ''
       - '&8&m--------------------'
       - '&7Price: &f%price%'

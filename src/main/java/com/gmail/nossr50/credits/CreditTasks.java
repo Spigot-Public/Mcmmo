@@ -1,14 +1,18 @@
 package com.gmail.nossr50.credits;
 
 import java.sql.SQLException;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiConsumer;
 import java.util.logging.Level;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -21,9 +25,23 @@ final class CreditTasks implements AutoCloseable {
         Runnable execute(CreditStore store) throws SQLException, CreditStore.Rejected;
     }
 
+    // Bukkit 1.8.8 does not order callbacks scheduled for the same tick. Deliver
+    // replies in commit order and send the last saved balance for each viewer once.
+    static final class Batch {
+        final List<Runnable> replies = new ArrayList<>();
+        final Map<UUID, Long> balances = new HashMap<>();
+
+        void add(Map<UUID, Long> changes, Runnable reply) {
+            if (reply != null) replies.add(reply);
+            balances.putAll(changes);
+        }
+    }
+
+    private Batch pending;
     private final JavaPlugin plugin;
     private final CreditSettings settings;
     private final CreditStore store;
+    private final BiConsumer<UUID, Long> onBalance;
     private final ThreadPoolExecutor writer = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
             new LinkedBlockingQueue<>(), task -> {
                 Thread thread = new Thread(task, "MCMMO credits");
@@ -36,10 +54,11 @@ final class CreditTasks implements AutoCloseable {
     private volatile boolean closing;
     private boolean draining;
 
-    CreditTasks(JavaPlugin plugin, CreditSettings settings, CreditStore store) {
+    CreditTasks(JavaPlugin plugin, CreditSettings settings, CreditStore store, BiConsumer<UUID, Long> onBalance) {
         this.plugin = plugin;
         this.settings = settings;
         this.store = store;
+        this.onBalance = onBalance;
     }
 
     void submit(CommandSender sender, Work work) {
@@ -78,15 +97,54 @@ final class CreditTasks implements AutoCloseable {
                     plugin.getLogger().log(Level.SEVERE, "MCMMO credit operation failed", e);
                     reply = () -> reject(sender, "Unavailable", failed);
                 }
-                if (reply == null || closing) return;
-                try {
-                    plugin.getServer().getScheduler().runTask(plugin, reply);
-                } catch (IllegalPluginAccessException stopped) {
-                    if (plugin.isEnabled()) throw stopped;
-                }
+                Map<UUID, Long> changes = store.drainBalances();
+                if (closing || (reply == null && changes.isEmpty())) return;
+                schedule(changes, reply);
             });
         } catch (RejectedExecutionException busy) {
             reject(sender, "Unavailable", failed);
+        }
+    }
+
+    private synchronized void schedule(Map<UUID, Long> changes, Runnable reply) {
+        if (closing) return;
+        if (pending != null) {
+            pending.add(changes, reply);
+            return;
+        }
+        pending = new Batch();
+        pending.add(changes, reply);
+        try {
+            plugin.getServer().getScheduler().runTask(plugin, this::deliver);
+        } catch (IllegalPluginAccessException stopped) {
+            pending = null;
+            if (plugin.isEnabled()) throw stopped;
+        }
+    }
+
+    private void deliver() {
+        Batch batch;
+        synchronized (this) {
+            batch = pending;
+            pending = null;
+        }
+        // Never hold the worker lock while invoking Bukkit or a third-party plugin.
+        for (Runnable reply : batch.replies) {
+            if (closing) return;
+            try {
+                reply.run();
+            } catch (RuntimeException | LinkageError failure) {
+                plugin.getLogger().log(Level.SEVERE, "MCMMO credit callback failed", failure);
+            }
+        }
+        // A reply may have opened a menu with an earlier snapshot from this batch.
+        for (Map.Entry<UUID, Long> entry : batch.balances.entrySet()) {
+            if (closing) return;
+            try {
+                onBalance.accept(entry.getKey(), entry.getValue());
+            } catch (RuntimeException | LinkageError failure) {
+                plugin.getLogger().log(Level.WARNING, "Could not refresh credits for " + entry.getKey(), failure);
+            }
         }
     }
 

@@ -105,6 +105,10 @@ Open `/mcmmo` and click an unlocked skill. After the `messages.Redeem` prompt, t
 
 Edit [Credits.yml](src/main/resources/Credits.yml) for the 54-slot layout, item names, glow, lore and credit messages. Slots start at 0. Lore uses `%credits%` and `%cap%`. The default `/stats` is literal text. Use `%level%` to display a current level. Under `Toggles`, `AbilityNotify` and `AbilityUse` control the two preference buttons. You can move either button by changing its `Slot`. The `%status%` placeholder shows the next action using `messages.Enable` or `messages.Disable`.
 
+The open menu updates `%credits%` as soon as a credit transaction succeeds. If several transactions finish together, it shows the latest balance. One shared task checks skill access, displayed levels, caps and toggle states every 20 server ticks (about one second at 20 TPS). It rebuilds only changed buttons, skips database reads during the check and stops when the last menu closes. The refresh interval is fixed in the plugin.
+
+If an open skill changes from **Redeem** to **Buy**, the next click only shows the new price. Click again to buy it. Skills already for sale when you open the menu still take one click.
+
 Players start at zero. Operators, console and staff with `mcmmo.admin` can grant and deduct credits. Name-based commands accept exact names with existing MCMMO profiles, including offline players. Transfers and grants require positive whole numbers. Optional PvP head rewards credit the same account once per head.
 
 Use `/credits pay <player> <amount>` to transfer credits. Omitting either argument shows the command usage. With both arguments present, entering your own name triggers `messages.CreditSelf` even if the amount is invalid. Tab completion excludes you from payment recipients. Staff can still use `give` and `take` on their own accounts.

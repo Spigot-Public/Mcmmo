@@ -8,7 +8,10 @@ import com.gmail.nossr50.util.player.UserManager;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -35,6 +38,7 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 /** Per-viewer inventory. The slot map is authoritative even if another plugin changes an item. */
 final class CreditMenu implements Listener {
@@ -61,12 +65,15 @@ final class CreditMenu implements Listener {
     }
 
     private static final long REDEEM = -1;
+    static final long REFRESH_TICKS = 20L;
+    private final Map<UUID, View> viewers = new HashMap<>();
+    private BukkitTask refreshTask;
     private final JavaPlugin plugin;
     private final Actions actions;
     private final String title;
     private final String enable;
     private final String disable;
-    private final List<String> lockedLore;
+    private final Lore lockedLore;
     private final boolean displaysPrice;
     private final Icon filler;
     private final Icon[] slots;
@@ -86,8 +93,8 @@ final class CreditMenu implements Listener {
         if (!values.isConfigurationSection("LockedSkills") || !values.isList("LockedSkills.Lore")) {
             throw new IllegalArgumentException("Expected a list at LockedSkills.Lore");
         }
-        lockedLore = values.getStringList("LockedSkills.Lore");
-        displaysPrice = lockedLore.stream().anyMatch(line -> line.contains("%price%"));
+        lockedLore = new Lore(values.getStringList("LockedSkills.Lore"));
+        displaysPrice = lockedLore.lines.stream().anyMatch(line -> line.contains("%price%"));
         filler = new Icon(values, "MCMMOInventory.DummyItem", null, null,
                 flag(values, "MCMMOInventory.DummyItem.Glow"));
         boolean glow = flag(values, "MCMMOInventory.Glow");
@@ -141,25 +148,76 @@ final class CreditMenu implements Listener {
         view.inventory = plugin.getServer().createInventory(view, slots.length, title);
         ItemStack dummy = filler.item(filler.name, Collections.emptyList());
         for (int slot = 0; slot < slots.length; slot++) {
-            Icon icon = slots[slot];
-            ItemStack item = dummy;
-            if (icon != null) {
-                item = icon.skill == null ? toggleIcon(icon, profile) : skillIcon(player, profile, view, slot);
+            if (slots[slot] == null) {
+                view.inventory.setItem(slot, dummy);
+            } else {
+                view.buttons[slot] = new Button();
+                render(player, profile, view, slot);
             }
-            view.inventory.setItem(slot, item);
         }
         player.openInventory(view.inventory);
+        if (!active(player, view)) return;
+        viewers.put(view.owner, view);
+        if (refreshTask == null) {
+            refreshTask = plugin.getServer().getScheduler().runTaskTimer(plugin, this::refreshOpen,
+                    REFRESH_TICKS, REFRESH_TICKS);
+        }
     }
 
-    private ItemStack skillIcon(Player player, McMMOPlayer profile, View view, int slot) {
+    // Called on the main thread, in commit order. A pending click keeps its original offer.
+    void balanceChanged(UUID owner, long balance) {
+        View view = viewers.get(owner);
+        if (view == null || view.credits == balance) return;
+        view.credits = balance;
+        if (!view.pending) refresh(view);
+    }
+
+    private void refreshOpen() {
+        Iterator<View> iterator = viewers.values().iterator();
+        while (iterator.hasNext()) {
+            View view = iterator.next();
+            if (!refresh(view)) iterator.remove();
+        }
+        stopIfEmpty();
+    }
+
+    private boolean refresh(View view) {
+        Player player = plugin.getServer().getPlayer(view.owner);
+        if (player == null || !active(player, view)) return false;
+        // Legacy clients can otherwise show old lore until the next container scan.
+        if (!view.pending && renderButtons(player, view)) player.updateInventory();
+        return true;
+    }
+
+    private boolean renderButtons(Player player, View view) {
+        McMMOPlayer profile = UserManager.getPlayerIfLoaded(player);
+        if (profile == null) return false;
+        boolean changed = false;
+        for (int slot = 0; slot < slots.length; slot++) {
+            if (view.buttons[slot] != null) changed |= render(player, profile, view, slot);
+        }
+        return changed;
+    }
+
+    private boolean render(Player player, McMMOPlayer profile, View view, int slot) {
         Icon icon = slots[slot];
+        Button button = view.buttons[slot];
+        if (icon.toggle != null) {
+            boolean enabled = icon.toggle.enabled.test(profile);
+            if (!button.update(enabled ? 1 : 0, 0, 0, 0)) return false;
+            view.inventory.setItem(slot, toggleIcon(icon, enabled));
+            return true;
+        }
         boolean unlocked = actions.unlocked(player, icon.skill);
         long price = !unlocked && displaysPrice ? actions.price(player, icon.skill) : 0;
-        // Only the server-side offer from this particular view can authorize a purchase.
-        view.offers[slot] = unlocked ? REDEEM : price;
-        List<String> lore = skillLore(unlocked ? icon.lore : lockedLore, profile.getSkillLevel(icon.skill),
-                icon.skill.getMaxLevel(), view.credits, unlocked, price);
-        return icon.item(icon.name, lore);
+        Lore lore = unlocked ? icon.lore : lockedLore;
+        int level = lore.level ? profile.getSkillLevel(icon.skill) : 0;
+        int cap = lore.cap ? icon.skill.getMaxLevel() : 0;
+        long balance = lore.credits ? view.credits : 0;
+        if (!button.update(unlocked ? REDEEM : price, level, cap, balance)) return false;
+        List<String> lines = skillLore(lore.lines, level, cap, balance, unlocked, price);
+        view.inventory.setItem(slot, icon.item(icon.name, lines));
+        return true;
     }
 
     static List<String> skillLore(List<String> source, int level, int cap, long balance,
@@ -184,11 +242,10 @@ final class CreditMenu implements Listener {
         return lines;
     }
 
-    private ItemStack toggleIcon(Icon icon, McMMOPlayer profile) {
-        boolean current = icon.toggle.enabled.test(profile);
+    private ItemStack toggleIcon(Icon icon, boolean current) {
         String status = current ? disable : enable;
-        List<String> lore = new ArrayList<>(icon.lore.size());
-        for (String line : icon.lore) lore.add(line.replace("%status%", status));
+        List<String> lore = new ArrayList<>(icon.lore.lines.size());
+        for (String line : icon.lore.lines) lore.add(line.replace("%status%", status));
         return icon.item(icon.name.replace("%status%", status), lore);
     }
 
@@ -204,9 +261,10 @@ final class CreditMenu implements Listener {
                 || !view.owner.equals(event.getWhoClicked().getUniqueId()) || slot < 0 || slot >= slots.length
                 || slots[slot] == null || !selectable(event.getClick(), event.getAction())) return;
         Player player = (Player) event.getWhoClicked();
+        long offer = view.buttons[slot].offer;
         view.pending = true;
         // Bukkit requires closing a window outside the click transaction.
-        plugin.getServer().getScheduler().runTask(plugin, () -> activate(player, view, slot));
+        plugin.getServer().getScheduler().runTask(plugin, () -> activate(player, view, slot, offer));
     }
 
     static boolean selectable(ClickType click, InventoryAction action) {
@@ -219,50 +277,40 @@ final class CreditMenu implements Listener {
                 && player.getOpenInventory().getTopInventory().getHolder() == view;
     }
 
-    private void refreshSkill(Player player, View view, int slot, Long balance) {
+    private void finishClick(Player player, View view) {
         view.pending = false;
         if (!active(player, view)) return;
-        McMMOPlayer profile = UserManager.getPlayerIfLoaded(player);
-        if (profile == null) return;
-        if (balance != null && balance != view.credits) {
-            view.credits = balance;
-            // Credits may have been given or transferred since this menu opened.
-            for (int i = 0; i < slots.length; i++) {
-                if (i != slot && view.offers[i] == REDEEM) {
-                    view.inventory.setItem(i, skillIcon(player, profile, view, i));
-                }
-            }
-        }
-        view.inventory.setItem(slot, skillIcon(player, profile, view, slot));
+        renderButtons(player, view);
+        // 1.8.8 can leave old lore on the cursor after a cancelled click.
         player.updateInventory();
     }
 
-    private void activate(Player player, View view, int slot) {
+    private void activate(Player player, View view, int slot, long offer) {
         if (!active(player, view)) return;
         Icon icon = slots[slot];
         if (icon.skill != null) {
-            long offer = view.offers[slot];
             if (offer == REDEEM) {
                 if (!actions.unlocked(player, icon.skill)) {
-                    refreshSkill(player, view, slot, null);
+                    finishClick(player, view);
                     return;
                 }
                 player.closeInventory();
                 actions.requestLevels(player, icon.skill);
+            } else if (!view.buttons[slot].acceptsOffer(offer)) {
+                // The client may still be clicking the former Redeem button. Show the new
+                // price and require a fresh click before any money can be withdrawn.
+                finishClick(player, view);
             } else {
-                actions.buy(player, icon.skill, offer, () -> active(player, view),
-                        balance -> refreshSkill(player, view, slot, balance));
+                actions.buy(player, icon.skill, offer, () -> active(player, view), balance -> {
+                    if (balance != null) view.credits = balance;
+                    finishClick(player, view);
+                });
             }
             return;
         }
         McMMOPlayer profile = UserManager.getPlayerIfLoaded(player);
-        if (profile != null && !view.closed) {
-            icon.toggle.apply.accept(profile);
-            view.inventory.setItem(slot, toggleIcon(icon, profile));
-            // 1.8.8 can leave the cancelled transaction's old lore visible on the client.
-            player.updateInventory();
-        }
-        view.pending = false;
+        if (profile != null) icon.toggle.apply.accept(profile);
+        finishClick(player, view);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -273,20 +321,77 @@ final class CreditMenu implements Listener {
     @EventHandler
     public void closed(InventoryCloseEvent event) {
         InventoryHolder holder = event.getView().getTopInventory().getHolder();
-        if (holder instanceof View) ((View) holder).closed = true;
+        if (holder instanceof View) {
+            View view = (View) holder;
+            view.closed = true;
+            viewers.remove(view.owner, view);
+            stopIfEmpty();
+        }
+    }
+
+    void forget(UUID player) {
+        View view = viewers.remove(player);
+        if (view != null) view.closed = true;
+        stopIfEmpty();
+    }
+
+    private void stopIfEmpty() {
+        if (refreshTask != null && viewers.isEmpty()) {
+            refreshTask.cancel();
+            refreshTask = null;
+        }
     }
 
     void close() {
         stopped = true;
+        viewers.clear();
+        stopIfEmpty();
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (player.getOpenInventory().getTopInventory().getHolder() instanceof View) player.closeInventory();
         }
         HandlerList.unregisterAll(this);
     }
 
+    // Compare primitive inputs so an idle menu creates no new item stacks or lore lists.
+    static final class Button {
+        long offer = Long.MIN_VALUE;
+        private boolean changedPrice;
+        private long credits;
+        private int level;
+        private int cap;
+
+        boolean update(long offer, int level, int cap, long credits) {
+            if (this.offer == offer && this.level == level && this.cap == cap && this.credits == credits) return false;
+            if (this.offer != offer) changedPrice = this.offer != Long.MIN_VALUE && offer > 0;
+            this.offer = offer;
+            this.level = level;
+            this.cap = cap;
+            this.credits = credits;
+            return true;
+        }
+
+        boolean acceptsOffer(long clicked) {
+            if (clicked != offer) return false;
+            if (!changedPrice) return true;
+            changedPrice = false;
+            return false;
+        }
+    }
+
+    private static final class Lore {
+        final List<String> lines;
+        final boolean level, cap, credits;
+        Lore(List<String> lines) {
+            this.lines = lines;
+            level = lines.stream().anyMatch(line -> line.contains("%level%"));
+            cap = lines.stream().anyMatch(line -> line.contains("%cap%"));
+            credits = lines.stream().anyMatch(line -> line.contains("%credits%"));
+        }
+    }
+
     private static final class View implements InventoryHolder {
         final UUID owner;
-        final long[] offers;
+        final Button[] buttons;
         long credits;
         Inventory inventory;
         boolean pending;
@@ -294,7 +399,7 @@ final class CreditMenu implements Listener {
 
         View(UUID owner, int size, long credits) {
             this.owner = owner;
-            this.offers = new long[size];
+            this.buttons = new Button[size];
             this.credits = credits;
         }
         @Override public Inventory getInventory() { return inventory; }
@@ -305,7 +410,7 @@ final class CreditMenu implements Listener {
         final SkillType skill;
         final Toggle toggle;
         final String name;
-        final List<String> lore;
+        final Lore lore;
         final boolean glow;
         final Material type;
         final short data;
@@ -331,7 +436,7 @@ final class CreditMenu implements Listener {
             if (values.contains(path + ".Lore") && !values.isList(path + ".Lore")) {
                 throw new IllegalArgumentException("Expected a list at " + path + ".Lore");
             }
-            lore = values.getStringList(path + ".Lore");
+            lore = new Lore(values.getStringList(path + ".Lore"));
         }
 
         ItemStack item(String display, List<String> lines) {
