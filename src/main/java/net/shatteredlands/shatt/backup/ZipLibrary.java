@@ -92,7 +92,7 @@ public class ZipLibrary {
                     return FileVisitResult.CONTINUE;
                 }
                 if (relative.getNameCount() == 1) {
-                    if (!name.equals("mcmmo.users") && !name.endsWith(".yml")
+                    if (!name.equals("mcmmo.users") && !name.equals("credits.db") && !name.endsWith(".yml")
                             && !(name.startsWith("locale") && name.endsWith(".properties"))) {
                         return FileVisitResult.CONTINUE;
                     }

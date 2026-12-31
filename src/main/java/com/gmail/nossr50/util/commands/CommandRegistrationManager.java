@@ -7,11 +7,9 @@ import org.bukkit.command.PluginCommand;
 
 import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.commands.McImportCommand;
-import com.gmail.nossr50.commands.McabilityCommand;
 import com.gmail.nossr50.commands.McconvertCommand;
 import com.gmail.nossr50.commands.McgodCommand;
 import com.gmail.nossr50.commands.McmmoCommand;
-import com.gmail.nossr50.commands.McnotifyCommand;
 import com.gmail.nossr50.commands.McrefreshCommand;
 import com.gmail.nossr50.commands.McscoreboardCommand;
 import com.gmail.nossr50.commands.MobhealthCommand;
@@ -120,15 +118,19 @@ public final class CommandRegistrationManager {
     }
 
     public static void registerCommands() {
+        register("credits", MCMMO.p.getCredits() == null
+                ? (sender, command, label, args) -> {
+                    sender.sendMessage("§cCredits are currently unavailable");
+                    return true;
+                } : MCMMO.p.getCredits().command(), null,
+                usage("credits"), usage("credits", required("Player")),
+                usage("credits", "pay", required("Player"), "<amount>"));
         command("mcimport", new McImportCommand(), "mcmmo.commands.mcimport");
-        command("mcability", new McabilityCommand(), null,
-                usage("mcability", optional("Player")));
         command("mcgod", new McgodCommand(), "mcmmo.commands.mcgod;mcmmo.commands.mcgod.others",
                 usage("mcgod", optional("Player")));
         command("mcmmo", new McmmoCommand(), null,
                 usage("mcmmo"),
                 usage("mcmmo", argument("Help")));
-        command("mcnotify", new McnotifyCommand(), null);
         command("mcrefresh", new McrefreshCommand(), "mcmmo.commands.mcrefresh;mcmmo.commands.mcrefresh.others",
                 usage("mcrefresh", optional("Player")));
         command("mcscoreboard", new McscoreboardCommand(), null,

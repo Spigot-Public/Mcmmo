@@ -57,8 +57,6 @@ public final class Permissions {
 
 
     // The self toggle and bare /mcmmo stay public, including for callers of the legacy API.
-    public static boolean mcability(Permissible permissible) { return true; }
-    public static boolean mcabilityOthers(Permissible permissible) { return (permissible.hasPermission("mcmmo.commands.mcability.others")); }
 
     public static boolean mcgod(Permissible permissible) { return permissible.hasPermission("mcmmo.commands.mcgod"); }
     public static boolean mcgodOthers(Permissible permissible) { return permissible.hasPermission("mcmmo.commands.mcgod.others"); }

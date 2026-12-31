@@ -42,10 +42,6 @@ Chat:
   AdminSeparator: " "
 
 Commands:
-  Ability:
-    "Off": "Ability use toggled &coff"
-    "On": "Ability use toggled &aon"
-    Toggle: "Ability use has been toggled for &e{0}"
   AdminChat:
     "Off": "Admin Chat only &cOff"
     "On": "Admin Chat only &aOn"
@@ -69,13 +65,11 @@ Commands:
     adminchat: "Toggle MCMMO admin chat on/off or send admin chat messages"
     hardcore: "Modify the MCMMO hardcore percentage or toggle hardcore mode on/off"
     inspect: "View detailed MCMMO info on another player"
-    mcability: "Toggle MCMMO abilities being readied on right-click on/off"
     mcconvert: "Converts database types or experience formula types"
     mccooldown: "View all of the MCMMO ability cooldowns"
     mcgod: "Toggle MCMMO god-mode on/off"
     mcimport: "Import mod config files"
     mcmmo: "Show available commands with /mcmmo help"
-    mcnotify: "Toggle MCMMO abilities chat display notifications on/off"
     mcpurge: "Purge users with no MCMMO levels and users who have not connected in over {0} months from the MCMMO database."
     mcrank: "Show MCMMO ranking for a player"
     mcrefresh: "Refresh all cooldowns for MCMMO"
@@ -102,7 +96,6 @@ Commands:
     Invalid: "Invalid healthbar type!"
   # /mcmmo help rows use {0} for the description.
   Help:
-    Ability: "&3 /mcability {0}"
     AdminChat: "&3 /adminchat {0}"
     Edit: "&3 /mmoedit {0}"
     God: "&3 /mcgod {0}"
@@ -115,9 +108,6 @@ Commands:
   InvalidInteger: "That is not a valid integer."
   InvalidPercentage: "That is not a valid percentage."
   Leaderboards: "<skill> <page> &a- Leaderboards"
-  Notifications:
-    "Off": "Ability notifications toggled &coff"
-    "On": "Ability notifications toggled &aon"
   Other: "&c---[]&aOTHER COMMANDS&c[]---"
   PowerLevel: "&4POWER LEVEL: &a{0}"
   PowerLevel.Capped: "&4POWER LEVEL: &a{0} &4MAX LEVEL: &e{1}"
@@ -142,7 +132,6 @@ Commands:
   SkillInfo: "&a- View detailed information about a skill"
   Stats: "&a- View your MCMMO stats"
   Stats.Self: "YOUR STATS"
-  ToggleAbility: "&a- Toggle ability activation with right click"
   Usage:
     Boolean: "<true|false>"
     ConvertDatabase: "database"

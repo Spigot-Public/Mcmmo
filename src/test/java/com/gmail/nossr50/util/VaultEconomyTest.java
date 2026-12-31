@@ -6,6 +6,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
@@ -21,7 +22,9 @@ public class VaultEconomyTest {
     private boolean enabled = true, mainThread = true, vault = true, registered = true, active = true;
     private boolean account = true, fail;
     private double amount = 100;
-    private int requests, accountReads;
+    private int requests, accountReads, withdrawals;
+    private boolean throwAfterWithdrawal;
+    private EconomyResponse payment;
     private RegisteredServiceProvider<Economy> binding;
     private final Logger logger = Logger.getAnonymousLogger();
     private final OfflinePlayer player = stub(OfflinePlayer.class, (p, method, args) -> {
@@ -75,6 +78,11 @@ public class VaultEconomyTest {
             accountReads++;
             if (fail) throw new IllegalStateException("provider restarting");
             switch (method.getName()) {
+                case "withdrawPlayer":
+                    withdrawals++;
+                    assertEquals(25000D, (double) args[1], 0.0);
+                    if (throwAfterWithdrawal) throw new IllegalStateException("provider disconnected");
+                    return payment;
                 case "getBalance": return value;
                 case "has": return amount >= (double) args[1];
                 default: throw new AssertionError("Unexpected transaction or account mutation " + method);
@@ -82,6 +90,63 @@ public class VaultEconomyTest {
         });
         binding = new RegisteredServiceProvider<>(Economy.class, service, ServicePriority.Normal, plugin);
         logger.setLevel(Level.OFF);
+    }
+
+    @Test public void unlocksRequireAnAvailableAccountWithFundsAndAnExactWithdrawal() {
+        register(25000.75);
+        assertEquals(VaultEconomy.Payment.INSUFFICIENT, hook.chargeUnlock(player, 25000));
+        amount = 25000.75;
+        account = false;
+        assertEquals(VaultEconomy.Payment.UNAVAILABLE, hook.chargeUnlock(player, 25000));
+        account = true;
+        mainThread = false;
+        assertEquals(VaultEconomy.Payment.UNAVAILABLE, hook.chargeUnlock(player, 25000));
+        mainThread = true;
+        assertEquals(VaultEconomy.Payment.UNAVAILABLE, hook.chargeUnlock(player, 0));
+        assertEquals(VaultEconomy.Payment.UNAVAILABLE, hook.chargeUnlock(player, Long.MAX_VALUE));
+        assertEquals(0, withdrawals);
+        payment = new EconomyResponse(25000, 0.75, EconomyResponse.ResponseType.SUCCESS, null);
+        assertEquals(VaultEconomy.Payment.PAID, hook.chargeUnlock(player, 25000));
+        assertEquals(1, withdrawals);
+    }
+
+    @Test public void creditLinesAndNonFiniteBalancesCannotFundAOneClickUnlock() {
+        // The provider approves has(), even on overdraft. Enforce the player's actual balance.
+        amount = 50000;
+        register(24999.99);
+        assertEquals(VaultEconomy.Payment.INSUFFICIENT, hook.chargeUnlock(player, 25000));
+        register(Double.NaN);
+        assertEquals(VaultEconomy.Payment.UNAVAILABLE, hook.chargeUnlock(player, 25000));
+        register(Double.POSITIVE_INFINITY);
+        assertEquals(VaultEconomy.Payment.UNAVAILABLE, hook.chargeUnlock(player, 25000));
+        assertEquals(0, withdrawals);
+        register(25000);
+        payment = new EconomyResponse(25000, 0, EconomyResponse.ResponseType.SUCCESS, null);
+        assertEquals(VaultEconomy.Payment.PAID, hook.chargeUnlock(player, 25000));
+        assertEquals(1, withdrawals);
+    }
+
+    @Test public void failedPaymentsReportingMoneyMovedRequireReview() {
+        register(40000);
+        amount = 40000;
+        payment = new EconomyResponse(0, 40000, EconomyResponse.ResponseType.FAILURE, "refused");
+        assertEquals(VaultEconomy.Payment.UNAVAILABLE, hook.chargeUnlock(player, 25000));
+        payment = new EconomyResponse(25000, 15000, EconomyResponse.ResponseType.FAILURE, "uncertain");
+        assertEquals(VaultEconomy.Payment.UNCERTAIN, hook.chargeUnlock(player, 25000));
+        assertEquals(2, withdrawals);
+    }
+
+    @Test public void ambiguousOrPartialVaultPaymentsAreNeverRetried() {
+        register(55000);
+        amount = 55000;
+        assertEquals(VaultEconomy.Payment.UNCERTAIN, hook.chargeUnlock(player, 25000));
+        assertEquals(1, withdrawals);
+        payment = new EconomyResponse(10000, 45000, EconomyResponse.ResponseType.SUCCESS, null);
+        assertEquals(VaultEconomy.Payment.UNCERTAIN, hook.chargeUnlock(player, 25000));
+        assertEquals(2, withdrawals);
+        throwAfterWithdrawal = true;
+        assertEquals(VaultEconomy.Payment.UNCERTAIN, hook.chargeUnlock(player, 25000));
+        assertEquals(3, withdrawals);
     }
 
     @Test public void connectionAndFailureDiagnosticsGoStraightToTheConsole() {

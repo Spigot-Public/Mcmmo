@@ -61,8 +61,19 @@ public final class LocaleLoader {
 
     public static boolean hasKey(String key) { return current().text(keyName(key)) != null; }
 
+    /** Configured translation without MCMMO's general chat prefix. */
+    public static String getUnprefixedString(String key) {
+        return lookup(key, false);
+    }
+
     public static String getString(String key) {
-        String result = current().display(keyName(key));
+        return lookup(key, true);
+    }
+
+    private static String lookup(String key, boolean styled) {
+        LanguageCatalog source = current();
+        String name = keyName(key);
+        String result = styled ? source.display(name) : source.text(name);
         if (result != null) return result;
         if (!key.startsWith("Guides.") && warned.add(key)) log.warning("Could not find locale string: " + key);
         return '!' + key + '!';

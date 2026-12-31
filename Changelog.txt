@@ -9,6 +9,25 @@ Key:
 
 MCMMO 1.0.0 for Minecraft 1.8.8
 
+Credits and redemption
+ + Use MustBeNumber for text or mixed input when redeeming or transferring credits.
+ + Use messages.Prefix in Credits.yml for balances, staff deductions,
+   redemption prompts, level limits and locked skills.
+ + Read all nine skill prices from Prices in Credits.yml and show the
+   one-time Vault cost on each locked skill in /mcmmo.
+ + Show LockedSkills.Lore on locked skills and allow one-click purchases.
+ + Check available funds and refresh purchased skills in the open shop.
+ + Keep prior purchases across restarts and prevent duplicate charges.
+   A missing or zero price disables a sale.
+ + Use MCMMO credits for levels independently of skill purchases.
+ + Open /mcmmo to redeem credits for levels and change personal toggles.
+ + Added /credits, /credits <player> and /credits pay <player> <amount>.
+ + Added /credits give and /credits take for mcmmo.admin, OPs and console.
+ + Resolve exact names against existing profiles, including offline players.
+ + Added Credits.yml and a UUID-based credits.db to the MCMMO folder.
+ + Preserve XP, enforce caps and return credits on cancelled level changes.
+ + Pay optional head rewards directly to the player's MCMMO credit balance.
+
 Skills and progression
  ! MCMMO has nine trainable skills and two derived skills.
  ! Updated commands, completions, cooldowns, permissions, leaderboards,
@@ -18,7 +37,9 @@ Skills and progression
  = Read existing levels and XP without changing the player record layout.
 
 Player preferences
- = Save /mcnotify and /mcability choices across reconnects, restarts and reloads.
+ + Change ability preparation and notification preferences directly in /mcmmo.
+   Each button updates silently. Preferences survive reconnects and restarts.
+ - Removed the separate toggle commands, their permissions and their messages.
  + Added Abilities.Notifications, enabled by default for players who have
    never toggled notifications. Existing personal choices take priority.
 
@@ -61,7 +82,6 @@ Profiles and gameplay
 Economy
  ! Moved Vault connection and lookup notices out of lang.yml and into the plugin.
  + Added optional Vault 1.7.4 support for personal balance and funds checks.
-   No changes to purchases, credits, commands or skill access.
 
 Plugin files
  + Store mcmmo.users and formula.yml in plugins/MCMMO/. Keep original data
@@ -82,15 +102,10 @@ Plugin files
    the settings in config.yml.
 
 Commands and permissions
- ! Renamed all nine skill purchase permissions to mcmmo.unlock.<skill>.
-   Update manual grants and denials. Install the matching GuiRedeemMCMMO
-   build to restore purchases from the existing ledger at login.
- ! Reserved /mcmmo for the future redeem menu. It now sends no message
-   when run without arguments. /mcmmo help and its aliases still work.
+ ! All nine skills use mcmmo.unlock.<skill> when unlocks are required.
  ! Use mcmmo.commands.player for /mctop, /mcrank, /inspect, /mccooldown,
    /mobhealth, /mcscoreboard and /mcmmo help, including their aliases.
-   Operators retain access by default. /mcmmo, /mcstats, /mcnotify
-   and the personal /mcability toggle remain public.
+   Operators retain access by default. /mcmmo and /mcstats remain public.
 
 Items and mining
  = Moving outside the one-block warmup radius cancels Chimaera Wing travel.

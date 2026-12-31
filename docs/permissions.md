@@ -2,7 +2,7 @@
 
 [Command guide](../README.md#commands) · [Skill unlocks](../README.md#skill-unlocks) · [Permission definitions](../src/main/resources/plugin.yml)
 
-This reference lists all 389 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides and skill unlocks still apply.
+This reference lists all 386 distinct permissions in the plugin descriptor. **Everyone** includes operators. **OP** means operators only. **Off** means no automatic grant. Defaults include inherited permissions. Rank overrides and skill unlocks still apply.
 
 Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#shared-permission). Legacy command nodes remain listed for compatibility. Individual action nodes can restrict specific subcommands.
 
@@ -12,15 +12,15 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 
 | Permission | Default | Description |
 | --- | --- | --- |
-| `mcmmo.unlock.acrobatics` | Off | Bypass the purchase requirement for Acrobatics. |
-| `mcmmo.unlock.alchemy` | Off | Bypass the purchase requirement for Alchemy. |
-| `mcmmo.unlock.excavation` | Off | Bypass the purchase requirement for Excavation. |
-| `mcmmo.unlock.fishing` | Off | Bypass the purchase requirement for Fishing. |
-| `mcmmo.unlock.herbalism` | Off | Bypass the purchase requirement for Herbalism. |
-| `mcmmo.unlock.mining` | Off | Bypass the purchase requirement for Mining. |
-| `mcmmo.unlock.repair` | Off | Bypass the purchase requirement for Repair. |
-| `mcmmo.unlock.taming` | Off | Bypass the purchase requirement for Taming. |
-| `mcmmo.unlock.woodcutting` | Off | Bypass the purchase requirement for Woodcutting. |
+| `mcmmo.unlock.acrobatics` | Off | Unlock Acrobatics. |
+| `mcmmo.unlock.alchemy` | Off | Unlock Alchemy. |
+| `mcmmo.unlock.excavation` | Off | Unlock Excavation. |
+| `mcmmo.unlock.fishing` | Off | Unlock Fishing. |
+| `mcmmo.unlock.herbalism` | Off | Unlock Herbalism. |
+| `mcmmo.unlock.mining` | Off | Unlock Mining. |
+| `mcmmo.unlock.repair` | Off | Unlock Repair. |
+| `mcmmo.unlock.taming` | Off | Unlock Taming. |
+| `mcmmo.unlock.woodcutting` | Off | Unlock Woodcutting. |
 
 ## Commands
 
@@ -50,8 +50,6 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.commands.inspect.far` | OP | Allows access to the inspect command for far players. |
 | `mcmmo.commands.inspect.hidden` | OP | Allows access to the inspect command for hidden players. |
 | `mcmmo.commands.inspect.offline` | OP | Allows access to the inspect command for offline players. |
-| `mcmmo.commands.mcability` | Everyone | Public /mcability self toggle. Retained for compatibility, no grant required. |
-| `mcmmo.commands.mcability.others` | OP | Allows access to the mcability command for other players. |
 | `mcmmo.commands.mcconvert.*` | Off | Allows access to the mcconvert commands. |
 | `mcmmo.commands.mcconvert.all` | OP | Allows both database and experience conversion. |
 | `mcmmo.commands.mcconvert.database` | OP | Allows access to the mcconvert command for databases. |
@@ -62,9 +60,8 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | `mcmmo.commands.mcimport` | OP | Allows access to the mcimport command. |
 | `mcmmo.commands.mcmmo.*` | Off | Implies access to all `mcmmo.commands.mcmmo` permissions. |
 | `mcmmo.commands.mcmmo.all` | OP | Includes the legacy description and help nodes. Help requires `mcmmo.commands.player`. |
-| `mcmmo.commands.mcmmo.description` | Everyone | Legacy permission. The silent /mcmmo command requires no grant. |
+| `mcmmo.commands.mcmmo.description` | Everyone | Legacy permission. Opening the /mcmmo menu requires no grant. |
 | `mcmmo.commands.mcmmo.help` | OP | Legacy help node. Access to /mcmmo help, /mcmmo ? and /mcmmo commands requires `mcmmo.commands.player`. |
-| `mcmmo.commands.mcnotify` | Everyone | Public /mcnotify command. Retained for compatibility, no grant required. |
 | `mcmmo.commands.mcpurge` | OP | Allows access to the mcpurge command. |
 | `mcmmo.commands.mcrank` | OP | Legacy node. Use `mcmmo.commands.player` for /mcrank. |
 | `mcmmo.commands.mcrank.others` | OP | Allows access to the mcrank command for other players. |
@@ -425,7 +422,7 @@ Grant **`mcmmo.commands.player`** for the seven [shared commands](../README.md#s
 | Permission | Default | Description |
 | --- | --- | --- |
 | `mcmmo.*` | Off | Grants `mcmmo.all` through the bundled permission tree. Permission managers may expand wildcards separately. |
-| `mcmmo.admin` | Off | Grants the mcconvert.all and xprate.all command groups only. |
+| `mcmmo.admin` | Off | Allows /credits give and /credits take and grants the mcconvert.all and xprate.all command groups. |
 | `mcmmo.all` | Off | Broad MCMMO access, including admin commands, perks, skills and bypasses. Skill unlocks are separate. |
 | `mcmmo.defaults` | Everyone | Base player group for commands, skills, mob health and the login message. |
 | `mcmmo.defaultsop` | OP | Operator group for admin chat, commands and items. |

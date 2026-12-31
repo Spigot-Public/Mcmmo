@@ -5,6 +5,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
 import com.gmail.nossr50.locale.LocaleLoader;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.util.Permissions;
 import com.gmail.nossr50.util.commands.CommandUtils;
 
@@ -12,7 +13,9 @@ public class McmmoCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            // Reserve /mcmmo for the redeem menu without triggering Bukkit's usage message.
+            if (CommandUtils.noConsoleUsage(sender)) return true;
+            if (MCMMO.p.getCredits() == null) sender.sendMessage("§cCredits are currently unavailable");
+            else MCMMO.p.getCredits().open(sender);
             return true;
         }
 
@@ -36,10 +39,6 @@ public class McmmoCommand implements CommandExecutor {
 
         if (Permissions.inspect(sender)) {
             sender.sendMessage(LocaleLoader.getString("Commands.Help.Inspect", LocaleLoader.getString("Commands.Inspect")));
-        }
-
-        if (Permissions.mcability(sender)) {
-            sender.sendMessage(LocaleLoader.getString("Commands.Help.Ability", LocaleLoader.getString("Commands.ToggleAbility")));
         }
     }
 

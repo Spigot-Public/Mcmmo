@@ -1,0 +1,216 @@
+######################
+#
+#   SETTINGS
+#
+######################
+
+MCMMOInventory:
+  Title: '&8◆ &3&l&nMCMMO&6&l&nRedeem&r &8◆'
+  Glow: false
+  Size: 54
+  DummyItem:
+    Name: '&f'
+    Type: BLACK_STAINED_GLASS_PANE
+    Glow: false
+
+Toggles:
+  AbilityNotify:
+    Item: 'BOOK'
+    Name: '&6&l&nNotifications'
+    Slot: 39
+    Lore:
+      - ''
+      - '&f&lClick to %status%'
+  AbilityUse:
+    Item: 'LEVER'
+    Name: '&6&l&nAbilities'
+    Slot: 41
+    Lore:
+      - ''
+      - '&f&lClick to %status%'
+
+Prices:
+  Mining: 25000
+  Woodcutting: 25000
+  Herbalism: 25000
+  Fishing: 25000
+  Excavation: 25000
+  Acrobatics: 25000
+  Taming: 25000
+  Repair: 25000
+  Alchemy: 25000
+
+LockedSkills:
+    Lore:
+      - ''
+      - '&3&lStatus: &cLocked'
+      - ''
+      - '&8&m--------------------'
+      - '&7Price: &f%price%'
+      - '&8&m--------------------'
+      - '&f&lClick to &a&l&nBuy'
+
+Skills:
+  Mining:
+    Item: 'DIAMOND_PICKAXE'
+    Name: '&b&l&nMINING'
+    Slot: 10
+    Lore:
+      - '&fClick to assign levels to'
+      - '&fthis mcmmo stat'
+      - ''
+      - '&6&lLevel: &f/stats'
+      - ''
+      - '&8&m--------------------'
+      - '&7Credits: &f%credits%'
+      - '&7Level Cap: &f%cap%'
+      - '&8&m--------------------'
+      - '&f&lClick to &a&l&nRedeem'
+  WoodCutting:
+    Item: 'IRON_AXE'
+    Name: '&6&l&nWOODCUTTING'
+    Slot: 11
+    Lore:
+      - '&fClick to assign levels to'
+      - '&fthis mcmmo stat'
+      - ''
+      - '&6&lLevel: &f/stats'
+      - ''
+      - '&8&m--------------------'
+      - '&7Credits: &f%credits%'
+      - '&7Level Cap: &f%cap%'
+      - '&8&m--------------------'
+      - '&f&lClick to &a&l&nRedeem'
+  Herbalism:
+    Item: 'DIAMOND_HOE'
+    Name: '&a&l&nHERBALISM'
+    Slot: 12
+    Lore:
+      - '&fClick to assign levels to'
+      - '&fthis mcmmo stat'
+      - ''
+      - '&6&lLevel: &f/stats'
+      - ''
+      - '&8&m--------------------'
+      - '&7Credits: &f%credits%'
+      - '&7Level Cap: &f%cap%'
+      - '&8&m--------------------'
+      - '&f&lClick to &a&l&nRedeem'
+  Fishing:
+    Item: 'FISHING_ROD'
+    Name: '&9&l&nFISHING'
+    Slot: 13
+    Lore:
+      - '&fClick to assign levels to'
+      - '&fthis mcmmo stat'
+      - ''
+      - '&6&lLevel: &f/stats'
+      - ''
+      - '&8&m--------------------'
+      - '&7Credits: &f%credits%'
+      - '&7Level Cap: &f%cap%'
+      - '&8&m--------------------'
+      - '&f&lClick to &a&l&nRedeem'
+  Excavation:
+    Item: 'DIAMOND_SHOVEL'
+    Name: '&7&l&nEXCAVATION'
+    Slot: 14
+    Lore:
+      - '&fClick to assign levels to'
+      - '&fthis mcmmo stat'
+      - ''
+      - '&6&lLevel: &f/stats'
+      - ''
+      - '&8&m--------------------'
+      - '&7Credits: &f%credits%'
+      - '&7Level Cap: &f%cap%'
+      - '&8&m--------------------'
+      - '&f&lClick to &a&l&nRedeem'
+  Acrobatics:
+    Item: 'DIAMOND_BOOTS'
+    Name: '&3&l&nACROBATICS'
+    Slot: 15
+    Lore:
+      - '&fClick to assign levels to'
+      - '&fthis mcmmo stat'
+      - ''
+      - '&6&lLevel: &f/stats'
+      - ''
+      - '&8&m--------------------'
+      - '&7Credits: &f%credits%'
+      - '&7Level Cap: &f%cap%'
+      - '&8&m--------------------'
+      - '&f&lClick to &a&l&nRedeem'
+  Taming:
+    Item: 'BONE'
+    Name: '&3&l&nTAMING'
+    Slot: 16
+    Lore:
+      - '&fClick to assign levels to'
+      - '&fthis mcmmo stat'
+      - ''
+      - '&6&lLevel: &f/stats'
+      - ''
+      - '&8&m--------------------'
+      - '&7Credits: &f%credits%'
+      - '&7Level Cap: &f%cap%'
+      - '&8&m--------------------'
+      - '&f&lClick to &a&l&nRedeem'
+  Repair:
+    Item: 'IRON_BLOCK'
+    Name: '&2&l&nREPAIR'
+    Slot: 20
+    Lore:
+      - '&fClick to assign levels to'
+      - '&fthis mcmmo stat'
+      - ''
+      - '&6&lLevel: &f/stats'
+      - ''
+      - '&8&m--------------------'
+      - '&7Credits: &f%credits%'
+      - '&7Level Cap: &f%cap%'
+      - '&8&m--------------------'
+      - '&f&lClick to &a&l&nRedeem'
+  Alchemy:
+    Item: 'WATER_BOTTLE'
+    Name: '&d&l&nALCHEMY'
+    Slot: 24
+    Lore:
+      - '&fClick to assign levels to'
+      - '&fthis mcmmo stat'
+      - ''
+      - '&6&lLevel: &f/stats'
+      - ''
+      - '&8&m--------------------'
+      - '&7Credits: &f%credits%'
+      - '&7Level Cap: &f%cap%'
+      - '&8&m--------------------'
+      - '&f&lClick to &a&l&nRedeem'
+
+######################
+#
+#   MESSAGES
+#
+######################
+
+messages:
+  Prefix: "&8[&3MCMMO&8]"
+  Enable: "&aEnable"
+  Disable: "&cDisable"
+  MaxLevel: "&cYou have reached the max level for the skill"
+  MustBeNumber: "&c&l[!] &cThe amount must be a number"
+  NumberInteger: "&c&l[!] &cThat amount must be a positive integer"
+  Redeem: "&aSpecify an amount of credits you want to add to the skill"
+  CreditSelf: "&c&l[!] &cYou cannot send credits to yourself"
+  CreditSent: "&c&l[!] &a%player% &fhas received &a%amount% &fcredit"
+  CreditsSent: "&c&l[!] &a%player% &fhas received &a%amount% &fcredits"
+  CreditGiven: "&c&l[!] &6Target has received %amount% credit"
+  CreditsGiven: "&c&l[!] &6Target has received %amount% credits"
+  CreditTaken: "&cYou took %amount% credit from %player%"
+  CreditsTaken: "&cYou took %amount% credits from %player%"
+  CreditsAdded: "&8&l+ &a%Amount% MCMMO Credits"
+  CreditsRemoved: "&8&l- &c%Amount% MCMMO Credits"
+  CreditsBalance: "&f%credits% Credits"
+  OthersBalance: "&a%Player% &fhas %credits% credits"
+  InsufficientFunds: "&c&l[!] &cYou do not have sufficient funds"
+  Locked: "&cThat skill is currently locked"

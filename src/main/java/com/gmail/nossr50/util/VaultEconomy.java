@@ -5,12 +5,14 @@ import java.util.function.Function;
 import java.util.logging.Level;
 
 import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
-/** Read-only personal economy access. Use on the server thread. Never creates accounts. */
+/** Personal Vault economy access. Use on the server thread. Never creates accounts. */
 public final class VaultEconomy {
+    public enum Payment { PAID, INSUFFICIENT, UNAVAILABLE, UNCERTAIN }
     public enum Funds { AVAILABLE, INSUFFICIENT, NO_ACCOUNT, UNAVAILABLE }
 
     private final Plugin owner;
@@ -36,6 +38,12 @@ public final class VaultEconomy {
         }
         if (player == null) return Funds.NO_ACCOUNT;
         return query(provider -> provider.checkFunds(player, amount), Funds.UNAVAILABLE);
+    }
+
+    /** Only call after reserving a single skill purchase. Never retry an uncertain withdrawal. */
+    public Payment chargeUnlock(OfflinePlayer player, long price) {
+        if (player == null || price <= 0 || price > 9007199254740991L) return Payment.UNAVAILABLE;
+        return query(provider -> provider.charge(player, price, owner), Payment.UNAVAILABLE);
     }
 
     public void logConnection() {
@@ -90,6 +98,28 @@ public final class VaultEconomy {
             if (!economy.hasAccount(player)) return OptionalDouble.empty();
             double value = economy.getBalance(player);
             return Double.isFinite(value) ? OptionalDouble.of(value) : OptionalDouble.empty();
+        }
+
+        Payment charge(OfflinePlayer player, long price, Plugin owner) {
+            Funds funds = checkFunds(player, price);
+            if (funds == Funds.INSUFFICIENT) return Payment.INSUFFICIENT;
+            if (funds != Funds.AVAILABLE) return Payment.UNAVAILABLE;
+            // Some providers allow overdrafts through has(). Purchases require actual funds.
+            double balance = economy.getBalance(player);
+            if (!Double.isFinite(balance)) return Payment.UNAVAILABLE;
+            if (balance < price) return Payment.INSUFFICIENT;
+            try {
+                EconomyResponse response = economy.withdrawPlayer(player, (double) price);
+                if (response == null) return Payment.UNCERTAIN;
+                if (!response.transactionSuccess()) {
+                    // A provider reporting a nonzero transfer and failure is ambiguous. Never re-debit.
+                    return response.amount == 0 ? Payment.UNAVAILABLE : Payment.UNCERTAIN;
+                }
+                return response.amount == price ? Payment.PAID : Payment.UNCERTAIN;
+            } catch (RuntimeException | LinkageError failure) {
+                owner.getLogger().log(Level.SEVERE, "Vault did not confirm the skill withdrawal", failure);
+                return Payment.UNCERTAIN;
+            }
         }
 
         Funds checkFunds(OfflinePlayer player, double amount) {

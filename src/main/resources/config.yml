@@ -218,7 +218,7 @@ Items:
 Abilities:
     Enabled: true
     Messages: true
-    # Default for players who have never used /mcnotify.
+    # Default until a player changes Notifications in the /mcmmo menu.
     Notifications: true
     Activation:
         Only_Activate_When_Sneaking: false
@@ -418,8 +418,8 @@ Particles:
 Sounds:
     MasterVolume: 0.5
 
-# Require a purchase or unlock permission for each available skill. OPs bypass the price.
-# Keep the GuiRedeemMCMMO data folder when resetting a map.
+# Require mcmmo.unlock.<skill> for each available skill. Operators bypass this check.
+# The redemption menu in Credits.yml uses the same skill access rules.
 Skill_Unlocks:
     Enabled: true
 

@@ -1,6 +1,7 @@
 package com.gmail.nossr50;
 
 import com.gmail.nossr50.config.Config;
+import com.gmail.nossr50.credits.Credits;
 import com.gmail.nossr50.config.GameConfiguration;
 import com.gmail.nossr50.database.DatabaseManager;
 import com.gmail.nossr50.database.DatabaseManagerFactory;
@@ -78,6 +79,9 @@ public class mcMMO extends JavaPlugin {
 
     public static FixedMetadataValue metadataValue;
     private HeadRewards headRewards;
+    private Credits credits;
+
+    public Credits getCredits() { return credits; }
 
     /**
      * Things to be run when the plugin is enabled.
@@ -122,6 +126,12 @@ public class mcMMO extends JavaPlugin {
             databaseManager = DatabaseManagerFactory.getDatabaseManager();
 
             placeStore = ChunkManagerFactory.getChunkManager();
+            try {
+                credits = new Credits(this);
+            } catch (Exception | LinkageError failure) {
+                getLogger().log(java.util.logging.Level.SEVERE,
+                        "Credits disabled. Check Credits.yml and credits.db. " + failure.getMessage(), failure);
+            }
             headRewards = bindings.register();
             CommandRegistrationManager.registerCommands();
             PluginTasks.start(this);
@@ -142,7 +152,12 @@ public class mcMMO extends JavaPlugin {
      */
     @Override
     public void onDisable() {
-        new Shutdown(this).stop(headRewards);
+        try {
+            if (credits != null) credits.close();
+        } finally {
+            credits = null;
+            new Shutdown(this).stop(headRewards);
+        }
         headRewards = null;
     }
 

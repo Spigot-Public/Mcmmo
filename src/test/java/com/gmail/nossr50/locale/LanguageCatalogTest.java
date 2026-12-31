@@ -29,7 +29,7 @@ public class LanguageCatalogTest {
 
     @Test public void everyEnglishEntrySurvivesYaml() {
         Map<String,String> messages = english();
-        assertEquals(625, messages.size());
+        assertEquals(616, messages.size());
         assertTrue(messages.containsKey("Commands.Stats"));
         assertTrue(messages.containsKey("Commands.Stats.Self"));
         String yaml = LanguageFile.render(messages, "en_US");
@@ -54,6 +54,28 @@ public class LanguageCatalogTest {
         String published = new String(Files.readAllBytes(Paths.get("docs", "lang.yml")), StandardCharsets.UTF_8);
         String generated = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
         assertEquals(published.replace("\r\n", "\n"), generated.replace("\r\n", "\n"));
+    }
+
+    @Test public void upgradeRetiresBothToggleCommandsWithoutChangingCustomMessages() throws Exception {
+        Path file = dir.newFile("lang.yml").toPath();
+        String current = new String(Files.readAllBytes(Paths.get("docs", "lang.yml")), StandardCharsets.UTF_8)
+                .replace("Admin Chat only &aOn", "&aCustom admin chat");
+        String old = current.replace("\nCommands:\n", "\nCommands:\n"
+                + "  Ability:\n    \"Off\": 'Off'\n    \"On\": 'On'\n    Toggle: 'Other {0}'\n"
+                + "  Notifications:\n    \"Off\": 'Quiet'\n    \"On\": 'Loud'\n"
+                + "  ToggleAbility: 'Personal preference'\n")
+                .replace("\n  Description:\n    Skill:", "\n  Description:\n"
+                        + "    mcability: 'Previous ability'\n    mcnotify: 'Previous notify'\n    Skill:")
+                .replace("\n  Help:\n    AdminChat:", "\n  Help:\n    Ability: '/mcability {0}'\n    AdminChat:");
+        assertTrue(old.contains("Previous notify") && old.contains("/mcability"));
+        Files.write(file, old.getBytes(StandardCharsets.UTF_8));
+        LanguageCatalog catalog = new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertEquals("§aCustom admin chat", catalog.text("Commands.AdminChat.On"));
+        assertEquals(current, new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
+        assertBackup(file, old.getBytes(StandardCharsets.UTF_8));
+        new LanguageCatalog(Locale.US, null, file, warnings::add);
+        assertTrue(warnings.toString(), warnings.isEmpty());
+        assertEquals(current, new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
     }
 
     @Test public void upgradeBacksUpThenPrunesWithoutLosingEdits() throws Exception {

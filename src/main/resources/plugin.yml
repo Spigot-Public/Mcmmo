@@ -6,7 +6,7 @@ author: nossr50
 authors: [DebuffPvP, GJ, NuclearW, bm01, Glitchfinder, TfT_02, t00thpick1, Riking]
 website: www.spigotmc.org/resources/mcmmo.2445/
 main: com.gmail.nossr50.plugin.MCMMO
-loadbefore: [GuiRedeemMCMMO, Duels, KOTH, WildStacker, WildTools]
+loadbefore: [Duels, KOTH, WildStacker, WildTools]
 softdepend: [MineageCombat, HealthBar, Factions, WorldGuard, Vault]
 load: STARTUP
 
@@ -15,7 +15,10 @@ commands:
         aliases: [mcxprate]
         description: Modify the xp rate or start an event
     mcmmo:
-        description: Show available commands with /mcmmo help
+        description: Open the skill redemption menu or use /mcmmo help
+    credits:
+        description: Check or pay credits. Administrators can give or take credits.
+        usage: /credits or /credits <player> or /credits <pay,give,take> <player> <amount>
     mctop:
         permission: mcmmo.commands.player
         description: Show MCMMO leader boards
@@ -26,8 +29,6 @@ commands:
         description: Add MCMMO XP to a user
     addlevels:
         description: Add MCMMO levels to a user
-    mcability:
-        description: Toggle whether or not abilities get readied on right click
     mcrefresh:
         description: Refresh all cooldowns for MCMMO
     mccooldown:
@@ -87,9 +88,6 @@ commands:
     vampirism:
         aliases: [mcvampirism]
         description: Modify the MCMMO vampirism percentage or toggle vampirism mode on/off
-    mcnotify:
-        aliases: [notify]
-        description: Toggle MCMMO abilities chat display notifications on/off
     mobhealth:
         permission: mcmmo.commands.player
         aliases: [mcmobhealth]
@@ -100,31 +98,31 @@ commands:
         description: Manage your MCMMO Scoreboard
 permissions:
     mcmmo.unlock.acrobatics:
-        description: Allow Acrobatics without purchasing it in /redeem.
+        description: Allow Acrobatics when skill unlocks are required.
         default: false
     mcmmo.unlock.alchemy:
-        description: Allow Alchemy without purchasing it in /redeem.
+        description: Allow Alchemy when skill unlocks are required.
         default: false
     mcmmo.unlock.excavation:
-        description: Allow Excavation without purchasing it in /redeem.
+        description: Allow Excavation when skill unlocks are required.
         default: false
     mcmmo.unlock.fishing:
-        description: Allow Fishing without purchasing it in /redeem.
+        description: Allow Fishing when skill unlocks are required.
         default: false
     mcmmo.unlock.herbalism:
-        description: Allow Herbalism without purchasing it in /redeem.
+        description: Allow Herbalism when skill unlocks are required.
         default: false
     mcmmo.unlock.mining:
-        description: Allow Mining without purchasing it in /redeem.
+        description: Allow Mining when skill unlocks are required.
         default: false
     mcmmo.unlock.repair:
-        description: Allow Repair without purchasing it in /redeem.
+        description: Allow Repair when skill unlocks are required.
         default: false
     mcmmo.unlock.taming:
-        description: Allow Taming without purchasing it in /redeem.
+        description: Allow Taming when skill unlocks are required.
         default: false
     mcmmo.unlock.woodcutting:
-        description: Allow Woodcutting without purchasing it in /redeem.
+        description: Allow Woodcutting when skill unlocks are required.
         default: false
     mcmmo.*:
         default: false
@@ -541,7 +539,7 @@ permissions:
         description: Allows access to Tree Feller ability
     mcmmo.admin:
         default: false
-        description: Implies access to everything in MCMMO
+        description: Manage credits, database conversion and XP rates
         children:
             mcmmo.commands.mcconvert.all: true
             mcmmo.commands.xprate.all: true
@@ -601,9 +599,7 @@ permissions:
             mcmmo.commands.excavation: true
             mcmmo.commands.fishing: true
             mcmmo.commands.herbalism: true
-            mcmmo.commands.mcability: true
             mcmmo.commands.mcmmo.description: true
-            mcmmo.commands.mcnotify: true
             mcmmo.commands.mcstats: true
             mcmmo.commands.mining: true
             mcmmo.commands.repair: true
@@ -623,7 +619,6 @@ permissions:
             mcmmo.commands.inspect.far: true
             mcmmo.commands.inspect.hidden: true
             mcmmo.commands.inspect.offline: true
-            mcmmo.commands.mcability.others: true
             mcmmo.commands.mcconvert.all: true
             mcmmo.commands.mcgod: true
             mcmmo.commands.mcgod.others: true
@@ -696,10 +691,6 @@ permissions:
         description: Allows access to the inspect command for hidden players
     mcmmo.commands.inspect.offline:
         description: Allows access to the inspect command for offline players
-    mcmmo.commands.mcability:
-        description: Public /mcability self toggle. Retained for compatibility, no grant required.
-    mcmmo.commands.mcability.others:
-        description: Allows access to the mcability command for other players
     mcmmo.commands.mcconvert.*:
         default: false
         description: Allows access to the mcconvert commands
@@ -731,11 +722,9 @@ permissions:
             mcmmo.commands.mcmmo.description: true
             mcmmo.commands.mcmmo.help: true
     mcmmo.commands.mcmmo.description:
-        description: Legacy permission. The silent /mcmmo command requires no grant.
+        description: Legacy permission. Opening the /mcmmo menu requires no grant.
     mcmmo.commands.mcmmo.help:
         description: Allows access to the mcmmo help command. Requires mcmmo.commands.player.
-    mcmmo.commands.mcnotify:
-        description: Public /mcnotify command. Retained for compatibility, no grant required.
     mcmmo.commands.mcpurge:
         description: Allows access to the mcpurge command
     mcmmo.commands.mcimport:

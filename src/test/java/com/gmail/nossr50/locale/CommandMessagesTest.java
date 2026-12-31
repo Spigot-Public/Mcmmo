@@ -21,9 +21,9 @@ public class CommandMessagesTest {
         MessageStyle style = new MessageStyle("  §8[§3MCMMO§8]  ");
         assertEquals("§8[§3MCMMO§8] §cWait", style.display("Item.Generic.Wait", "§6[MCMMO]  §cWait"));
         assertEquals("§8[§3MCMMO§8] §fSuccess", style.display("Repair.Arcane.Perfect", " Success "));
-        assertEquals("§8[§3MCMMO§8] §aDone", style.display("Commands.Notifications.On", "§8[§3MCMMO§8]  §aDone"));
+        assertEquals("§8[§3MCMMO§8] §aDone", style.display("Commands.AdminChat.On", "§8[§3MCMMO§8]  §aDone"));
         assertEquals("", style.display("Item.ChimaeraWing.Fail", " "));
-        assertEquals("§aDone", new MessageStyle("").display("Commands.Notifications.On", "§6[MCMMO] §aDone"));
+        assertEquals("§aDone", new MessageStyle("").display("Commands.AdminChat.On", "§6[MCMMO] §aDone"));
     }
 
     @Test public void commandExceptionsAndLabelsKeepExactText() {

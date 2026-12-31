@@ -9,17 +9,22 @@ credits and license are included. Changes were made on December 27, 2026.
 
 ## Skill progression
 
-This build is paired with GuiRedeemMCMMO 1.0.0. Players buy access in /redeem
-and use the same menu to convert credits to levels. Nine primary skill caps
+Players convert credits to levels through the built-in `/mcmmo` menu.
+Configure its items, messages and per-skill unlock prices in `Credits.yml`.
+A positive entry in `Prices` offers a one-time Vault purchase. Missing prices
+and zero values keep skills off sale. Locked icons use `LockedSkills.Lore`.
+Clicking a priced skill buys it. The slot switches to redemption in the same
+menu after payment and ownership are recorded.
+Previous purchases remain in `credits.db` across restarts. Nine primary skill caps
 default to 2000 for new installations. These caps are configurable individually.
-The access checks run in MCMMO. Operators bypass the purchase requirement.
+The access checks run in MCMMO. Operators bypass the unlock check.
 The nine primary skills determine offline rankings. Online power counts
 the skills a player can access. Salvage and Smelting derive their levels
 from the parent list in `child.yml`. An empty list uses the bundled parents.
 Wolf attacks use `Skills.Taming.Gore` for bleeding damage and `Particles.Pummel`
 for the knockback effect.
 
-Set `Skill_Unlocks.Enabled` to `false` and restart to skip purchases.
+Set `Skill_Unlocks.Enabled` to `false` and restart to skip individual unlock checks.
 Plugins can check server availability with
 `ExperienceAPI.isSkillAvailable(String)` before checking individual unlocks.
 Keep the separate head option off unless you want PvP head rewards.
@@ -30,7 +35,7 @@ wolf PvP when protection cannot be verified.
 ## Installation
 
 1. Stop the server. Back up the old JAR and the entire MCMMO folder. Back up the database too if you use MySQL.
-2. Replace MCMMO.jar. Keep your player data and the existing plugin folder. If a separate plugin manages purchases, check its list of skills before enabling it.
+2. Replace MCMMO.jar. Keep your player data and the existing plugin folder. Back up credit data before retiring any external credit plugin.
 3. Start the server and check the log for configuration warnings. Check a known player's skills and a brewing recipe before opening the server.
 
 Existing numeric potion recipes and legacy potion rewards still work. Alchemy itself has no extra dependency. This build defaults to half volume.
@@ -62,7 +67,7 @@ their section. Files that already match require no writes. Set
   including aliases and locked skills. Cooldown and usage messages remain
   separate. Server filters and other plugins can block
   commands before they reach MCMMO.
-- `/mcmmo` is silent and reserved for the future redeem menu.
+- `/mcmmo` opens the redemption menu. `/credits` handles balances and payments.
   `Commands.Description.mcmmo` sets the command list description only.
 - `MOTD.Version` controls the version in the login message. Keep `{0}` for the version.
 - `MCMMO.Prefix` applies once to regular notifications. Leave it blank to
@@ -102,9 +107,8 @@ their section. Files that already match require no writes. Set
   receive it by default. This also applies to aliases, including `/mcsb`,
   `/mccooldowns`, `/mcmobhealth`, `/mcmmo ?` and `/mcmmo commands`.
   Legacy individual command grants alone cannot open these commands.
-- `/mcmmo`, `/mcstats`, `/mcnotify` and the personal `/mcability` toggle
-  are public. Toggling another player's abilities still requires
-  `mcmmo.commands.mcability.others`.
+- `/mcmmo` and `/mcstats` are public. Players change their own notifications
+  and ability preparation directly in the `/mcmmo` menu.
 - Inspecting distant, offline or hidden players requires the applicable
   additional permissions. Use `mcmmo.commands.mcrank.others` to check another player's rank.
 - Database and experience conversion have separate permissions. An explicit

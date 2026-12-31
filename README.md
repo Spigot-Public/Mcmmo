@@ -2,9 +2,9 @@
 
 **1.0.0 · Minecraft 1.8.8 · Java 8**
 
-Players can train nine skills. Salvage and Smelting level up through their parent skills. They can compare their skill levels and overall rankings on the leaderboards. Server owners can offer skill purchases through GuiRedeemMCMMO or let everyone train skills from the start.
+Players can train nine skills. Salvage and Smelting level up through their parent skills. They can compare their skill levels and overall rankings on the leaderboards. Players can check or send credits with `/credits` and spend them on levels with `/mcmmo`.
 
-[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Skill unlocks](#skill-unlocks) · [Skill data](#skill-data) · [All 389 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
+[Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Credits](#credits) · [Skill unlocks](#skill-unlocks) · [Skill data](#skill-data) · [All 386 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
 
 ## Installation
 
@@ -17,7 +17,7 @@ When another plugin declares a dependency on this build, use `MCMMO` in its plug
 3. Start the server to generate the configuration files. Choose how players [unlock skills](#skill-unlocks) before opening the server to players.
 4. Restart after editing the files. Test with a non-operator account so the operator defaults do not hide permission issues.
 
-**For a standalone server**, set `Skill_Unlocks.Enabled` to `false` in `plugins/MCMMO/config.yml` to let players train available skills without a purchase. The default is `true`.
+**To open all nine skills**, set `Skill_Unlocks.Enabled` to `false` in `plugins/MCMMO/config.yml` to let players train available skills without an individual unlock. The default is `true`.
 
 ## Commands
 
@@ -27,14 +27,15 @@ Players can use these commands without a permission grant.
 
 | Command | Alias | Description |
 | --- | --- | --- |
-| `/mcmmo` | — | Reserved for the future redeem menu. Currently sends no message. |
+| `/mcmmo` | — | Open the skill menu, spend credits and change notification or ability preferences. |
+| `/credits` | — | See your balance. |
+| `/credits <player>` | — | See another player's balance by exact name. |
+| `/credits pay <player> <amount>` | — | Send credits from your own balance. |
 | `/mcstats` | `/stats` | Show your skill levels, XP and power level. |
-| `/mcnotify` | `/notify` | Toggle ability notifications. |
-| `/mcability` | — | Toggle whether right-clicking prepares your abilities. |
 
-MCMMO saves both choices in the player's profile across reconnects, restarts and reloads. `/notify` shares the same preference as `/mcnotify`. Staff changes made with `/mcability <player>` also persist.
+In `/mcmmo`, use **Notifications** to switch ability alerts on or off. Use **Abilities** to choose whether right-clicking prepares a tool ability. Each button updates its own lore silently. MCMMO saves both choices in the player's profile across reconnects, restarts and reloads.
 
-- `Abilities.Notifications` defaults to `true`. It controls ability alerts for players who have never used `/mcnotify`. Changing it preserves each player's explicit choice.
+- `Abilities.Notifications` defaults to `true`. It controls ability alerts for players who have never changed the Notifications setting. Changing it preserves each player's explicit choice.
 - `Abilities.Messages` controls the separate messages for preparing and lowering tools.
 - Ability preparation starts enabled for each player. `Abilities.Enabled` still controls whether the server allows abilities. Skill unlocks and permissions still apply.
 
@@ -64,15 +65,16 @@ Without MineageCombat, MCMMO uses its own teleport rules. If MineageCombat is en
 
 ### Staff commands
 
-Grant only the actions a staff member needs. Operators receive the standard staff commands by default. The `mcmmo.admin` group covers conversion and XP rates only. See the [permission reference](docs/permissions.md) for individual actions.
+Grant only the actions a staff member needs. Operators receive the standard staff commands by default. The `mcmmo.admin` group covers credit grants and deductions, database conversion and XP rates. See the [permission reference](docs/permissions.md) for individual actions.
 
 | Command | Permission or group | Description |
 | --- | --- | --- |
+| `/credits give <player> <amount>` | `mcmmo.admin` | Add credits to an existing player account. |
+| `/credits take <player> <amount>` | `mcmmo.admin` | Remove credits up to the player's current balance. |
 | `/addlevels [player] <skill> <levels>` | `mcmmo.commands.addlevels` | Add skill levels. |
 | `/addxp [player] <skill> <xp>` | `mcmmo.commands.addxp` | Award skill XP. |
 | `/mmoedit [player] <skill> <level>` | `mcmmo.commands.mmoedit` | Set a skill level. |
 | `/skillreset [player] <skill>` | `mcmmo.commands.skillreset.all` | Reset one skill or all skills. This group includes other players. |
-| `/mcability <player>` | `mcmmo.commands.mcability.others` | Toggle another player's ability preparation. |
 | `/mcrefresh [player]` | `mcmmo.commands.mcrefresh` | Refresh ability cooldowns. |
 | `/mcgod [player]` | `mcmmo.commands.mcgod` | Toggle god mode. |
 | `/adminchat [message]` | `mcmmo.chat.adminchat` | Toggle staff chat or send a message with `/ac` or `/a`. |
@@ -93,17 +95,37 @@ For commands with an optional player target, grant the matching `.others` permis
 
 MCMMO can read a player's balance and check available funds through Vault 1.7.4 and an economy provider such as EssentialsX. Vault is optional for MCMMO. The plugin checks the active economy on demand so a provider can finish enabling after MCMMO starts. If no provider or account is available, the balance stays unavailable.
 
-The built-in connection is read-only. It never charges players. The base `/mcmmo` command remains silent. The separate GuiRedeemMCMMO shop still handles purchases and level credits.
+Players can buy a skill once from their personal Vault balance. Redeeming levels uses only MCMMO credits. Purchased skills remain usable if the economy goes offline.
+
+## Credits
+
+Open `/mcmmo` and click an unlocked skill. After the `messages.Redeem` prompt, type a positive whole number in chat. One credit adds one level. For example, typing `7` adds seven levels and deducts seven credits. The reply stays out of public chat. Type `cancel` to exit or wait 60 seconds. Invalid text leaves the prompt open. Insufficient credits or a request exceeding a skill or power cap cancels the entire request. Existing XP is preserved.
+
+Edit [Credits.yml](src/main/resources/Credits.yml) for the 54-slot layout, item names, glow, lore and credit messages. Slots start at 0. Lore uses `%credits%` and `%cap%`. The default `/stats` is literal text. Use `%level%` to display a current level. Under `Toggles`, `AbilityNotify` and `AbilityUse` control the two preference buttons. You can move either button by changing its `Slot`. The `%status%` placeholder shows the next action using `messages.Enable` or `messages.Disable`.
+
+Players start at zero. Operators, console and staff with `mcmmo.admin` can grant and deduct credits. Name-based commands accept exact names with existing MCMMO profiles, including offline players. Transfers and grants require positive whole numbers. Optional PvP head rewards credit the same account once per head.
+
+Redemption and `/credits pay`, `give` and `take` use the same amount checks. Text and mixed entries like `12abc` use `messages.MustBeNumber`. Zero, negative numbers, decimals and numbers above the supported range use `messages.NumberInteger`. Both messages come from `Credits.yml` and appear without a prefix. Players can retry an invalid redemption amount in the same chat prompt.
+
+Set `messages.Prefix` in `Credits.yml` for `MaxLevel`, `Redeem`, `CreditTaken`, `CreditsTaken`, `CreditsBalance`, `OthersBalance` and `Locked`. MCMMO adds one space after the prefix. Set `Prefix: ""` to disable it. Files without this entry keep their previous formatting. Other credit messages and item lore stay unprefixed. The global prefix in `lang.yml` does not apply to credits.
+
+MCMMO creates `plugins/MCMMO/Credits.yml` once. After editing it, restart the server. Invalid settings leave the file intact and disable credits until corrected. Balances are stored by UUID in `plugins/MCMMO/credits.db` on this server, even when the skill database is remote. Back up the database alongside the skill data while the server is stopped. Previous external credit balances and purchases are not imported. Disable any separate handler for `/credits` before switching.
+
+MCMMO records a reservation before applying levels. If a crash interrupts the profile save, startup logs the UUID, skill, previous level and amount. Check the player's saved profile and backups before adjusting the account. The outstanding reservation blocks additional redemptions for that player until resolved.
 
 ## Skill unlocks
 
-With `Skill_Unlocks.Enabled` set to `true`, players can buy access through `/redeem` or receive an unlock from a rank. The purchase menu comes from **GuiRedeemMCMMO 1.0.0**, which requires Vault and an economy provider. Operators bypass purchases automatically.
+With `Skill_Unlocks.Enabled` set to `true` (the default), MCMMO checks previous purchases and `mcmmo.unlock.<skill>`. Operators bypass this check. Set the option to `false` to skip the unlock check for everyone. Standard skill permissions still apply in both cases.
 
-### Upgrading skill permissions
+Edit the top-level `Prices` section of [Credits.yml](src/main/resources/Credits.yml) and restart. The nine prices in the bundled file are $25,000 each. Enter a positive whole number of dollars for each skill you want to sell. For example, `Prices.Mining` controls Mining. A missing price or a value of zero keeps that skill off sale. An older file without a `Prices` section keeps all purchases off. Changing or removing a price leaves earlier purchases intact.
 
-1. If you use the shop, check its skill list before enabling purchases. Keep `plugins/GuiRedeemMCMMO/purchases.ledger` so players regain their purchases at login.
-2. Update manual grants and denials for players and ranks to the `mcmmo.unlock.<skill>` permissions below. Review `mcmmo.*` grants, since some permissions plugins expand them to include every unlock.
-3. Keep existing skill and command permissions. For example, `mcmmo.unlock.mining` bypasses the purchase, `mcmmo.skills.mining` grants access to the skill, and `mcmmo.commands.mining` controls the `/mining` command.
+All locked skill icons use `LockedSkills.Lore` from `Credits.yml`. Keep `%price%` there so players can see and pay the price for each skill. The shop hides the default buy action for skills that are off sale. Each unlocked icon uses its own `Skills.<skill>.Lore`.
+
+Click **Buy** once to purchase a locked skill at its displayed price. The shop stays open. When Vault confirms the withdrawal and MCMMO saves the purchase, that slot switches to its redemption lore. The next click on it starts the usual chat prompt for assigning credits. If the player has insufficient funds, the skill stays locked and the player receives `messages.InsufficientFunds`. Buying access preserves the player's skill level, XP and credits. Operators and players with an unlock permission skip the charge.
+
+MCMMO stores purchases by UUID and skill in `credits.db`. If a provider reports an uncertain withdrawal, the pending record blocks another charge for that skill. Check the startup warning against the economy records before making adjustments.
+
+For example, `mcmmo.unlock.mining` unlocks Mining, `mcmmo.skills.mining` grants access to the skill and `mcmmo.commands.mining` controls `/mining`. Review `mcmmo.*` grants because some permission plugins expand them to include every unlock.
 
 | Skill command | Unlock permission |
 | --- | --- |
@@ -133,6 +155,7 @@ The server stores its active files under `plugins/MCMMO/`. Restart after making 
 
 | File | What to edit |
 | --- | --- |
+| [Credits.yml](src/main/resources/Credits.yml) | Unlock prices, redemption menu, skill and toggle icons, lore and credit messages. |
 | [config.yml](src/main/resources/config.yml) | Skill caps, storage, unlocks, sounds and optional head rewards. |
 | [lang.yml](docs/lang.yml) | Player messages, item labels and command replies. The plugin updates older generated files on startup. Edit `MCMMO.NoPermission` for denials and `Commands.Help` for help text. |
 | [advanced.yml](src/main/resources/advanced.yml) | Ability mechanics and skill-specific settings. |
@@ -164,7 +187,7 @@ The five replies and labels below `Prefix` keep their own formatting. Version li
 
 Head reward names, lore and messages are under `Head_Rewards`. The admin chat prefix is under `Chat.AdminPrefix`. When creating the language file for the first time, MCMMO imports existing text from older configs. [Language file details](BACKPORT.md#editing-messages) cover upgrades and troubleshooting.
 
-Messages support `&` color codes. Keep numbered values such as `{0}` in translated messages. Head rewards use `%victim%` for the defeated player and `%credits%` for the reward amount. These tokens belong to MCMMO's message templates. Head rewards are off by default and use GuiRedeemMCMMO for credit payouts.
+Messages support `&` color codes. Keep numbered values such as `{0}` in translated messages. Head rewards use `%victim%` for the defeated player and `%credits%` for the reward amount. These tokens belong to MCMMO's message templates. Head rewards are off by default and deposit directly into the player's MCMMO credit balance.
 
 See the [configuration and compatibility guide](BACKPORT.md) for migration details, optional WorldGuard and Factions support, and potion examples.
 

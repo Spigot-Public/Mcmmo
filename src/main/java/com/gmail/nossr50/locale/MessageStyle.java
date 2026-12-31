@@ -4,12 +4,12 @@ import java.util.regex.Pattern;
 import org.bukkit.ChatColor;
 
 /** Prefix complete chat notifications once, never reusable labels, list entries, item data or logs. */
-final class MessageStyle {
+public final class MessageStyle {
     private static final Pattern OLD_PREFIX = Pattern.compile("^(?:§[0-9A-FK-OR])*\\[MCMMO\\]\\s*", Pattern.CASE_INSENSITIVE);
     private final String prefix;
     private final String visiblePrefix;
 
-    MessageStyle(String configured) {
+    public MessageStyle(String configured) {
         prefix = configured == null ? "" : configured.trim();
         visiblePrefix = ChatColor.stripColor(prefix).trim();
     }
@@ -18,7 +18,7 @@ final class MessageStyle {
         return notification(key) ? withPrefix(value) : value;
     }
 
-    String withPrefix(String value) {
+    public String withPrefix(String value) {
         if (value.isEmpty()) return value;
         String body = OLD_PREFIX.matcher(value.trim()).replaceFirst("");
         if (body.isEmpty() || visiblePrefix.isEmpty()) return body;
@@ -50,11 +50,11 @@ final class MessageStyle {
     // Prefer explicit message families. Adding a label to lang.yml cannot change an item's identity.
     static boolean notification(String key) {
         if (key.startsWith("Commands.")) {
-            return key.startsWith("Commands.Ability.") || key.startsWith("Commands.AdminChat.")
+            return key.startsWith("Commands.AdminChat.")
                     || key.equals("Commands.ChildSkillUnsupported") || key.equals("Commands.Disabled")
                     || key.equals("Commands.Database.Cooldown") || key.equals("Commands.Database.Processing")
                     || key.startsWith("Commands.GodMode.") || key.startsWith("Commands.Healthbars.")
-                    || key.startsWith("Commands.Invalid") || key.startsWith("Commands.Notifications.")
+                    || key.startsWith("Commands.Invalid")
                     || key.startsWith("Commands.Reset.") || key.equals("Commands.Skill.Invalid")
                     || key.startsWith("Commands.Scoreboard.") && !key.startsWith("Commands.Scoreboard.Help.")
                     || key.startsWith("Commands.addlevels.") || key.startsWith("Commands.addxp.")

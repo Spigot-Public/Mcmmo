@@ -59,7 +59,7 @@ public enum Diagnostic {
     // Heads
     HEADS_COOLDOWN_FAILED("Could not persist the victim's head cooldown. Skipping drop."),
     HEADS_ENABLE_FAILED("Could not enable MCMMO head rewards"),
-    HEADS_MISSING_PROVIDER("Head rewards require GuiRedeemMCMMO with credit voucher support. No heads will drop until it is available."),
+    HEADS_MISSING_PROVIDER("Head rewards require MCMMO credits. Correct the credit startup error and restart to enable drops."),
     HEADS_REDEEM_FAILED("Unable to redeem MCMMO head {0}"),
 
     // Import

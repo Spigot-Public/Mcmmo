@@ -257,7 +257,9 @@ public enum SkillType {
             return true;
         }
         if (!isChildSkill()) {
-            return player.hasPermission(unlockPermission);
+            if (player.hasPermission(unlockPermission)) return true;
+            return player instanceof Player && MCMMO.p != null && MCMMO.p.getCredits() != null
+                    && MCMMO.p.getCredits().owns(((Player) player).getUniqueId(), this);
         }
 
         // Parents come from child.yml. They are always primary skills.

@@ -1,13 +1,14 @@
 package com.gmail.nossr50.skills.heads;
 
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
@@ -33,17 +34,18 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.SkillType;
+import com.gmail.nossr50.credits.Credits;
 import com.gmail.nossr50.locale.Diagnostic;
+import com.gmail.nossr50.plugin.MCMMO;
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.util.Misc;
 import com.gmail.nossr50.util.player.UserManager;
 
-/** Optional, non-destructive PvP rewards. All access runs on the server thread. */
+/** Optional, non-destructive PvP rewards. Player and inventory access runs on the server thread. */
 public final class HeadRewards implements Listener {
     private final JavaPlugin plugin;
     private final ConfigurationSection config;
@@ -52,13 +54,17 @@ public final class HeadRewards implements Listener {
     private double percentage;
     private double chance;
     private long cooldown;
-    private boolean warned;
+    private final Set<UUID> claiming = new HashSet<>();
 
     public HeadRewards(JavaPlugin plugin) {
         this.plugin = plugin;
         this.folder = plugin.getDataFolder().toPath().resolve("head-rewards");
         this.config = plugin.getConfig().getConfigurationSection("Head_Rewards");
         if (config == null || !config.getBoolean("Enabled", false)) {
+            return;
+        }
+        if (MCMMO.p.getCredits() == null) {
+            plugin.getLogger().warning(Diagnostic.HEADS_MISSING_PROVIDER.text());
             return;
         }
         try {
@@ -147,7 +153,7 @@ public final class HeadRewards implements Listener {
             return;
         }
         int amount = credits(victim);
-        if (amount <= 0 || provider() == null) {
+        if (amount <= 0) {
             return;
         }
         try {
@@ -231,27 +237,28 @@ public final class HeadRewards implements Listener {
             message(player, "Own_Head", owner, voucher.credits);
             return;
         }
-        Plugin gui = provider();
-        if (gui != null) {
-            try {
-                Method used = gui.getClass().getMethod("hasAwardedHead", UUID.class);
-                if (Boolean.TRUE.equals(used.invoke(gui, voucher.id))) {
-                    message(player, "Invalid", owner, 0);
-                    return;
-                }
-                if (Boolean.TRUE.equals(awardMethod(gui).invoke(gui, player.getUniqueId(), voucher.credits, voucher.id))) {
-                    if (line.equals(marker(player.getItemInHand()))) {
-                        player.setItemInHand(null);
-                    }
-                    message(player, "Redeemed", owner, voucher.credits);
-                    return;
-                }
-            }
-            catch (ReflectiveOperationException | LinkageError e) {
-                plugin.getLogger().log(Level.WARNING, Diagnostic.HEADS_REDEEM_FAILED.format(voucher.id), e);
-            }
+        Credits credits = MCMMO.p.getCredits();
+        if (credits == null) {
+            message(player, "Unavailable", owner, voucher.credits);
+            return;
         }
-        message(player, "Unavailable", owner, voucher.credits);
+        if (!claiming.add(voucher.id)) return;
+        credits.awardHead(player, voucher.credits, voucher.id, paid -> {
+            claiming.remove(voucher.id);
+            if (!player.isOnline()) return;
+            if (!paid) {
+                message(player, "Invalid", owner, 0);
+                return;
+            }
+            // The player may have switched slots during the database write.
+            for (int slot = 0; slot < player.getInventory().getSize(); slot++) {
+                if (line.equals(marker(player.getInventory().getItem(slot)))) {
+                    player.getInventory().setItem(slot, null);
+                    break;
+                }
+            }
+            message(player, "Redeemed", owner, voucher.credits);
+        }, () -> claiming.remove(voucher.id));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -266,33 +273,6 @@ public final class HeadRewards implements Listener {
         if (marker(event.getItem()) != null) {
             event.setCancelled(true);
         }
-    }
-
-    private Method awardMethod(Plugin gui) throws NoSuchMethodException {
-        return gui.getClass().getMethod("awardHeadCredits", UUID.class, int.class, UUID.class);
-    }
-
-    // GuiRedeemMCMMO loads after MCMMO. Resolve lazily and check for both
-    // methods before issuing rewards so an older GUI cannot create dead items.
-    private Plugin provider() {
-        Plugin gui = plugin.getServer().getPluginManager().getPlugin("GuiRedeemMCMMO");
-        if (gui != null && gui.isEnabled()) {
-            try {
-                if (awardMethod(gui).getReturnType() == boolean.class
-                        && gui.getClass().getMethod("hasAwardedHead", UUID.class).getReturnType() == boolean.class) {
-                    warned = false;
-                    return gui;
-                }
-            }
-            catch (NoSuchMethodException | LinkageError ignored) {
-                // Report a missing or incompatible provider once below.
-            }
-        }
-        if (!warned) {
-            warned = true;
-            plugin.getLogger().warning(Diagnostic.HEADS_MISSING_PROVIDER.text());
-        }
-        return null;
     }
 
     private static String format(String text, String owner, int credits) {

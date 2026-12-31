@@ -2,8 +2,8 @@ package com.gmail.nossr50.database;
 
 /**
  * Reuse the retired HUD field to keep the 43-column account format.
- * Only tagged values are preferences. The two positions are /mcnotify and
- * /mcability, respectively, with '-' for players who still follow the default.
+ * The two positions store notifications and ability preparation.
+ * A dash means the player still follows the default.
  */
 final class FlatfilePreferences {
     static final int COLUMN = 33;

@@ -50,17 +50,9 @@ public class CommandDenialTest {
         assertEquals(Collections.singletonList("§cInsufficient permissions"), messages);
     }
 
-    @Test public void bareMcmmoIsSilentAndSuppressesBukkitUsage() {
-        McmmoCommand command = new McmmoCommand();
-        assertTrue(command.onCommand(sender, null, "mcmmo", new String[0]));
-        assertTrue(messages.isEmpty());
-
-        permissions.add(Permissions.PLAYER_COMMANDS);
-        permissions.add("mcmmo.commands.mcmmo.description");
-        permissions.add("mcmmo.showversion");
-        assertTrue(command.onCommand(sender, null, "mcmmo", new String[0]));
-        assertTrue(command.onCommand(sender, null, "mcmmo:mcmmo", new String[0]));
-        assertTrue(messages.isEmpty());
+    @Test public void menuRequiresAPlayerAndSuppressesBukkitUsage() {
+        assertTrue(new McmmoCommand().onCommand(sender, null, "mcmmo", new String[0]));
+        assertEquals(Collections.singletonList("§cThat is an in-game only command"), messages);
     }
 
     @Test public void partialGrantsUseOneDenialWithoutShowingHelpOrLoadingTargets() {
@@ -72,8 +64,6 @@ public class CommandDenialTest {
         }
         permissions.add("mcmmo.commands.mcrank");
         denied(new McrankCommand(), "AnotherPlayer");
-        permissions.add("mcmmo.commands.mcability");
-        denied(new McabilityCommand(), "AnotherPlayer");
     }
 
     @Test public void bukkitUsesTheSamePermissionForEveryRestrictedRoot() throws Exception {
@@ -87,8 +77,33 @@ public class CommandDenialTest {
             }
             assertEquals(new HashSet<>(Arrays.asList("mctop", "mcrank", "inspect", "mccooldown",
                     "mobhealth", "mcscoreboard")), restricted);
-            for (String name : new String[] {"mcmmo", "mcstats", "mcnotify", "mcability"}) {
+            for (String name : new String[] {"mcmmo", "credits", "mcstats"}) {
                 assertNull(name, description.getCommands().get(name).get("permission"));
+            }
+        }
+    }
+
+    @Test public void menuPreferencesHaveNoRegisteredCommandsAliasesOrPermissions() throws Exception {
+        try (InputStream input = getClass().getResourceAsStream("/plugin.yml")) {
+            Map<?, ?> descriptor = (Map<?, ?>) new Yaml(new SafeConstructor()).load(input);
+            Map<?, ?> commands = (Map<?, ?>) descriptor.get("commands");
+            Map<?, ?> nodes = (Map<?, ?>) descriptor.get("permissions");
+            for (String label : Arrays.asList("mcnotify", "notify", "mcability")) {
+                assertFalse(label, commands.containsKey(label));
+                for (Object command : commands.values()) {
+                    Object aliases = ((Map<?, ?>) command).get("aliases");
+                    if (aliases instanceof List) assertFalse(label, ((List<?>) aliases).contains(label));
+                    else assertFalse(label, label.equals(aliases));
+                }
+            }
+            for (String key : Arrays.asList("mcmmo.commands.mcability", "mcmmo.commands.mcability.others",
+                    "mcmmo.commands.mcnotify")) {
+                assertFalse(key, nodes.containsKey(key));
+                for (Object permission : nodes.values()) {
+                    if (!(permission instanceof Map)) continue;
+                    Object children = ((Map<?, ?>) permission).get("children");
+                    if (children instanceof Map) assertFalse(key, ((Map<?, ?>) children).containsKey(key));
+                }
             }
         }
     }
@@ -147,7 +162,6 @@ public class CommandDenialTest {
 
     @Test public void oneGrantWorksWithoutExpandingChildrenAndKeepsStaffChecks() {
         assertTrue(Permissions.mcmmoDescription(sender));
-        assertTrue(Permissions.mcability(sender));
         permissions.add("mcmmo.commands.player");
         assertTrue(Permissions.mcmmoHelp(sender));
         assertTrue(Permissions.mcrank(sender));
@@ -155,7 +169,6 @@ public class CommandDenialTest {
         assertFalse(Permissions.mcrankOthers(sender));
         assertFalse(Permissions.inspectHidden(sender));
         assertFalse(Permissions.adminChat(sender));
-        denied(new McabilityCommand(), "AnotherPlayer");
     }
 
     @Test public void toggleAndModifyGrantsAreIndependent() {
@@ -172,8 +185,7 @@ public class CommandDenialTest {
     }
 
     @Test public void playerOnlyCommandsUseOneSharedDenialFromConsole() {
-        for (CommandExecutor executor : Arrays.asList(new McnotifyCommand(), new McabilityCommand(),
-                new McstatsCommand(), new McscoreboardCommand(), new MccooldownCommand(),
+        for (CommandExecutor executor : Arrays.asList(new McstatsCommand(), new McscoreboardCommand(), new MccooldownCommand(),
                 new McgodCommand(), new McrefreshCommand(), new McrankCommand())) {
             gameOnly(executor);
         }
