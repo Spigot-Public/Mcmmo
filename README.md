@@ -72,7 +72,7 @@ Grant only the actions a staff member needs. Operators receive the standard staf
 | Command | Permission or group | Description |
 | --- | --- | --- |
 | `/credits give <player> <amount>` | `mcmmo.admin` | Add credits to an existing player account. |
-| `/credits take <player> <amount>` | `mcmmo.admin` | Remove credits up to the player's current balance. |
+| `/credits take <player> <amount>` | `mcmmo.admin` | Remove the requested amount. If the player has too few credits, the balance stays unchanged and the sender sees `messages.NoMoreCredits`. |
 | `/addlevels <player> <skill> <level>` | `mcmmo.commands.addlevels` | Add skill levels. |
 | `/addxp <player> <skill> <xp>` | `mcmmo.commands.addxp` | Award skill XP. |
 | `/mmoedit <player> <skill> <level>` | `mcmmo.commands.mmoedit` | Set a skill level. |
@@ -106,6 +106,8 @@ Open `/mcmmo` and click an unlocked skill. After the `messages.Redeem` prompt, t
 Edit [Credits.yml](src/main/resources/Credits.yml) for the 54-slot layout, item names, glow, lore and credit messages. Slots start at 0. Lore uses `%credits%` and `%cap%`. The default `/stats` is literal text. Use `%level%` to display a current level. Under `Toggles`, `AbilityNotify` and `AbilityUse` control the two preference buttons. You can move either button by changing its `Slot`. The `%status%` placeholder shows the next action using `messages.Enable` or `messages.Disable`.
 
 Players start at zero. Operators, console and staff with `mcmmo.admin` can grant and deduct credits. Name-based commands accept exact names with existing MCMMO profiles, including offline players. Transfers and grants require positive whole numbers. Optional PvP head rewards credit the same account once per head.
+
+Use `/credits pay <player> <amount>` to transfer credits. Omitting either argument shows the command usage. With both arguments present, entering your own name triggers `messages.CreditSelf` even if the amount is invalid. Tab completion excludes you from payment recipients. Staff can still use `give` and `take` on their own accounts.
 
 Redemption and `/credits pay`, `give` and `take` use the same amount checks. Text and mixed entries like `12abc` use `messages.MustBeNumber`. Zero, negative numbers, decimals and numbers above the supported range use `messages.NumberInteger`. Both messages come from `Credits.yml` and appear without a prefix. Players can retry an invalid redemption amount in the same chat prompt.
 

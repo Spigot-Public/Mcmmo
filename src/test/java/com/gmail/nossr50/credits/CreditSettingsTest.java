@@ -73,6 +73,27 @@ public class CreditSettingsTest {
                 settings.message("Redeem", "Alex", 1));
     }
 
+    @Test public void insufficientTargetCreditsHaveASeparateUnprefixedMessage() throws Exception {
+        String text = defaults();
+        CreditSettings settings = new CreditSettings(text, text);
+        String target = "§c§l[!] §cThe target has insufficient funds";
+        assertEquals(target, settings.message("NoMoreCredits", "Alex", 5));
+        assertEquals("§c§l[!] §cYou do not have sufficient funds", settings.message("InsufficientFunds", "Alex", 5));
+
+        CreditSettings older = new CreditSettings(text.replaceFirst("(?m)^  NoMoreCredits: .*\\n", ""), text);
+        assertEquals(target, older.message("NoMoreCredits", "Alex", 5));
+    }
+
+    @Test public void insufficientTargetMessageSupportsCustomTextOrSilence() throws Exception {
+        String text = defaults();
+        CreditSettings custom = new CreditSettings("messages:\n  Prefix: '&3[Server]'\n"
+                + "  NoMoreCredits: '&e%player% has fewer than %amount% credits'\n", text);
+        assertEquals("§eAlex has fewer than 5 credits", custom.message("NoMoreCredits", "Alex", 5));
+        CreditSettings muted = new CreditSettings("messages:\n  NoMoreCredits: ''\n", text);
+        assertEquals("", muted.message("NoMoreCredits", "Alex", 5));
+        reject("messages:\n  NoMoreCredits: false\n", "messages.NoMoreCredits");
+    }
+
     @Test public void onlyTheSevenSelectedCreditMessagesGetTheIndependentPrefix() throws Exception {
         String text = defaults();
         CreditSettings styled = new CreditSettings("messages:\n  Prefix: '  &5[Credits]   '\n", text);

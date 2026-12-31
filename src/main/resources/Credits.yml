@@ -212,5 +212,6 @@ messages:
   CreditsRemoved: "&8&l- &c%Amount% MCMMO Credits"
   CreditsBalance: "&f%credits% Credits"
   OthersBalance: "&a%Player% &fhas %credits% credits"
+  NoMoreCredits: "&c&l[!] &cThe target has insufficient funds"
   InsufficientFunds: "&c&l[!] &cYou do not have sufficient funds"
   Locked: "&cThat skill is currently locked"

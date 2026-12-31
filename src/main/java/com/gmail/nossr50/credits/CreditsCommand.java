@@ -61,24 +61,39 @@ final class CreditsCommand implements TabExecutor {
         }
         String verb = args[0].toLowerCase(Locale.ROOT);
         boolean staff = verb.equals("give") || verb.equals("take");
+        boolean pay = verb.equals("pay");
         if (staff && !admin(sender)) {
             CommandMessages.noPermission(sender);
             return true;
         }
-        boolean transaction = staff || verb.equals("pay");
-        if (!transaction && args.length == 1) {
+        if (!staff && !pay) {
+            if (args.length != 1 || args[0].trim().isEmpty()) {
+                usage(sender, "<player>");
+                if (sender instanceof Player) {
+                    usage(sender, admin(sender) ? "<pay,give,take>" : "pay", "<player>", "<amount>");
+                } else if (admin(sender)) {
+                    usage(sender, "<give,take>", "<player>", "<amount>");
+                }
+                return true;
+            }
             verb = "view";
-        } else if (!transaction || args.length != 3) {
-            usage(sender, staff ? verb : "pay");
+        } else if (args.length != 3 || args[1].trim().isEmpty() || args[2].trim().isEmpty()) {
+            usage(sender, verb, "<player>", "<amount>");
             return true;
         }
-        if (verb.equals("pay") && CommandTarget.self(sender) == null) return true;
+        String name = args.length == 1 ? args[0] : args[1];
         long count = args.length == 3 ? amount(args[2]) : 0;
+        // Reject an explicit self-payment before amount errors or a database lookup.
+        // CreditStore still checks the account UUID when the transaction runs.
+        if (pay && sender instanceof Player && sender.getName().equalsIgnoreCase(name)) {
+            settings.send(sender, "CreditSelf", sender.getName(), count);
+            return true;
+        }
+        if (pay && CommandTarget.self(sender) == null) return true;
         if (args.length == 3 && count <= 0) {
             settings.send(sender, amountError(args[2]), "", 0);
             return true;
         }
-        String name = args.length == 1 ? args[0] : args[1];
         if (DatabaseConversionTask.inProgress()) {
             String message = LocaleLoader.getUnprefixedString("Commands.Database.Processing");
             if (!message.isEmpty()) sender.sendMessage(message);
@@ -134,15 +149,21 @@ final class CreditsCommand implements TabExecutor {
             switch (verb) {
                 case "pay": store.pay(payer, target, count); action = "Sent"; break;
                 case "give": store.give(target, count); action = "Given"; break;
-                case "take": store.take(target, count); action = "Taken"; break;
+                case "take":
+                    try {
+                        store.take(target, count);
+                    } catch (CreditStore.Rejected rejected) {
+                        if (rejected.reason() != CreditStore.Reason.INSUFFICIENT) throw rejected;
+                        return () -> reply(sender, "NoMoreCredits", name, count);
+                    }
+                    action = "Taken";
+                    break;
                 default:
                     long balance = store.balance(target);
-                    return () -> settings.send(sender, verb.equals("self") ? "CreditsBalance" : "OthersBalance", name, balance);
+                    return () -> reply(sender, verb.equals("self") ? "CreditsBalance" : "OthersBalance", name, balance);
             }
             return () -> {
-                if (!(sender instanceof Player) || ((Player) sender).isOnline()) {
-                    settings.send(sender, (count == 1 ? "Credit" : "Credits") + action, name, count);
-                }
+                reply(sender, (count == 1 ? "Credit" : "Credits") + action, name, count);
                 Player recipient = MCMMO.p.getServer().getPlayer(target);
                 if (recipient != null) settings.send(recipient, verb.equals("take") ? "CreditsRemoved" : "CreditsAdded",
                         sender.getName(), count);
@@ -150,8 +171,14 @@ final class CreditsCommand implements TabExecutor {
         });
     }
 
-    private static void usage(CommandSender sender, String verb) {
-        String message = CommandMessages.usage("credits", verb, "<player>", "<amount>");
+    private void reply(CommandSender sender, String key, String player, long amount) {
+        if (!(sender instanceof Player) || ((Player) sender).isOnline()) {
+            settings.send(sender, key, player, amount);
+        }
+    }
+
+    private static void usage(CommandSender sender, String... arguments) {
+        String message = CommandMessages.usage("credits", arguments);
         if (!message.isEmpty()) sender.sendMessage(message);
     }
 
@@ -159,13 +186,15 @@ final class CreditsCommand implements TabExecutor {
         if (args.length < 1 || args.length > 2) return Collections.emptyList();
         List<String> options = CommandUtils.getOnlinePlayerNames(sender);
         if (args.length == 1) {
-            options.add("pay");
+            if (sender instanceof Player) options.add("pay");
             if (admin(sender)) {
                 options.add("give");
                 options.add("take");
             }
-        } else if (!args[0].equalsIgnoreCase("pay")
-                && !(admin(sender) && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("take")))) {
+        } else if (args[0].equalsIgnoreCase("pay")) {
+            if (!(sender instanceof Player)) return Collections.emptyList();
+            options.remove(sender.getName());
+        } else if (!(admin(sender) && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("take")))) {
             return Collections.emptyList();
         }
         return StringUtil.copyPartialMatches(args[args.length - 1], options, new ArrayList<String>());
