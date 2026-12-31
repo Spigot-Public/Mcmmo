@@ -1,5 +1,6 @@
 package com.gmail.nossr50.credits;
 
+import com.gmail.nossr50.datatypes.skills.SkillType;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -170,7 +171,15 @@ final class CreditTasks implements AutoCloseable {
     void reserve(Player player, String skill, int before, int amount, Runnable next, Runnable failed) {
         UUID id = player.getUniqueId();
         submit(player, db -> {
-            db.reserve(id, skill, before, amount);
+            try {
+                db.reserve(id, skill, before, amount);
+            } catch (CreditStore.Rejected rejection) {
+                return () -> {
+                    failed.run();
+                    if (player.isOnline()) settings.skillMessage(player, message(rejection.reason()),
+                            SkillType.valueOf(skill), amount, 0);
+                };
+            }
             undelivered.add(id);
             return () -> {
                 undelivered.remove(id);

@@ -156,9 +156,7 @@ final class SkillPurchases {
                 if (paid && plugin.getServer().getPlayer(id) != null) remember(id, skills);
                 finished.accept(balance);
                 if (payment == Payment.INSUFFICIENT && current(player)) {
-                    String text = settings.message("InsufficientFunds", player.getName(), price)
-                            .replace("%skill%", skill.getName()).replace("%price%", format(price));
-                    if (!text.isEmpty()) player.sendMessage(text);
+                    settings.skillMessage(player, "InsufficientFunds", skill, price, price);
                 }
             };
         }, failed);

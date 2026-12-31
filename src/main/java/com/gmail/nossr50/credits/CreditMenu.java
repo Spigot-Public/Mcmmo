@@ -6,7 +6,6 @@ import com.gmail.nossr50.util.commands.CommandUtils;
 import com.gmail.nossr50.util.player.UserManager;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -73,8 +72,7 @@ final class CreditMenu implements Listener {
     private final String title;
     private final String enable;
     private final String disable;
-    private final Lore lockedLore;
-    private final boolean displaysPrice;
+    private final List<String> lockedLines;
     private final Icon filler;
     private final Icon[] slots;
     private boolean stopped;
@@ -82,7 +80,7 @@ final class CreditMenu implements Listener {
     CreditMenu(JavaPlugin plugin, YamlConfiguration values, Actions actions) {
         this.plugin = plugin;
         this.actions = actions;
-        title = color(text(values, "MCMMOInventory.Title"));
+        title = text(values, "MCMMOInventory.Title");
         int size = values.getInt("MCMMOInventory.Size");
         if (!values.isInt("MCMMOInventory.Size") || size < 9 || size > 54 || size % 9 != 0) {
             throw new IllegalArgumentException("MCMMOInventory.Size must be a multiple of 9 between 9 and 54");
@@ -93,8 +91,7 @@ final class CreditMenu implements Listener {
         if (!values.isConfigurationSection("LockedSkills") || !values.isList("LockedSkills.Lore")) {
             throw new IllegalArgumentException("Expected a list at LockedSkills.Lore");
         }
-        lockedLore = new Lore(values.getStringList("LockedSkills.Lore"));
-        displaysPrice = lockedLore.lines.stream().anyMatch(line -> line.contains("%price%"));
+        lockedLines = values.getStringList("LockedSkills.Lore");
         filler = new Icon(values, "MCMMOInventory.DummyItem", null, null,
                 flag(values, "MCMMOInventory.DummyItem.Glow"));
         boolean glow = flag(values, "MCMMOInventory.Glow");
@@ -128,7 +125,7 @@ final class CreditMenu implements Listener {
 
     private static String text(YamlConfiguration values, String path) {
         if (!values.isString(path)) throw new IllegalArgumentException("Expected text at " + path);
-        return values.getString(path);
+        return CreditText.normalize(values.getString(path));
     }
 
     private static boolean flag(YamlConfiguration values, String path) {
@@ -145,16 +142,12 @@ final class CreditMenu implements Listener {
         McMMOPlayer profile = CommandUtils.loadedPlayer(player, player);
         if (profile == null) return;
         View view = new View(player.getUniqueId(), slots.length, credits);
-        view.inventory = plugin.getServer().createInventory(view, slots.length, title);
-        ItemStack dummy = filler.item(filler.name, Collections.emptyList());
+        CreditText heading = genericText(profile, player, credits);
+        view.inventory = plugin.getServer().createInventory(view, slots.length, color(heading.render(title)));
         for (int slot = 0; slot < slots.length; slot++) {
-            if (slots[slot] == null) {
-                view.inventory.setItem(slot, dummy);
-            } else {
-                view.buttons[slot] = new Button();
-                render(player, profile, view, slot);
-            }
+            if (slots[slot] != null) view.buttons[slot] = new Button();
         }
+        renderButtons(player, view);
         player.openInventory(view.inventory);
         if (!active(player, view)) return;
         viewers.put(view.owner, view);
@@ -192,9 +185,12 @@ final class CreditMenu implements Listener {
     private boolean renderButtons(Player player, View view) {
         McMMOPlayer profile = UserManager.getPlayerIfLoaded(player);
         if (profile == null) return false;
-        boolean changed = false;
+        // All filler slots share one template. Rebuild the item once if its inputs changed.
+        boolean changed = view.filler.changed(filler.lore, profile, 0, 0, 0, view.credits);
+        ItemStack dummy = changed ? genericIcon(filler, profile, player, view.credits, "") : null;
         for (int slot = 0; slot < slots.length; slot++) {
             if (view.buttons[slot] != null) changed |= render(player, profile, view, slot);
+            else if (dummy != null) view.inventory.setItem(slot, dummy);
         }
         return changed;
     }
@@ -204,49 +200,55 @@ final class CreditMenu implements Listener {
         Button button = view.buttons[slot];
         if (icon.toggle != null) {
             boolean enabled = icon.toggle.enabled.test(profile);
-            if (!button.update(enabled ? 1 : 0, 0, 0, 0)) return false;
-            view.inventory.setItem(slot, toggleIcon(icon, enabled));
+            if (!button.changed(icon.lore, profile, enabled ? 1 : 0, 0, 0, view.credits)) return false;
+            view.inventory.setItem(slot, genericIcon(icon, profile, player, view.credits, enabled ? disable : enable));
             return true;
         }
         boolean unlocked = actions.unlocked(player, icon.skill);
-        long price = !unlocked && displaysPrice ? actions.price(player, icon.skill) : 0;
-        Lore lore = unlocked ? icon.lore : lockedLore;
+        Lore lore = unlocked ? icon.lore : icon.locked;
+        long price = !unlocked && lore.price ? actions.price(player, icon.skill) : 0;
         int level = lore.level ? profile.getSkillLevel(icon.skill) : 0;
         int cap = lore.cap ? icon.skill.getMaxLevel() : 0;
-        long balance = lore.credits ? view.credits : 0;
-        if (!button.update(unlocked ? REDEEM : price, level, cap, balance)) return false;
-        List<String> lines = skillLore(lore.lines, level, cap, balance, unlocked, price);
-        view.inventory.setItem(slot, icon.item(icon.name, lines));
+        if (!button.changed(lore, profile, unlocked ? REDEEM : price, level, cap, view.credits)) return false;
+        CreditText text = new CreditText(profile, player.getName(), view.credits, view.credits,
+                icon.skill, level, cap, price);
+        List<String> lines = skillLore(lore.lines, text, unlocked, price);
+        view.inventory.setItem(slot, icon.item(text.render(icon.name), lines));
         return true;
     }
 
     static List<String> skillLore(List<String> source, int level, int cap, long balance,
                                   boolean unlocked, long price) {
-        String cost = unlocked ? "" : SkillPurchases.format(price);
+        CreditText text = new CreditText(null, "", balance, balance, null, level, cap, unlocked ? 0 : price);
+        return skillLore(source, text, unlocked, price);
+    }
+
+    private static List<String> skillLore(List<String> source, CreditText text, boolean unlocked, long price) {
+        boolean offSale = unlocked || price <= 0;
         List<String> lines = new ArrayList<>(source.size());
         for (int i = 0; i < source.size(); i++) {
             String line = source.get(i);
-            if (line.contains("%price%")) {
-                // Removing the price between matching dividers should leave a single divider.
-                if (cost.isEmpty()) {
-                    if (i > 0 && i + 1 < source.size() && source.get(i - 1).equals(source.get(i + 1))) i++;
-                    continue;
-                }
-                line = line.replace("%price%", cost);
+            if (offSale && line.contains("%price%") && !line.replace("%price%", "").contains("%")) {
+                // Removing a price between matching dividers should leave one divider.
+                if (i > 0 && i + 1 < source.size() && source.get(i - 1).equals(source.get(i + 1))) i++;
+                continue;
             }
-            if (!unlocked && cost.isEmpty()
+            if (!unlocked && offSale
                     && ChatColor.stripColor(color(line)).trim().equalsIgnoreCase("Click to Buy")) continue;
-            lines.add(line.replace("%credits%", Long.toString(balance))
-                    .replace("%cap%", Integer.toString(cap)).replace("%level%", Integer.toString(level)));
+            lines.add(text.render(line));
         }
         return lines;
     }
 
-    private ItemStack toggleIcon(Icon icon, boolean current) {
-        String status = current ? disable : enable;
+    private static CreditText genericText(McMMOPlayer profile, Player player, long credits) {
+        return new CreditText(profile, player.getName(), credits, credits, null, -1, -1, 0);
+    }
+
+    private static ItemStack genericIcon(Icon icon, McMMOPlayer profile, Player player, long credits, String status) {
+        CreditText text = genericText(profile, player, credits);
         List<String> lore = new ArrayList<>(icon.lore.lines.size());
-        for (String line : icon.lore.lines) lore.add(line.replace("%status%", status));
-        return icon.item(icon.name.replace("%status%", status), lore);
+        for (String line : icon.lore.lines) lore.add(text.render(line.replace("%status%", status)));
+        return icon.item(text.render(icon.name.replace("%status%", status)), lore);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -360,6 +362,27 @@ final class CreditMenu implements Listener {
         private int level;
         private int cap;
 
+        private int[] otherSkills;
+
+        boolean changed(Lore lore, McMMOPlayer profile, long offer, int level, int cap, long credits) {
+            boolean changed = update(offer, level, cap, lore.credits ? credits : 0);
+            if (lore.references.length == 0) return changed;
+            int length = lore.references.length * 2;
+            if (otherSkills == null || otherSkills.length != length) {
+                otherSkills = new int[length];
+                changed = true;
+            }
+            int i = 0;
+            for (SkillType named : lore.references) {
+                int value = profile.getSkillLevel(named);
+                int limit = named.getMaxLevel();
+                changed |= otherSkills[i] != value || otherSkills[i + 1] != limit;
+                otherSkills[i++] = value;
+                otherSkills[i++] = limit;
+            }
+            return changed;
+        }
+
         boolean update(long offer, int level, int cap, long credits) {
             if (this.offer == offer && this.level == level && this.cap == cap && this.credits == credits) return false;
             if (this.offer != offer) changedPrice = this.offer != Long.MIN_VALUE && offer > 0;
@@ -380,18 +403,32 @@ final class CreditMenu implements Listener {
 
     private static final class Lore {
         final List<String> lines;
-        final boolean level, cap, credits;
-        Lore(List<String> lines) {
-            this.lines = lines;
-            level = lines.stream().anyMatch(line -> line.contains("%level%"));
-            cap = lines.stream().anyMatch(line -> line.contains("%cap%"));
-            credits = lines.stream().anyMatch(line -> line.contains("%credits%"));
+        final boolean level, cap, credits, price;
+        final SkillType[] references;
+
+        Lore(String name, List<String> source, boolean generic) {
+            lines = new ArrayList<>(source.size());
+            for (String line : source) lines.add(CreditText.normalize(line));
+            String fields = name + "\n" + String.join("\n", lines);
+            level = fields.contains("%level%");
+            cap = fields.contains("%cap%");
+            credits = fields.contains("%credits%") || fields.contains("%amount%");
+            price = fields.contains("%price%");
+            List<SkillType> named = new ArrayList<>();
+            for (SkillType skill : SkillType.NON_CHILD_SKILLS) {
+                String suffix = "_" + skill.name().toLowerCase(Locale.ROOT) + "%";
+                if ((generic && cap) || fields.contains("%level" + suffix) || fields.contains("%cap" + suffix)) {
+                    named.add(skill);
+                }
+            }
+            references = named.toArray(new SkillType[named.size()]);
         }
     }
 
     private static final class View implements InventoryHolder {
         final UUID owner;
         final Button[] buttons;
+        final Button filler = new Button();
         long credits;
         Inventory inventory;
         boolean pending;
@@ -405,12 +442,12 @@ final class CreditMenu implements Listener {
         @Override public Inventory getInventory() { return inventory; }
     }
 
-    private static final class Icon {
+    private final class Icon {
         final String path;
         final SkillType skill;
         final Toggle toggle;
         final String name;
-        final Lore lore;
+        final Lore lore, locked;
         final boolean glow;
         final Material type;
         final short data;
@@ -436,7 +473,9 @@ final class CreditMenu implements Listener {
             if (values.contains(path + ".Lore") && !values.isList(path + ".Lore")) {
                 throw new IllegalArgumentException("Expected a list at " + path + ".Lore");
             }
-            lore = new Lore(values.getStringList(path + ".Lore"));
+            String fields = toggle == null ? name : name + "\n" + enable + "\n" + disable;
+            lore = new Lore(fields, values.getStringList(path + ".Lore"), skill == null);
+            locked = skill == null ? null : new Lore(name, lockedLines, false);
         }
 
         ItemStack item(String display, List<String> lines) {

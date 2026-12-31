@@ -105,6 +105,19 @@ Open `/mcmmo` and click an unlocked skill. After the `messages.Redeem` prompt, t
 
 Edit [Credits.yml](src/main/resources/Credits.yml) for the 54-slot layout, item names, glow, lore and credit messages. Slots start at 0. The default lore shows `%credits%` and the current skill level alongside its cap using `%level%/%cap%` (for example, `125/2000`). The separate `/stats` line stays literal. Under `Toggles`, `AbilityNotify` and `AbilityUse` control the two preference buttons. You can move either button by changing its `Slot`. The `%status%` placeholder shows the next action using `messages.Enable` or `messages.Disable`.
 
+Placeholders in `Credits.yml` work in the inventory title, item names, lore, toggle labels, messages and their prefix. The title is set when the inventory opens. These tokens are case insensitive.
+
+| Placeholder | Value |
+| --- | --- |
+| `%level%`, `%cap%`, `%skill%` | Current level, configured maximum and name of the skill on the button or in the redemption prompt. |
+| `%level_mining%`, `%cap_mining%` | Mining level and cap anywhere in the menu or messages. Substitute any of the nine skill names. Use these in a title or button without a selected skill. |
+| `%player%` | Viewer in menus, player referenced by the message in chat. |
+| `%credits%`, `%amount%` | Available credits in the menu. During redemption, `%credits%` shows the balance and `%amount%` shows the requested amount. Credit command messages retain the original balance or transaction amount. |
+| `%price%` | Formatted cost of an available skill purchase. |
+| `%status%` | Configured enable or disable action on a toggle button. |
+
+For a title such as `Mining %level_mining%/%cap_mining%`, the level always belongs to the viewer. Without a selected skill, `%cap%` shows the common limit if all nine caps match. It shows a dash if they differ. Use `%level%/%cap%` on a skill. Older files containing `%level%/cap%` also work without being rewritten.
+
 The open menu updates `%credits%` as soon as a credit transaction succeeds. If several transactions finish together, it shows the latest balance. One shared task checks skill access, displayed levels, caps and toggle states every 20 server ticks (about one second at 20 TPS). It rebuilds only changed buttons, skips database reads during the check and stops when the last menu closes. The refresh interval is fixed in the plugin.
 
 If an open skill changes from **Redeem** to **Buy**, the next click only shows the new price. Click again to buy it. Skills already for sale when you open the menu still take one click.
@@ -127,7 +140,7 @@ With `Skill_Unlocks.Enabled` set to `true` (the default), MCMMO checks previous 
 
 Edit the top-level `Prices` section of [Credits.yml](src/main/resources/Credits.yml) and restart. The nine prices in the bundled file are $25,000 each. Enter a positive whole number of dollars for each skill you want to sell. For example, `Prices.Mining` controls Mining. A missing price or a value of zero keeps that skill off sale. An older file without a `Prices` section keeps all purchases off. Changing or removing a price leaves earlier purchases intact.
 
-All locked skill icons use `LockedSkills.Lore` from `Credits.yml`. Keep `%price%` there so players can see and pay the price for each skill. The shop hides the default buy action for skills that are off sale. Each unlocked icon uses its own `Skills.<skill>.Lore`.
+All locked skill icons use `LockedSkills.Lore` from `Credits.yml`. Keep `%price%` in the locked lore or skill item name so players can see the price before buying. The shop hides the default buy action for skills that are off sale. Each unlocked icon uses its own `Skills.<skill>.Lore`.
 
 Click **Buy** once to purchase a locked skill at its displayed price. The shop stays open. When Vault confirms the withdrawal and MCMMO saves the purchase, that slot switches to its redemption lore. The next click on it starts the usual chat prompt for assigning credits. If the player has insufficient funds, the skill stays locked and the player receives `messages.InsufficientFunds`. Buying access preserves the player's skill level, XP and credits. Operators and players with an unlock permission skip the charge.
 

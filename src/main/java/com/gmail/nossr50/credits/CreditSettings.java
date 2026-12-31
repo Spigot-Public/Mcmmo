@@ -1,6 +1,9 @@
 package com.gmail.nossr50.credits;
 
+import com.gmail.nossr50.datatypes.player.McMMOPlayer;
+import com.gmail.nossr50.datatypes.skills.SkillType;
 import com.gmail.nossr50.locale.MessageStyle;
+import com.gmail.nossr50.util.player.UserManager;
 import com.gmail.nossr50.util.SafeFiles;
 import com.google.common.io.ByteStreams;
 import java.io.IOException;
@@ -10,10 +13,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.UUID;
 import java.util.Set;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -27,7 +34,10 @@ import org.yaml.snakeyaml.nodes.ScalarNode;
 final class CreditSettings {
     static final String FILE = "Credits.yml";
     private final YamlConfiguration values;
-    private final MessageStyle style;
+    private final String prefix;
+    private final Map<String, String> messages = new HashMap<>();
+    // Redemption prompts outlive the open inventory. Retain only online viewers' snapshots.
+    private final Map<UUID, Long> balances = new HashMap<>();
 
     static CreditSettings load(JavaPlugin plugin) throws IOException, InvalidConfigurationException {
         Path file = plugin.getDataFolder().toPath().resolve(FILE);
@@ -57,7 +67,7 @@ final class CreditSettings {
             }
         }
         // Read only the local prefix. Existing files without it keep their original messages.
-        style = new MessageStyle(ChatColor.translateAlternateColorCodes('&', values.getString("messages.Prefix", "")));
+        prefix = CreditText.normalize(values.getString("messages.Prefix", ""));
         // Never inherit a sale from the bundled file. An omitted skill stays off sale.
         base.set("Prices", null);
         values.setDefaults(base);
@@ -80,15 +90,25 @@ final class CreditSettings {
 
     YamlConfiguration values() { return values; }
 
+    void opened(UUID id, long balance) { balances.put(id, balance); }
+    void balanceChanged(UUID id, long balance) { balances.replace(id, balance); }
+    void forget(UUID id) { balances.remove(id); }
+
     String message(String key, String player, long amount) {
-        String text = values.getString("messages." + key);
-        if (text == null && "Unavailable".equals(key)) text = "&cCredits are currently unavailable";
-        if (text == null || text.trim().isEmpty()) return "";
-        String number = Long.toString(amount);
-        String rendered = ChatColor.translateAlternateColorCodes('&', text
-                .replace("%player%", player).replace("%Player%", player)
-                .replace("%amount%", number).replace("%Amount%", number)
-                .replace("%credits%", number).replace("%Credits%", number));
+        return message(key, new CreditText(null, player, amount, amount, null, -1, -1, 0));
+    }
+
+    private String template(String key) {
+        return messages.computeIfAbsent(key, name -> {
+            String text = values.getString("messages." + name);
+            if (text == null && "Unavailable".equals(name)) text = "&cCredits are currently unavailable";
+            return text == null ? "" : CreditText.normalize(text);
+        });
+    }
+
+    String message(String key, CreditText context) {
+        String rendered = ChatColor.translateAlternateColorCodes('&', context.render(template(key)));
+        if (rendered.trim().isEmpty()) return "";
         switch (key) {
             case "MaxLevel":
             case "Redeem":
@@ -97,14 +117,32 @@ final class CreditSettings {
             case "CreditsBalance":
             case "OthersBalance":
             case "Locked":
-                return style.withPrefix(rendered);
+                String label = ChatColor.translateAlternateColorCodes('&', context.render(prefix));
+                return new MessageStyle(label).withPrefix(rendered);
             default:
                 return rendered;
         }
     }
 
     void send(CommandSender audience, String key, String player, long amount) {
-        String text = message(key, player, amount);
+        send(audience, key, player, amount, null, 0);
+    }
+
+    void skillMessage(Player player, String key, SkillType skill, long amount, long price) {
+        send(player, key, player.getName(), amount, skill, price);
+    }
+
+    private void send(CommandSender audience, String key, String player, long amount, SkillType skill, long price) {
+        Player viewer = audience instanceof Player ? (Player) audience : null;
+        boolean needsProfile = skill != null || template(key).contains("%level_") || prefix.contains("%level_");
+        McMMOPlayer profile = viewer != null && needsProfile ? UserManager.getPlayerIfLoaded(viewer) : null;
+        // Command replies keep the balance/transaction arguments of the original messages.
+        long credits = skill == null ? amount : balances.getOrDefault(viewer.getUniqueId(), 0L);
+        int level = skill == null || profile == null ? -1 : profile.getSkillLevel(skill);
+        int cap = skill == null ? -1 : skill.getMaxLevel();
+        CreditText context = new CreditText(profile, player.isEmpty() ? audience.getName() : player,
+                credits, amount, skill, level, cap, price);
+        String text = message(key, context);
         if (!text.isEmpty()) audience.sendMessage(text);
     }
 }

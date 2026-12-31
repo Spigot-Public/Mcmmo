@@ -56,7 +56,10 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
         settings = CreditSettings.load(plugin);
         menu = new CreditMenu(plugin, settings.values(), this);
         CreditStore db = new CreditStore(plugin.getDataFolder().toPath().resolve("credits.db"));
-        tasks = new CreditTasks(plugin, settings, db, menu::balanceChanged);
+        tasks = new CreditTasks(plugin, settings, db, (id, balance) -> {
+            settings.balanceChanged(id, balance);
+            menu.balanceChanged(id, balance);
+        });
         try {
             purchases = new SkillPurchases(plugin, settings, tasks);
             for (String record : db.pending()) {
@@ -120,6 +123,7 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
                 if (player.isOnline() && UserManager.getPlayerIfLoaded(player) == target.online()
                         && !busy.contains(id) && (!deferred || inventoryFree(player))) {
                     purchases.remember(id, owned);
+                    settings.opened(id, balance);
                     menu.open(player, balance);
                 }
             };
@@ -142,7 +146,7 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
                               Consumer<Long> finished) {
         UUID id = player.getUniqueId();
         if (offer <= 0 || purchases.price(player, skill) != offer) {
-            if (!unlocked(player, skill)) settings.send(player, "Locked", "", 0);
+            if (!unlocked(player, skill)) settings.skillMessage(player, "Locked", skill, 0, 0);
             finished.accept(null);
             return;
         }
@@ -161,22 +165,22 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
         McMMOPlayer user = UserManager.getPlayerIfLoaded(player);
         if (user == null || !player.isOnline() || skill.isChildSkill()) return;
         if (busy.contains(id)) {
-            settings.send(player, "Pending", "", 0);
+            settings.skillMessage(player, "Pending", skill, 0, 0);
             return;
         }
         if (!unlocked(player, skill)) {
-            settings.send(player, "Locked", "", 0);
+            settings.skillMessage(player, "Locked", skill, 0, 0);
             return;
         }
         if (!fits(user, skill, 1)) {
-            settings.send(player, "MaxLevel", "", 0);
+            settings.skillMessage(player, "MaxLevel", skill, 0, 0);
             return;
         }
         Prompt prompt = new Prompt(skill);
         prompts.put(id, prompt);
-        settings.send(player, "Redeem", player.getName(), 0);
+        settings.skillMessage(player, "Redeem", skill, 0, 0);
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (prompts.remove(id, prompt) && player.isOnline()) settings.send(player, "Cancelled", "", 0);
+            if (prompts.remove(id, prompt) && player.isOnline()) settings.skillMessage(player, "Cancelled", prompt.skill, 0, 0);
         }, 1200L);
     }
 
@@ -206,13 +210,13 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
             if (prompts.get(id) != prompt || !player.isOnline()) return;
             if (text.equalsIgnoreCase("cancel")) {
                 prompts.remove(id, prompt);
-                settings.send(player, "Cancelled", "", 0);
+                settings.skillMessage(player, "Cancelled", prompt.skill, 0, 0);
                 return;
             }
             long count = CreditsCommand.amount(text);
             if (count <= 0) {
                 prompt.claimed.set(false);
-                settings.send(player, CreditsCommand.amountError(text), "", 0);
+                settings.skillMessage(player, CreditsCommand.amountError(text), prompt.skill, 0, 0);
                 return;
             }
             prompts.remove(id, prompt);
@@ -224,15 +228,15 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
         UUID id = player.getUniqueId();
         McMMOPlayer user = UserManager.getPlayerIfLoaded(player);
         if (user == null || !unlocked(player, skill)) {
-            settings.send(player, "Locked", "", 0);
+            settings.skillMessage(player, "Locked", skill, amount, 0);
             return;
         }
         if (!fits(user, skill, amount)) {
-            settings.send(player, "MaxLevel", "", 0);
+            settings.skillMessage(player, "MaxLevel", skill, amount, 0);
             return;
         }
         if (!busy.add(id)) {
-            settings.send(player, "Pending", "", 0);
+            settings.skillMessage(player, "Pending", skill, amount, 0);
             return;
         }
         int before = user.getSkillLevel(skill);
@@ -245,7 +249,7 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
                     applied = apply(user, skill, before, count);
                 }
             } finally {
-                settle(player, user.getProfile(), count, applied);
+                settle(player, user.getProfile(), skill, count, applied);
             }
         }, () -> finishOperation(id));
     }
@@ -268,7 +272,7 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
         }
     }
 
-    private void settle(Player player, PlayerProfile profile, int count, boolean applied) {
+    private void settle(Player player, PlayerProfile profile, SkillType skill, int count, boolean applied) {
         UUID id = player.getUniqueId();
         tasks.settle(player, db -> {
             // Never refund an ambiguous save. A pending reservation prevents a second spend.
@@ -276,7 +280,7 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
             db.finish(id, applied);
             return () -> {
                 finishOperation(id);
-                if (player.isOnline()) settings.send(player, applied ? "CreditsRemoved" : "Cancelled", player.getName(), count);
+                if (player.isOnline()) settings.skillMessage(player, applied ? "CreditsRemoved" : "Cancelled", skill, count, 0);
             };
         }, () -> finishOperation(id));
     }
@@ -286,6 +290,7 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
+        settings.forget(event.getPlayer().getUniqueId());
         menu.forget(event.getPlayer().getUniqueId());
         purchases.forget(event.getPlayer().getUniqueId());
         prompts.remove(event.getPlayer().getUniqueId());
