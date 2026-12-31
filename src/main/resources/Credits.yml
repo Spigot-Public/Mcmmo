@@ -63,7 +63,7 @@ Skills:
       - ''
       - '&8&m--------------------'
       - '&7Credits: &f%credits%'
-      - '&7Level Cap: &f%cap%'
+      - '&7Level: &f%level%/%cap%'
       - '&8&m--------------------'
       - '&f&lClick to &a&l&nRedeem'
   WoodCutting:
@@ -78,7 +78,7 @@ Skills:
       - ''
       - '&8&m--------------------'
       - '&7Credits: &f%credits%'
-      - '&7Level Cap: &f%cap%'
+      - '&7Level: &f%level%/%cap%'
       - '&8&m--------------------'
       - '&f&lClick to &a&l&nRedeem'
   Herbalism:
@@ -93,7 +93,7 @@ Skills:
       - ''
       - '&8&m--------------------'
       - '&7Credits: &f%credits%'
-      - '&7Level Cap: &f%cap%'
+      - '&7Level: &f%level%/%cap%'
       - '&8&m--------------------'
       - '&f&lClick to &a&l&nRedeem'
   Fishing:
@@ -108,7 +108,7 @@ Skills:
       - ''
       - '&8&m--------------------'
       - '&7Credits: &f%credits%'
-      - '&7Level Cap: &f%cap%'
+      - '&7Level: &f%level%/%cap%'
       - '&8&m--------------------'
       - '&f&lClick to &a&l&nRedeem'
   Excavation:
@@ -123,7 +123,7 @@ Skills:
       - ''
       - '&8&m--------------------'
       - '&7Credits: &f%credits%'
-      - '&7Level Cap: &f%cap%'
+      - '&7Level: &f%level%/%cap%'
       - '&8&m--------------------'
       - '&f&lClick to &a&l&nRedeem'
   Acrobatics:
@@ -138,7 +138,7 @@ Skills:
       - ''
       - '&8&m--------------------'
       - '&7Credits: &f%credits%'
-      - '&7Level Cap: &f%cap%'
+      - '&7Level: &f%level%/%cap%'
       - '&8&m--------------------'
       - '&f&lClick to &a&l&nRedeem'
   Taming:
@@ -153,7 +153,7 @@ Skills:
       - ''
       - '&8&m--------------------'
       - '&7Credits: &f%credits%'
-      - '&7Level Cap: &f%cap%'
+      - '&7Level: &f%level%/%cap%'
       - '&8&m--------------------'
       - '&f&lClick to &a&l&nRedeem'
   Repair:
@@ -168,7 +168,7 @@ Skills:
       - ''
       - '&8&m--------------------'
       - '&7Credits: &f%credits%'
-      - '&7Level Cap: &f%cap%'
+      - '&7Level: &f%level%/%cap%'
       - '&8&m--------------------'
       - '&f&lClick to &a&l&nRedeem'
   Alchemy:
@@ -183,7 +183,7 @@ Skills:
       - ''
       - '&8&m--------------------'
       - '&7Credits: &f%credits%'
-      - '&7Level Cap: &f%cap%'
+      - '&7Level: &f%level%/%cap%'
       - '&8&m--------------------'
       - '&f&lClick to &a&l&nRedeem'
 

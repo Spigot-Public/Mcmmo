@@ -157,7 +157,9 @@ public class CreditMenuTest {
             assertEquals(skill, 10, actual.size());
             assertEquals(skill, "&6&lLevel: &f/stats", actual.get(3));
             assertEquals("&7Credits: &f37", actual.get(6));
-            assertEquals("&7Level Cap: &f2000", actual.get(7));
+            assertEquals(skill, "&7Level: &f22/2000", actual.get(7));
+            assertEquals(skill, "&7Level: &f0/750", CreditMenu.skillLore(lore, 0, 750, 0, true, 0).get(7));
+            assertEquals(skill, "&7Level: &f750/750", CreditMenu.skillLore(lore, 750, 750, 12, true, 0).get(7));
             assertEquals("&f&lClick to &a&l&nRedeem", actual.get(9));
             assertFalse(actual.toString().contains("Locked"));
             assertFalse(actual.toString().contains("Price"));

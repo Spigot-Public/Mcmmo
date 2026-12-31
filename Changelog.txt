@@ -14,6 +14,7 @@ Command usage
  = Show the matching usage when pay, give or take is missing arguments.
 
 Credits and redemption
+ ! Show the current level and level cap together on all nine unlocked skills.
  ! Show the locked skill status label in gold by default.
  + Update open menus after credit changes and check skills and toggles every 20 ticks.
  = Keep the latest balance when several payments finish during the same tick.
