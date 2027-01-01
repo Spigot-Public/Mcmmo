@@ -14,6 +14,11 @@ Command usage
  = Show the matching usage when pay, give or take is missing arguments.
 
 Credits and redemption
+ + Click the red [Click to cancel] link to cancel a pending redemption without spending credits.
+ + Limit each link to its original player and prompt. Repeated clicks and expired links
+   leave newer redemptions alone.
+ + Confirm cancellation once using messages.Prefix and messages.Cancelled in Credits.yml.
+   Existing menus can add &c[Click to cancel] to messages.Redeem to enable the link.
  = Read %level%/cap% in older Credits.yml files as %level%/%cap%.
  + Resolve placeholders in menu titles, names, lore, toggle labels and credit messages.
  + Support explicit skills such as %level_mining% and %cap_mining% in shared text.
@@ -27,7 +32,7 @@ Credits and redemption
  = Show NoMoreCredits to the sender when the target cannot cover a /credits take request.
  + Use MustBeNumber for text or mixed input when redeeming or transferring credits.
  + Use messages.Prefix in Credits.yml for balances, staff deductions,
-   redemption prompts, level limits and locked skills.
+   redemption prompts, cancellation confirmations, level limits and locked skills.
  + Read all nine skill prices from Prices in Credits.yml and show the
    one-time Vault cost on each locked skill in /mcmmo.
  + Show LockedSkills.Lore on locked skills and allow one-click purchases.

@@ -2,7 +2,9 @@
 
 **1.0.0 · Minecraft 1.8.8 · Java 8**
 
-Players can train nine skills. Salvage and Smelting level up through their parent skills. They can compare their skill levels and overall rankings on the leaderboards. Players can check or send credits with `/credits` and spend them on levels with `/mcmmo`.
+[Download MCMMO.jar](https://github.com/Spigot-Public/Mcmmo/releases/download/v1.0.0/MCMMO.jar) · [Release notes](https://github.com/Spigot-Public/Mcmmo/releases/tag/v1.0.0)
+
+Train nine skills and compare your progress on the leaderboards. Salvage and Smelting level up through their parent skills. Use `/credits` to check your balance or pay another player. Open `/mcmmo` to unlock skills, redeem credits for levels, and manage ability and notification preferences.
 
 [Installation](#installation) · [Update notes](Changelog.txt) · [Commands](#commands) · [Credits](#credits) · [Skill unlocks](#skill-unlocks) · [Skill data](#skill-data) · [All 386 permissions](docs/permissions.md) · [Configuration](#configuration) · [Build from source](#build-from-source)
 
@@ -12,7 +14,7 @@ The plugin name and server folder are `MCMMO`. On the first start the plugin mov
 
 When another plugin declares a dependency on this build, use `MCMMO` in its plugin descriptor. A server that matches exact names can reject an older mixed-case dependency. Integrations should use `SkillAPI.getNonChildSkills()` to list trainable skills and `ExperienceAPI.isSkillAvailable(name)` to check a skill before using it.
 
-1. [Build the plugin](#build-from-source) and stop the server. On an existing installation, back up the MCMMO folder and any external database.
+1. [Download MCMMO.jar](https://github.com/Spigot-Public/Mcmmo/releases/download/v1.0.0/MCMMO.jar) or [build from source](#build-from-source). Stop the server. On an existing installation, back up the MCMMO folder, including `credits.db`, and any external database.
 2. Place `MCMMO.jar` in `plugins/`. Keep only one copy of the plugin. Keep the existing `plugins/MCMMO/` folder when upgrading.
 3. Start the server to generate the configuration files. Choose how players [unlock skills](#skill-unlocks) before opening the server to players.
 4. Restart after editing the files. Test with a non-operator account so the operator defaults do not hide permission issues.
@@ -101,7 +103,16 @@ Players can buy a skill once from their personal Vault balance. Redeeming levels
 
 ## Credits
 
-Open `/mcmmo` and click an unlocked skill. After the `messages.Redeem` prompt, type a positive whole number in chat. One credit adds one level. For example, typing `7` adds seven levels and deducts seven credits. The reply stays out of public chat. Type `cancel` to exit or wait 60 seconds. Invalid text leaves the prompt open. Insufficient credits or a request exceeding a skill or power cap cancels the entire request. Existing XP is preserved.
+Open `/mcmmo` and click an unlocked skill. After the `messages.Redeem` prompt, type a positive whole number in chat. One credit adds one level. For example, typing `7` adds seven levels and deducts seven credits. The reply stays out of public chat. Click the red **[Click to cancel]** label, type `cancel` in chat or wait 60 seconds to exit. Each link cancels only the prompt that sent it. An old link cannot cancel a new prompt or reverse a completed redemption. Invalid text leaves the prompt open. Insufficient credits or a request exceeding a skill or power cap cancels the entire request. Existing XP is preserved.
+
+**Upgrading an existing menu** — MCMMO keeps your `Credits.yml`. To add the clickable link, include the exact label `[Click to cancel]` in `messages.Redeem`. Edit these entries under your existing `messages` section and restart the server.
+
+```yaml
+  Redeem: "&aSpecify an amount of credits you want to add &c[Click to cancel]"
+  Cancelled: "&cYou have cancelled credit redeeming"
+```
+
+The prompt and the cancellation confirmation both use `messages.Prefix` from `Credits.yml`. MCMMO adds one space after the prefix. Cancelling sends the confirmation once. The original link stays in chat history, but clicking it again has no effect. Set `Cancelled` to an empty string to silence the confirmation.
 
 Edit [Credits.yml](src/main/resources/Credits.yml) for the 54-slot layout, item names, glow, lore and credit messages. Slots start at 0. The default lore shows `%credits%` and the current skill level alongside its cap using `%level%/%cap%` (for example, `125/2000`). The separate `/stats` line stays literal. Under `Toggles`, `AbilityNotify` and `AbilityUse` control the two preference buttons. You can move either button by changing its `Slot`. The `%status%` placeholder shows the next action using `messages.Enable` or `messages.Disable`.
 
@@ -128,7 +139,7 @@ Use `/credits pay <player> <amount>` to transfer credits. Omitting either argume
 
 Redemption and `/credits pay`, `give` and `take` use the same amount checks. Text and mixed entries like `12abc` use `messages.MustBeNumber`. Zero, negative numbers, decimals and numbers above the supported range use `messages.NumberInteger`. Both messages come from `Credits.yml` and appear without a prefix. Players can retry an invalid redemption amount in the same chat prompt.
 
-Set `messages.Prefix` in `Credits.yml` for `MaxLevel`, `Redeem`, `CreditTaken`, `CreditsTaken`, `CreditsBalance`, `OthersBalance` and `Locked`. MCMMO adds one space after the prefix. Set `Prefix: ""` to disable it. Files without this entry keep their previous formatting. Other credit messages and item lore stay unprefixed. The global prefix in `lang.yml` does not apply to credits.
+Set `messages.Prefix` in `Credits.yml` for `MaxLevel`, `Redeem`, `Cancelled`, `CreditTaken`, `CreditsTaken`, `CreditsBalance`, `OthersBalance` and `Locked`. MCMMO adds one space after the prefix. Set `Prefix: ""` to disable it. Files without this entry keep their previous formatting. Other credit messages and item lore stay unprefixed. The global prefix in `lang.yml` does not apply to credits.
 
 MCMMO creates `plugins/MCMMO/Credits.yml` once. After editing it, restart the server. Invalid settings leave the file intact and disable credits until corrected. Balances are stored by UUID in `plugins/MCMMO/credits.db` on this server, even when the skill database is remote. Back up the database alongside the skill data while the server is stopped. Previous external credit balances and purchases are not imported. Disable any separate handler for `/credits` before switching.
 

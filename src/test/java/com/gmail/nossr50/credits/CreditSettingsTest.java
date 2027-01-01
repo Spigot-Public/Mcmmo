@@ -63,13 +63,24 @@ public class CreditSettingsTest {
         reject("messages:\n  MustBeNumber: false\n", "messages.MustBeNumber");
     }
 
+    @Test public void cancellationConfirmationWorksWithOlderCustomAndMutedMessages() throws Exception {
+        String text = defaults();
+        CreditSettings older = new CreditSettings("messages:\n  Prefix: '&d[Shop]'\n", text);
+        assertEquals("§d[Shop] §cYou have cancelled credit redeeming", older.message("Cancelled", "Alex", 0));
+        CreditSettings custom = new CreditSettings("messages:\n  Cancelled: '&eCancelled for %player%'\n", text);
+        assertEquals("§eCancelled for Alex", custom.message("Cancelled", "Alex", 0));
+        CreditSettings muted = new CreditSettings("messages:\n  Prefix: '&d[Shop]'\n  Cancelled: ''\n", text);
+        assertEquals("", muted.message("Cancelled", "Alex", 0));
+        reject("messages:\n  Cancelled: false\n", "messages.Cancelled");
+    }
+
     @Test public void bundledConfigKeepsTheTwoDifferentDeductionMessages() throws Exception {
         String text = defaults();
         CreditSettings settings = new CreditSettings(text, text);
         assertEquals("§8[§3MCMMO§8] §cYou took 2 credits from Alex", settings.message("CreditsTaken", "Alex", 2));
         assertEquals("§8§l- §c2 MCMMO Credits", settings.message("CreditsRemoved", "Alex", 2));
         assertEquals("§8[§3MCMMO§8] §aAlex §fhas 11 credits", settings.message("OthersBalance", "Alex", 11));
-        assertEquals("§8[§3MCMMO§8] §aSpecify an amount of credits you want to add to the skill",
+        assertEquals("§8[§3MCMMO§8] §aSpecify an amount of credits you want to add §c[Click to cancel]",
                 settings.message("Redeem", "Alex", 1));
     }
 
@@ -94,12 +105,12 @@ public class CreditSettingsTest {
         reject("messages:\n  NoMoreCredits: false\n", "messages.NoMoreCredits");
     }
 
-    @Test public void onlyTheSevenSelectedCreditMessagesGetTheIndependentPrefix() throws Exception {
+    @Test public void onlySelectedCreditMessagesGetTheIndependentPrefix() throws Exception {
         String text = defaults();
         CreditSettings styled = new CreditSettings("messages:\n  Prefix: '  &5[Credits]   '\n", text);
         CreditSettings bare = new CreditSettings("messages:\n  Prefix: ''\n", text);
         java.util.Set<String> selected = new java.util.HashSet<>(java.util.Arrays.asList(
-                "MaxLevel", "Redeem", "CreditTaken", "CreditsTaken", "CreditsBalance", "OthersBalance", "Locked"));
+                "MaxLevel", "Redeem", "Cancelled", "CreditTaken", "CreditsTaken", "CreditsBalance", "OthersBalance", "Locked"));
         for (String key : new CreditSettings(text, text).values().getConfigurationSection("messages").getKeys(false)) {
             if (key.equals("Prefix")) continue;
             String body = bare.message(key, "Alex", 37);
@@ -109,6 +120,12 @@ public class CreditSettingsTest {
         }
         assertTrue(selected.toString(), selected.isEmpty());
         assertEquals("§cCredits are currently unavailable", styled.message("Unavailable", "", 0));
+    }
+
+    @Test public void cancellationKeepsOneCopyOfTheConfiguredPrefix() throws Exception {
+        CreditSettings settings = new CreditSettings("messages:\n  Prefix: ' &d[Shop]  '\n"
+                + "  Cancelled: '&d[Shop]   &cCancelled for %player%'\n", defaults());
+        assertEquals("§d[Shop] §cCancelled for Alex", settings.message("Cancelled", "Alex", 0));
     }
 
     @Test public void spacingColorsAndMutedMessagesAreHandledBeforeSending() throws Exception {

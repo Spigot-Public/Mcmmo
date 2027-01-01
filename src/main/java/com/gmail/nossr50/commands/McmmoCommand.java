@@ -3,6 +3,7 @@ package com.gmail.nossr50.commands;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 import com.gmail.nossr50.locale.LocaleLoader;
 import com.gmail.nossr50.plugin.MCMMO;
@@ -16,6 +17,14 @@ public class McmmoCommand implements CommandExecutor {
             if (CommandUtils.noConsoleUsage(sender)) return true;
             if (MCMMO.p.getCredits() == null) sender.sendMessage("§cCredits are currently unavailable");
             else MCMMO.p.getCredits().open(sender);
+            return true;
+        }
+
+        // Internal action for the link in messages.Redeem. Old links should be silent.
+        if (args.length == 2 && args[0].equalsIgnoreCase("cancel")) {
+            if (sender instanceof Player && MCMMO.p.getCredits() != null) {
+                MCMMO.p.getCredits().cancelRedemption((Player) sender, args[1]);
+            }
             return true;
         }
 

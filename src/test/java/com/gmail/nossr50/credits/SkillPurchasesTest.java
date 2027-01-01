@@ -40,7 +40,7 @@ public class SkillPurchasesTest {
             assertEquals(2000, data.getInt("Skills." + name + ".Level_Cap"));
         }
         assertEquals("§8[§3MCMMO§8] §cThat skill is currently locked", settings.message("Locked", "", 0));
-        assertEquals("", settings.message("Cancelled", "", 0));
+        assertEquals("§8[§3MCMMO§8] §cYou have cancelled credit redeeming", settings.message("Cancelled", "", 0));
         assertEquals("", settings.message("Pending", "", 0));
         assertEquals("", settings.message("BalanceLimit", "", 0));
         assertEquals(15.0, data.getDouble("Head_Rewards.Percentage"), 0.0);

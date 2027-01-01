@@ -112,6 +112,7 @@ final class CreditSettings {
         switch (key) {
             case "MaxLevel":
             case "Redeem":
+            case "Cancelled":
             case "CreditTaken":
             case "CreditsTaken":
             case "CreditsBalance":
@@ -125,14 +126,20 @@ final class CreditSettings {
     }
 
     void send(CommandSender audience, String key, String player, long amount) {
-        send(audience, key, player, amount, null, 0);
+        String text = format(audience, key, player, amount, null, 0);
+        if (!text.isEmpty()) audience.sendMessage(text);
     }
 
     void skillMessage(Player player, String key, SkillType skill, long amount, long price) {
-        send(player, key, player.getName(), amount, skill, price);
+        String text = format(player, key, player.getName(), amount, skill, price);
+        if (!text.isEmpty()) player.sendMessage(text);
     }
 
-    private void send(CommandSender audience, String key, String player, long amount, SkillType skill, long price) {
+    String redemptionPrompt(Player player, SkillType skill) {
+        return format(player, "Redeem", player.getName(), 0, skill, 0);
+    }
+
+    private String format(CommandSender audience, String key, String player, long amount, SkillType skill, long price) {
         Player viewer = audience instanceof Player ? (Player) audience : null;
         boolean needsProfile = skill != null || template(key).contains("%level_") || prefix.contains("%level_");
         McMMOPlayer profile = viewer != null && needsProfile ? UserManager.getPlayerIfLoaded(viewer) : null;
@@ -142,7 +149,6 @@ final class CreditSettings {
         int cap = skill == null ? -1 : skill.getMaxLevel();
         CreditText context = new CreditText(profile, player.isEmpty() ? audience.getName() : player,
                 credits, amount, skill, level, cap, price);
-        String text = message(key, context);
-        if (!text.isEmpty()) audience.sendMessage(text);
+        return message(key, context);
     }
 }

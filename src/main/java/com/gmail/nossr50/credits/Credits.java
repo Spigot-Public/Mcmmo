@@ -47,6 +47,7 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
 
     private static final class Prompt {
         final SkillType skill;
+        final String token = UUID.randomUUID().toString();
         final AtomicBoolean claimed = new AtomicBoolean();
         Prompt(SkillType skill) { this.skill = skill; }
     }
@@ -178,10 +179,20 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
         }
         Prompt prompt = new Prompt(skill);
         prompts.put(id, prompt);
-        settings.skillMessage(player, "Redeem", skill, 0, 0);
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (prompts.remove(id, prompt) && player.isOnline()) settings.skillMessage(player, "Cancelled", prompt.skill, 0, 0);
-        }, 1200L);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> cancel(player, prompt), 1200L);
+        RedeemLink.send(player, settings.redemptionPrompt(player, skill), prompt.token);
+    }
+
+    /** A chat link is valid only for the player and the exact prompt that received it. */
+    public void cancelRedemption(Player player, String token) {
+        Prompt prompt = prompts.get(player.getUniqueId());
+        if (prompt != null && prompt.token.equals(token)) cancel(player, prompt);
+    }
+
+    private void cancel(Player player, Prompt prompt) {
+        if (prompts.remove(player.getUniqueId(), prompt) && player.isOnline()) {
+            settings.skillMessage(player, "Cancelled", prompt.skill, 0, 0);
+        }
     }
 
     private static boolean fits(McMMOPlayer user, SkillType skill, long count) {
@@ -209,8 +220,7 @@ public final class Credits implements Listener, CreditMenu.Actions, AutoCloseabl
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (prompts.get(id) != prompt || !player.isOnline()) return;
             if (text.equalsIgnoreCase("cancel")) {
-                prompts.remove(id, prompt);
-                settings.skillMessage(player, "Cancelled", prompt.skill, 0, 0);
+                cancel(player, prompt);
                 return;
             }
             long count = CreditsCommand.amount(text);
